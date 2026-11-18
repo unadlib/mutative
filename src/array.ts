@@ -208,6 +208,15 @@ export function baseIndex(target: ProxyDraft, value: any, index: number) {
   return found === undefined ? -1 : found;
 }
 
+// Named array properties stay at their keys when native methods move elements.
+export function arrayDraftKey(key: string | number | symbol) {
+  if (typeof key !== 'string') return key;
+  // Array indices are canonical uint32 strings, excluding 2^32 - 1.
+  // eslint-disable-next-line no-bitwise
+  const index = Number(key) >>> 0;
+  return index < 0xffffffff && String(index) === key ? index : key;
+}
+
 // The draft this array created for `index`, if any.
 function childAt(target: ProxyDraft, index: number) {
   return target.child !== null && target.childKey === String(index)
@@ -325,31 +334,21 @@ function relocate(
       if (next !== index) markFinalization(target, String(next), draft);
     }
   }
-  const assignedMap = target.assignedMap!;
-  const assigned: [any, boolean][] = [];
-  assignedMap.forEach((flag, key) => {
-    if (key !== 'length') assigned.push([key, flag]);
-  });
-  // Clear every old index before writing the new ones: an index may be both.
-  for (let position = 0; position < assigned.length; position += 1) {
-    assignedMap.delete(assigned[position][0]);
-  }
-  // An assigned value that moved is registered again at its new index, as an
-  // assignment through the proxy would do: an object for finalization, and
-  // not at all where it meets the original element of that index; one that
-  // stayed keeps the registration it has.
-  for (let position = 0; position < assigned.length; position += 1) {
-    const [key, flag] = assigned[position];
-    const index = Number(key);
-    const next = map(index);
-    if (next >= 0) {
-      if (flag && next !== index) {
-        registerAssigned(target, next, copy[next]);
-      } else {
-        assignedMap.set(String(next), flag);
-      }
+  const assigned = target.assignedMap!;
+  if (assigned.size === 0) return;
+  // Rebuild separately: an index can be both a source and a destination.
+  const moved = (target.assignedMap = new Map());
+  assigned.forEach((flag, key) => {
+    const index = arrayDraftKey(key);
+    if (typeof index !== 'number') {
+      moved.set(key, flag);
+      return;
     }
-  }
+    const next = map(index);
+    if (next < 0) return;
+    if (flag && next !== index) registerAssigned(target, next, copy[next]);
+    else moved.set(String(next), flag);
+  });
 }
 
 // Before removing the element at `index`: its draft, or the original index

@@ -173,3 +173,41 @@ test('a moved element repeated at the start is not searched for from the end', (
     lastIndexOf.mockRestore();
   }
 });
+
+test.each([false, true])(
+  'moving index zero keeps its draft separate from the "-0" property, patches: %s',
+  (patches) => {
+    const extra = { id: -1, value: 0 };
+    const base = Object.assign(rows(1025), { '-0': extra });
+    const update = (draft: typeof base) => {
+      expect(draft[1].id).toBe(1);
+      const first = draft[0];
+      expect(draft[1024].id).toBe(1024);
+      // The initial shallow copy contains the indexed elements.
+      draft['-0'] = extra;
+      expect(draft['-0'].id).toBe(-1);
+      draft.unshift(extra);
+      draft.unshift(extra);
+      first.value = 42;
+    };
+    const next = patches
+      ? create(base, update, { enablePatches: true })[0]
+      : create(base, update);
+    expect(next[2]).toEqual({ id: 0, value: 42 });
+    expect(next['-0']).toBe(extra);
+    expect(base[0].value).toBe(0);
+  }
+);
+
+test('an assignment to "-0" does not mark the moved element zero as assigned', () => {
+  const extra = { id: -1, value: 0 };
+  const base = Object.assign(rows(2), { '-0': extra });
+  const next = create(base, (draft) => {
+    draft['-0'] = { id: -2, value: 0 };
+    draft.unshift(extra);
+    draft[1].value = 42;
+  });
+  expect(base[0].value).toBe(0);
+  expect(next[1]).toEqual({ id: 0, value: 42 });
+  expect(next['-0'].id).toBe(-2);
+});

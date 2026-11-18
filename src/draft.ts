@@ -11,6 +11,7 @@ import { mapHandler, mapHandlerKeys } from './map';
 import { setHandler, setHandlerKeys } from './set';
 import {
   arrayMethods,
+  arrayDraftKey,
   baseIndex,
   isMovedElement,
   resized,
@@ -166,30 +167,28 @@ function getTrap(
   // a native array operation moved elements, an original element may sit at
   // any index, so membership in the original array decides instead, except
   // for a value the recipe assigned at this index; see `baseIndex`.
-  let draftKey: any = key;
+  const childKey = type === DraftType.Array ? arrayDraftKey(key) : key;
+  let nodeKey = childKey;
   if (value !== target.original[key]) {
-    draftKey = baseIndex(target, value, key as number);
-    if (draftKey === -1) return value;
+    if (type !== DraftType.Array || typeof childKey !== 'number') return value;
+    nodeKey = baseIndex(target, value, childKey);
+    if (nodeKey === -1) return value;
   }
   ensureShallowCopy(target);
-  const draft = createDraft(
-    value,
-    target,
-    type === DraftType.Array ? Number(draftKey) : draftKey,
-    target.finalities,
-    options
-  );
+  const draft = createDraft(value, target, nodeKey, target.finalities, options);
   target.copy![key] = draft;
   // A moved element keeps its original index as key for patch paths and is
   // finalized into its current index through a callback.
-  if (draftKey !== key) markFinalization(target, key, draft);
-  if (target.child === null || target.childKey === key) {
-    target.child = draft;
-    target.childKey = key;
-  } else if (type === DraftType.Array) {
-    (target.children ??= [])[key as any] = draft;
-  } else {
-    (target.children ??= new Map()).set(key, draft);
+  if (nodeKey !== childKey) markFinalization(target, key, draft);
+  if (type !== DraftType.Array || typeof childKey === 'number') {
+    if (target.child === null || target.childKey === key) {
+      target.child = draft;
+      target.childKey = key;
+    } else if (type === DraftType.Array) {
+      (target.children ??= [])[key as any] = draft;
+    } else {
+      (target.children ??= new Map()).set(key, draft);
+    }
   }
   // !case: support for custom shallow copy function
   if (typeof markResult === 'function') {
