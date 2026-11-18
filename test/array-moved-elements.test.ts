@@ -320,7 +320,7 @@ test('moving a drafted row ignores a replaced iterator on the internal key list'
   expect(base[1499].value).toBe(0);
 });
 
-test('repeated replacements after reading every row do not enumerate the dense registry', () => {
+test('moves after reading every row do not enumerate the dense registry', () => {
   const base: ({ id: number; value: number } | number)[] = rows(3000);
   let enumeratedKeys = 0;
   const next = create(base, (draft) => {
@@ -335,6 +335,8 @@ test('repeated replacements after reading every row do not enumerate the dense r
       for (let i = 0; i < 4; i += 1) {
         draft.splice(-1, 1, i);
       }
+      draft.reverse();
+      draft.reverse();
     } finally {
       spy.mockRestore();
     }
@@ -365,6 +367,33 @@ test('rereading a replaced row and removing the inline child keeps each survivin
   expect(next[247]).toEqual({ id: 1800, value: 42 });
   expect(next[2045]).toEqual({ id: 2, value: 7 });
   expect(next[246]).toBe(base[1801]);
+  expect(apply(base, patches)).toEqual(next);
+  expect(apply(next, inverse)).toEqual(base);
+});
+
+test('small splices preserve held rows across a later move and return the removed drafts', () => {
+  const base = rows(1500);
+  const [next, patches, inverse] = create(
+    base,
+    (draft) => {
+      draft.forEach(() => {});
+      const first = draft[0];
+      const middle = draft[750];
+      const last = draft[1499];
+      expect(draft.splice(-1, 1)[0]).toBe(last);
+      expect(draft.splice(750, 1, { id: -1, value: 1 })[0]).toBe(middle);
+      draft.splice(draft.length, 0, middle);
+      draft.reverse();
+      first.value = 2;
+      middle.value = 3;
+      last.value = 4;
+    },
+    { enablePatches: true }
+  );
+  expect(next[0]).toEqual({ id: 750, value: 3 });
+  expect(next[749]).toEqual({ id: -1, value: 1 });
+  expect(next[1499]).toEqual({ id: 0, value: 2 });
+  expect(base[1499].value).toBe(0);
   expect(apply(base, patches)).toEqual(next);
   expect(apply(next, inverse)).toEqual(base);
 });
