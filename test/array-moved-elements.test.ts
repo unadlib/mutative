@@ -174,6 +174,92 @@ test('a moved element repeated at the start is not searched for from the end', (
   }
 });
 
+// Counts the absent indices that walks over arrays test while `callback`
+// runs: testing one reaches past Array.prototype to the object behind it.
+const countProbes = (callback: () => void) => {
+  const prototype = Object.getPrototypeOf(Array.prototype);
+  let probes = 0;
+  Object.setPrototypeOf(
+    Array.prototype,
+    new Proxy(prototype, {
+      has(target, key) {
+        probes += 1;
+        return Reflect.has(target, key);
+      },
+    })
+  );
+  try {
+    callback();
+  } finally {
+    Object.setPrototypeOf(Array.prototype, prototype);
+  }
+  return probes;
+};
+
+test.each(Object.keys(moves))(
+  '%s after reads at the end of a long array does not test each index before them',
+  (name) => {
+    const base = { list: rows(5000) };
+    let state: any;
+    const probes = countProbes(() => {
+      state = create(base, (draft) => {
+        const [a, b] = [draft.list[4998], draft.list[4999]];
+        for (let count = 0; count < 10; count += 1) {
+          moves[name](draft.list, true);
+        }
+        a.value = 1;
+        b.value = 2;
+      });
+    });
+    expect(state.list.slice(-2)).toEqual([
+      { id: 4998, value: 1 },
+      { id: 4999, value: 2 },
+    ]);
+    expect(probes).toBe(0);
+  }
+);
+
+test.each([false, true])(
+  'drafts read across a long array move along with its elements as on the proxy path, frozen: %s',
+  (frozen) => {
+    const list = rows(3000);
+    const base = { list };
+    if (frozen) {
+      list.forEach((item) => Object.freeze(item));
+      Object.freeze(list);
+      Object.freeze(base);
+    }
+    const run = (native: boolean) =>
+      create(
+        base,
+        (draft) => {
+          // The first draft is kept inline; the others are registered by
+          // index, as far apart as the array is long.
+          const read = [0, 1, 1500, 2998, 2999].map(
+            (index) => draft.list[index]
+          );
+          moves.shift(draft.list, native);
+          read[1].value = 1;
+          moves.unshift(draft.list, native);
+          moves.splice(draft.list, native);
+          read[2].value = 2;
+          moves.reverse(draft.list, native);
+          read[3].value = 3;
+          moves.splice(draft.list, native);
+          read[4].value = 4;
+          draft.list[1].value += 10;
+          draft.list[3].value = 5;
+        },
+        { enablePatches: true, enableAutoFreeze: frozen }
+      );
+    const [state, patches, inversePatches] = run(true);
+    const [expected] = run(false);
+    expect(state).toEqual(expected);
+    expect(apply(base, patches)).toEqual(state);
+    expect(apply(state, inversePatches)).toEqual(base);
+  }
+);
+
 test.each([false, true])(
   'moving index zero keeps its draft separate from the "-0" property, patches: %s',
   (patches) => {
@@ -210,4 +296,75 @@ test('an assignment to "-0" does not mark the moved element zero as assigned', (
   expect(base[0].value).toBe(0);
   expect(next[1]).toEqual({ id: 0, value: 42 });
   expect(next['-0'].id).toBe(-2);
+});
+
+test('moving a drafted row ignores a replaced iterator on the internal key list', () => {
+  const base = rows(1500);
+  const next = create(base, (draft) => {
+    expect(draft[1].id).toBe(1);
+    const last = draft[1499];
+    const iterate = Array.prototype[Symbol.iterator];
+    Reflect.set(Array.prototype, Symbol.iterator, function (this: unknown[]) {
+      const isKeyList =
+        this.length === 1 && (this[0] === '1499' || this[0] === 1499);
+      return iterate.call(isKeyList ? [] : this);
+    });
+    try {
+      draft.unshift({ id: -1, value: 0 });
+    } finally {
+      Reflect.set(Array.prototype, Symbol.iterator, iterate);
+    }
+    last.value = 42;
+  });
+  expect(next[1500]).toEqual({ id: 1499, value: 42 });
+  expect(base[1499].value).toBe(0);
+});
+
+test('repeated replacements after reading every row do not enumerate the dense registry', () => {
+  const base: ({ id: number; value: number } | number)[] = rows(3000);
+  let enumeratedKeys = 0;
+  const next = create(base, (draft) => {
+    draft.forEach(() => {});
+    const keys = Object.keys;
+    const spy = vi.spyOn(Object, 'keys').mockImplementation((object) => {
+      const result = keys(object);
+      if (Array.isArray(object)) enumeratedKeys += result.length;
+      return result;
+    });
+    try {
+      for (let i = 0; i < 4; i += 1) {
+        draft.splice(-1, 1, i);
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  expect(next[0]).toBe(base[0]);
+  expect(next[2999]).toBe(3);
+  expect(enumeratedKeys).toBe(0);
+});
+
+test('rereading a replaced row and removing the inline child keeps each surviving draft at its index', () => {
+  const base = rows(2048);
+  const [next, patches, inverse] = create(
+    base,
+    (draft) => {
+      expect(draft[0].id).toBe(0);
+      const old = draft[1800];
+      draft[1800] = base[1800];
+      const current = draft[1800];
+      const near = draft[2];
+      draft.shift();
+      draft.reverse();
+      old.value = -1;
+      current.value = 42;
+      near.value = 7;
+    },
+    { enablePatches: true }
+  );
+  expect(next[247]).toEqual({ id: 1800, value: 42 });
+  expect(next[2045]).toEqual({ id: 2, value: 7 });
+  expect(next[246]).toBe(base[1801]);
+  expect(apply(base, patches)).toEqual(next);
+  expect(apply(next, inverse)).toEqual(base);
 });

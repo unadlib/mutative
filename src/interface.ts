@@ -69,7 +69,8 @@ export interface ProxyDraft<T = any> {
   setMap: (Map<any, any> & { items?: any[] }) | undefined;
   assignedMap: Map<any, boolean> | undefined;
   callbacks: FinalizeCallback[] | undefined;
-  // Child drafts created by this draft, by key.
+  // Additional children: arrays keep an indexed lookup and a packed list of
+  // its occupied indices; other drafts keep a Map keyed by property.
   children: any;
   child: any;
   childKey: any;

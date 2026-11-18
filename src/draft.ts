@@ -154,8 +154,9 @@ function getTrap(
   const children = target.children;
   if (
     children !== undefined &&
-    (type === DraftType.Array ? children[key as number] : children.get(key)) ===
-      value
+    (type === DraftType.Array
+      ? children.drafts[key as number]
+      : children.get(key)) === value
   ) {
     return value;
   }
@@ -181,11 +182,23 @@ function getTrap(
   // finalized into its current index through a callback.
   if (nodeKey !== childKey) markFinalization(target, key, draft);
   if (type !== DraftType.Array || typeof childKey === 'number') {
-    if (target.child === null || target.childKey === key) {
+    if (
+      (target.child === null && target.children === undefined) ||
+      target.childKey === key
+    ) {
       target.child = draft;
       target.childKey = key;
     } else if (type === DraftType.Array) {
-      (target.children ??= [])[key as any] = draft;
+      // Keep one index per slot, even when a replaced row is drafted again.
+      const registry = (target.children ??= { indices: [], drafts: [] });
+      const index = childKey as number;
+      if (
+        index >= registry.drafts.length ||
+        !hasOwn.call(registry.drafts, index)
+      ) {
+        registry.indices.push(index);
+      }
+      registry.drafts[index] = draft;
     } else {
       (target.children ??= new Map()).set(key, draft);
     }
