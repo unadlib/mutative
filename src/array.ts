@@ -221,17 +221,7 @@ export function arrayDraftKey(key: string | number | symbol) {
 function childAt(target: ProxyDraft, index: number) {
   return target.child !== null && target.childKey === String(index)
     ? target.child
-    : target.children?.[index];
-}
-
-// Registers a draft created by this array at `index`, like the get trap does.
-function registerChild(target: ProxyDraft, index: number, draft: any) {
-  if (target.child === null) {
-    target.child = draft;
-    target.childKey = String(index);
-  } else {
-    (target.children ??= [])[index] = draft;
-  }
+    : target.children?.drafts[index];
 }
 
 // Bookkeeping for a value placed at `index` natively, like the set trap does:
@@ -315,24 +305,45 @@ function relocate(
   markRange(target, from, to);
   target.arrayState!.delta = delta;
   const copy = target.copy!;
-  const entries: [number, any][] = [];
-  if (target.child !== null)
-    entries.push([Number(target.childKey), target.child]);
-  target.children?.forEach((draft: any, index: number) => {
-    entries.push([index, draft]);
-  });
-  target.child = null;
-  target.childKey = null;
-  target.children = undefined;
-  // Keys keep the original layout, which patch paths are expressed in; a
-  // moved draft is finalized into its new index through a callback instead.
-  for (let position = 0; position < entries.length; position += 1) {
-    const [index, draft] = entries[position];
+  // Keep the original key for patch generation and finalize at the new index.
+  const moveChild = (draft: any, index: number) => {
     const next = map(index);
-    if (next >= 0) {
-      registerChild(target, next, draft);
-      if (next !== index) markFinalization(target, String(next), draft);
+    if (next >= 0 && next !== index)
+      markFinalization(target, String(next), draft);
+    return next;
+  };
+  if (target.child !== null) {
+    const next = moveChild(target.child, Number(target.childKey));
+    if (next >= 0) target.childKey = String(next);
+    else {
+      target.child = null;
+      target.childKey = null;
     }
+  }
+  const children = target.children;
+  if (children !== undefined) {
+    const { indices, drafts } = children;
+    // Pre-size dense large registries so reverse writes do not deopt `moved`
+    // into V8 dictionary elements.
+    const moved: any[] =
+      indices.length > 1024 && indices.length * 2 >= copy.length
+        ? new Array(copy.length)
+        : [];
+    // Compact the index list in place. Read values from the old table so
+    // overlapping moves (including reverse) cannot clobber a later read.
+    let kept = 0;
+    for (let position = 0; position < indices.length; position += 1) {
+      const index = indices[position];
+      const draft = drafts[index];
+      const next = moveChild(draft, index);
+      if (next >= 0) {
+        indices[kept++] = next;
+        moved[next] = draft;
+      }
+    }
+    indices.length = kept;
+    children.drafts = moved;
+    if (kept === 0) target.children = undefined;
   }
   const assigned = target.assignedMap!;
   if (assigned.size === 0) return;
