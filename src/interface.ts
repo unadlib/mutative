@@ -51,6 +51,9 @@ export interface Finalities {
   // and releases module-level references to its drafts. False for drafts
   // returned by `create(base)` without a recipe.
   scoped: boolean;
+  // Whether the recipe made a mutation through a draft (as opposed to only
+  // reading a value whose mark returns a copy function).
+  mutated: boolean;
 }
 
 export interface ProxyDraft<T = any> {

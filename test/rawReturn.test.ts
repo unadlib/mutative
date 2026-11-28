@@ -319,6 +319,53 @@ test('a draft returned with rawReturn() in strict mode gives its value', () => {
   warn.mockRestore();
 });
 
+test('an unchanged child draft returned after reading a value with a copy function gives its value', () => {
+  class Stamp {
+    constructor(public value: number) {}
+  }
+  const mark = (value: unknown) =>
+    value instanceof Stamp ? () => new Stamp(value.value) : undefined;
+  const baseState = { stamp: new Stamp(1), a: { x: 1 }, other: { x: 1 } };
+  const recipe: any = (draft: typeof baseState) => {
+    expect(draft.stamp.value).toBe(1);
+    return draft.other;
+  };
+  expect(create(baseState, recipe, { mark })).toBe(baseState.other);
+  // Reading a copy-on-read value behaves consistently for plain returns too.
+  const plain: any = (draft: typeof baseState) => {
+    expect(draft.stamp.value).toBe(1);
+    return rawReturn({ x: 2 });
+  };
+  expect(create(baseState, plain, { mark })).toEqual({ x: 2 });
+  // An explicit mutation elsewhere still fails with MutateAndReturn.
+  expect(() =>
+    create(
+      baseState,
+      (draft: typeof baseState) => {
+        expect(draft.stamp.value).toBe(1);
+        draft.a.x = 2;
+        return draft.other as any;
+      },
+      { mark }
+    )
+  ).toThrow(
+    'Either the value is returned as a new non-draft value, or only the draft is modified without returning any value.'
+  );
+});
+
+test('mutating an inner draft and returning an outer draft throws MutateAndReturn', () => {
+  expect(() =>
+    create({ outer: 1 }, (outer) => {
+      create({ inner: 1 }, (inner) => {
+        inner.inner = 2;
+        return outer as any;
+      });
+    })
+  ).toThrow(
+    'Either the value is returned as a new non-draft value, or only the draft is modified without returning any value.'
+  );
+});
+
 test('rawReturn() outside strict mode returns a revoked or rejecting proxy untouched', () => {
   const { proxy: revoked, revoke } = Proxy.revocable({}, {});
   revoke();
@@ -333,6 +380,15 @@ test('rawReturn() outside strict mode returns a revoked or rejecting proxy untou
     }
   );
   expect(create({ a: 1 }, () => rawReturn(rejecting as any))).toBe(rejecting);
+});
+
+test('an unchanged child draft returned from an unchanged draft gives its value', () => {
+  const baseState = { a: { b: 1 }, c: { d: 1 } };
+  const recipe: any = (draft: typeof baseState) => {
+    expect(draft.a.b).toBe(1);
+    return draft.c;
+  };
+  expect(create(baseState, recipe)).toBe(baseState.c);
 });
 
 test('return parent draft', () => {
