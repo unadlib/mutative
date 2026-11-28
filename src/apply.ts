@@ -9,6 +9,7 @@ import type {
 } from './interface';
 import {
   deepClone,
+  deepFreeze,
   getProxyDraft,
   getType,
   has,
@@ -103,13 +104,16 @@ export function apply<
   A extends ApplyOptions<boolean> | undefined = ApplyImmutableOptions<F>,
 >(state: T, patches: Patches, applyOptions?: A): ApplyResult<T, F, A> {
   const mutable = (applyOptions as ApplyMutableOptions)?.mutable;
+  const rootDraft = !mutable && isDraft(state);
+  if (rootDraft && applyOptions !== undefined) {
+    die(ErrorCode.ApplyOptionsToDraft);
+  }
   let i: number;
   for (i = patches.length - 1; i >= 0; i -= 1) {
     const { value, op, path } = patches[i];
-    if (
-      (!path.length && op === Operation.Replace) ||
-      (path === '' && op === Operation.Add)
-    ) {
+    // An empty path, an array or a JSON Pointer, is the root, which an add
+    // patch replaces as a replace patch does.
+    if (!path.length && (op === Operation.Replace || op === Operation.Add)) {
       // A mutable application changes the state in place and returns nothing,
       // so it cannot replace the state with another value.
       if (mutable && value !== state) die(ErrorCode.ReplaceMutableRoot);
@@ -126,6 +130,8 @@ export function apply<
     patches.forEach((patch) => {
       const { path: _path, op } = patch;
       const path = unescapePath(_path);
+      // Only an add or replace patch, handled above, can apply to the root.
+      if (!path.length) die(ErrorCode.CannotApplyPatch, path);
       let base: any = draft;
       for (let index = 0; index < path.length - 1; index += 1) {
         const parentType = getTargetType(base);
@@ -152,7 +158,7 @@ export function apply<
             die(ErrorCode.CannotApplyPatch, path);
         }
         base = parentType === DraftType.Map ? base.get(key) : base[key];
-        if (typeof base !== 'object') {
+        if (typeof base !== 'object' || base === null) {
           die(ErrorCode.CannotApplyPatch, path);
         }
       }
@@ -162,13 +168,19 @@ export function apply<
       const value = deepClone(patch.value);
       let key = path[path.length - 1];
       // The last segment is assigned, and an assignment to `__proto__` sets
-      // the prototype of an object or array instead of a property.
+      // the prototype of an object or array instead of a property, as one to
+      // `prototype` sets the prototype of the instances of a function.
       if (type <= DraftType.Array) {
         // Array add/remove use splice indices, which follow ToNumber instead.
         if (type === DraftType.Object || op === Operation.Replace) {
           key = normalizePatchKey(key);
         }
-        if (key === '__proto__') die(ErrorCode.ReservedPatchAttribute);
+        if (
+          key === '__proto__' ||
+          (typeof base === 'function' && key === 'prototype')
+        ) {
+          die(ErrorCode.ReservedPatchAttribute);
+        }
       }
       switch (op) {
         case Operation.Replace:
@@ -225,10 +237,16 @@ export function apply<
     mutate(state);
     return undefined as ApplyResult<T, F, A>;
   }
-  if (isDraft(state)) {
-    if (applyOptions !== undefined) {
-      die(ErrorCode.ApplyOptionsToDraft);
+  // The value that the last patch replaced the root with is the result when
+  // no patch follows, also a value that create() cannot draft, such as a
+  // Date.
+  if (i > -1 && !patches.length) {
+    if ((applyOptions as ApplyImmutableOptions<F>)?.enableAutoFreeze) {
+      deepFreeze(state);
     }
+    return state as ApplyResult<T, F, A>;
+  }
+  if (rootDraft && i === -1) {
     mutate(state as Draft<T>);
     return state as ApplyResult<T, F, A>;
   }
