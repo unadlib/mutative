@@ -109,7 +109,8 @@ export interface IPatch {
 /**
  * An `add`, `remove` or `replace` operation at a path, as `create()` generates
  * it with `enablePatches` and `apply()` applies it. The path is an array of
- * keys, or a JSON Pointer string with `pathAsArray: false`.
+ * keys, or a JSON Pointer string with `pathAsArray: false`; a `pathAsArray`
+ * that may be `false`, such as one typed `boolean`, gives either.
  */
 export type Patch<P extends PatchesOptions = any> = P extends {
   pathAsArray: false;
@@ -118,9 +119,13 @@ export type Patch<P extends PatchesOptions = any> = P extends {
       path: string;
     }
   : P extends true | object
-    ? IPatch & {
-        path: (string | number)[];
-      }
+    ? false extends P[keyof P & 'pathAsArray']
+      ? IPatch & {
+          path: string | (string | number)[];
+        }
+      : IPatch & {
+          path: (string | number)[];
+        }
     : IPatch & {
         path: string | (string | number)[];
       };

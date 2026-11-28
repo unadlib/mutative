@@ -5,6 +5,7 @@ import {
   makeCreator,
   type Draft,
   type Immutable,
+  type Patch,
   type Patches,
 } from '../src';
 
@@ -660,4 +661,43 @@ test('apply() keeps mutable result types when freezing cannot be enabled', () =>
 
   const optional: { enableAutoFreeze?: false } = {};
   expectTypeOf(apply(base(), [], optional)).toEqualTypeOf<State>();
+});
+
+test('the patch path type follows pathAsArray', () => {
+  type ArrayPath = (string | number)[];
+  type EitherPath = string | ArrayPath;
+  expectTypeOf<Patch<true>['path']>().toEqualTypeOf<ArrayPath>();
+  expectTypeOf<Patch<{}>['path']>().toEqualTypeOf<ArrayPath>();
+  expectTypeOf<
+    Patch<{ arrayLengthAssignment: false }>['path']
+  >().toEqualTypeOf<ArrayPath>();
+  expectTypeOf<
+    Patch<{ pathAsArray: true }>['path']
+  >().toEqualTypeOf<ArrayPath>();
+  expectTypeOf<
+    Patch<{ pathAsArray?: true }>['path']
+  >().toEqualTypeOf<ArrayPath>();
+  expectTypeOf<Patch<{ pathAsArray: false }>['path']>().toEqualTypeOf<string>();
+  // A pathAsArray that may be false gives either path.
+  expectTypeOf<
+    Patch<{ pathAsArray: boolean }>['path']
+  >().toEqualTypeOf<EitherPath>();
+  expectTypeOf<
+    Patch<{ pathAsArray?: boolean }>['path']
+  >().toEqualTypeOf<EitherPath>();
+  expectTypeOf<
+    Patch<{ pathAsArray?: false }>['path']
+  >().toEqualTypeOf<EitherPath>();
+  expectTypeOf<Patch<boolean>['path']>().toEqualTypeOf<EitherPath>();
+
+  const pathAsArray = Math.random() < 2;
+  const [, patches] = create(
+    { a: 1 },
+    (draft) => {
+      draft.a = 2;
+    },
+    { enablePatches: { pathAsArray } }
+  );
+  expectTypeOf(patches[0].path).toEqualTypeOf<EitherPath>();
+  expect(patches[0].path).toEqual(['a']);
 });
