@@ -10,26 +10,19 @@ import type {
 import {
   deepClone,
   deepFreeze,
-  getProxyDraft,
   getType,
   has,
-  isDraft,
+  safeGetProxyDraft,
   unescapePath,
 } from './utils';
 import { create } from './create';
 import { die, ErrorCode } from './error';
 
 // A draft knows its type, which `getType` would find only through the traps of
-// its proxy. Any other value is typed as before, also a proxy of the
-// application that rejects reading the symbol of drafts.
+// its proxy. Any other value is typed as before.
 function getPatchTargetType(value: any) {
-  try {
-    const proxyDraft = getProxyDraft(value);
-    if (proxyDraft) return proxyDraft.type;
-  } catch {
-    // Not a draft.
-  }
-  return getType(value);
+  const proxyDraft = safeGetProxyDraft(value);
+  return proxyDraft ? proxyDraft.type : getType(value);
 }
 
 function normalizePatchKey(key: any) {
@@ -104,7 +97,7 @@ export function apply<
   A extends ApplyOptions<boolean> | undefined = ApplyImmutableOptions<F>,
 >(state: T, patches: Patches, applyOptions?: A): ApplyResult<T, F, A> {
   const mutable = (applyOptions as ApplyMutableOptions)?.mutable;
-  const rootDraft = !mutable && isDraft(state);
+  const rootDraft = mutable ? null : safeGetProxyDraft(state);
   if (rootDraft && applyOptions !== undefined) {
     die(ErrorCode.ApplyOptionsToDraft);
   }
@@ -127,6 +120,10 @@ export function apply<
   // The objects that a mutable application changes in place are not drafts.
   const getTargetType = mutable ? getType : getPatchTargetType;
   const mutate = (draft: Draft<T> | T) => {
+    // Patch values are copied with the mark of the draft, which may make
+    // objects draftable; its other options are for drafts, not for copies.
+    const mark = mutable ? undefined : safeGetProxyDraft(draft)?.options.mark;
+    const options = mark ? { mark } : undefined;
     patches.forEach((patch) => {
       const { path: _path, op } = patch;
       const path = unescapePath(_path);
@@ -165,7 +162,7 @@ export function apply<
 
       const type = getTargetType(base);
       // ensure the original patch is not modified.
-      const value = deepClone(patch.value);
+      const value = deepClone(patch.value, options);
       let key = path[path.length - 1];
       // The last segment is assigned, and an assignment to `__proto__` sets
       // the prototype of an object or array instead of a property, as one to
@@ -252,6 +249,7 @@ export function apply<
   }
   return create<T, F>(state, mutate, {
     ...(applyOptions as ApplyOptions<F>),
+    ...(rootDraft?.options.mark ? { mark: rootDraft.options.mark } : undefined),
     enablePatches: false,
   }) as T as ApplyResult<T, F, A>;
 }
