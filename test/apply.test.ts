@@ -8,7 +8,14 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { create, apply, Patches, original, rawReturn } from '../src';
+import {
+  create,
+  apply,
+  Patches,
+  original,
+  rawReturn,
+  markSimpleObject,
+} from '../src';
 import { deepClone } from '../src/utils';
 
 test('classic case', () => {
@@ -2115,6 +2122,23 @@ describe('patches at the root and below missing values', () => {
       })
     ).toThrow();
     expect((date as any).x).toBeUndefined();
+
+    class Box {
+      constructor(public v: number) {}
+    }
+    const replacementBox = new Box(1);
+    const nextBox = create(
+      { a: 1 } as any,
+      (draft) =>
+        apply(draft, [
+          { op: 'replace', path: [], value: replacementBox },
+          { op: 'replace', path: ['v'], value: 2 },
+        ]),
+      { mark: (v) => (v instanceof Box ? 'immutable' : undefined) }
+    );
+    expect(nextBox).toBeInstanceOf(Box);
+    expect(nextBox.v).toBe(2);
+    expect(replacementBox.v).toBe(1);
   });
 
   test('a patch cannot replace the prototype of a function', () => {
@@ -2457,6 +2481,182 @@ describe('patch values that apply() copies', () => {
     expect(next.item.map.get('a')).not.toBe(state.item.map.get('a'));
     expect(next.item.set).not.toBe(state.item.set);
     expect(next.item.date).toBe(state.item.date);
+  });
+
+  test('a value that the mark copies with a function is copied with auto-freeze', () => {
+    class Stamp {
+      constructor(public value: number) {}
+    }
+    const mark = (value: unknown) =>
+      value instanceof Stamp ? () => new Stamp(value.value) : undefined;
+    const stamp = new Stamp(1);
+    const next: any = apply(
+      { list: [] } as any,
+      [{ op: 'add', path: ['list', 0], value: stamp }] as Patches,
+      { enableAutoFreeze: true, mark }
+    );
+    expect(next.list[0]).toBeInstanceOf(Stamp);
+    expect(next.list[0]).not.toBe(stamp);
+    expect(next.list[0].value).toBe(1);
+  });
+
+  test('the values that a marked object inherits stay on its prototype', () => {
+    class Config {
+      x = { n: 1 };
+    }
+    const shared = { n: 2 };
+    Object.assign(Config.prototype, { shared });
+    const mark = (value: unknown) =>
+      value instanceof Config ? ('immutable' as const) : undefined;
+    const value = new Config();
+    const next: any = apply(
+      { list: [] } as any,
+      [{ op: 'add', path: ['list', 0], value }] as Patches,
+      { mark }
+    );
+    expect(next.list[0]).toBeInstanceOf(Config);
+    expect(next.list[0].x).toEqual({ n: 1 });
+    expect(next.list[0].x).not.toBe(value.x);
+    expect(Object.prototype.hasOwnProperty.call(next.list[0], 'shared')).toBe(
+      false
+    );
+    expect(next.list[0].shared).toBe(shared);
+  });
+
+  test('objects that the mark makes draftable are copied with their prototype', () => {
+    class Point {
+      constructor(
+        public x: number,
+        public y: number
+      ) {}
+    }
+    const mark = (value: unknown) =>
+      value instanceof Point ? ('immutable' as const) : markSimpleObject(value);
+    const point = new Point(1, 2);
+    const simple = Object.assign(Object.create(null), { nested: { n: 1 } });
+    const patches = [
+      { op: 'add', path: ['point'], value: point },
+      { op: 'replace', path: ['point', 'x'], value: 3 },
+      { op: 'add', path: ['simple'], value: simple },
+      { op: 'replace', path: ['simple', 'nested', 'n'], value: 2 },
+    ] as Patches;
+    const check = (next: any) => {
+      expect(next.point).toBeInstanceOf(Point);
+      expect(next.point).not.toBe(point);
+      expect({ ...next.point }).toEqual({ x: 3, y: 2 });
+      expect(Object.getPrototypeOf(next.simple)).toBeNull();
+      expect(next.simple.nested).toEqual({ n: 2 });
+      // The values of the patches stay as they were.
+      expect({ ...point }).toEqual({ x: 1, y: 2 });
+      expect(simple.nested).toEqual({ n: 1 });
+      expect(patches[0].value).toBe(point);
+    };
+    check(apply({} as any, patches, { mark }));
+    // Applied to a draft, the patches follow the mark of its producer.
+    check(
+      create(
+        {} as any,
+        (draft) => {
+          apply(draft, patches);
+        },
+        { mark }
+      )
+    );
+  });
+
+  test('marked copies clone non-enumerable own objects and tolerate readonly/getter properties', () => {
+    class Secret {
+      constructor(secret: { n: number }) {
+        Object.defineProperty(this, 'secret', {
+          value: secret,
+          enumerable: false,
+          writable: true,
+          configurable: true,
+        });
+      }
+    }
+    const inner = { n: 1 };
+    const secretInst: any = new Secret(inner);
+    const nextSecret: any = apply(
+      { s: null } as any,
+      [{ op: 'replace', path: ['s'], value: secretInst }],
+      { mark: (v) => (v instanceof Secret ? 'immutable' : undefined) }
+    );
+    expect(nextSecret.s).toBeInstanceOf(Secret);
+    expect(nextSecret.s.secret).toEqual({ n: 1 });
+    expect(nextSecret.s.secret).not.toBe(inner);
+
+    class ReadonlyBox {
+      constructor() {
+        Object.defineProperty(this, 'meta', {
+          value: { n: 1 },
+          enumerable: true,
+          writable: false,
+        });
+        Object.defineProperty(this, 'computed', {
+          enumerable: true,
+          get() {
+            return { n: 2 };
+          },
+        });
+      }
+    }
+    const nextBox: any = apply(
+      { b: null } as any,
+      [{ op: 'replace', path: ['b'], value: new ReadonlyBox() }],
+      {
+        mark: (v) =>
+          v instanceof ReadonlyBox ? () => new ReadonlyBox() : undefined,
+      }
+    );
+    expect(nextBox.b).toBeInstanceOf(ReadonlyBox);
+    expect(nextBox.b.meta).toEqual({ n: 1 });
+  });
+
+  test('Map and Set subclasses requiring an iterable constructor argument replay cleanly', () => {
+    class StrictMap<K, V> extends Map<K, V> {
+      initialSize: number;
+      constructor(entries: Iterable<readonly [K, V]>) {
+        const list: [K, V][] = [];
+        for (const pair of entries) list.push([pair[0], pair[1]]);
+        super(list);
+        this.initialSize = list.length;
+      }
+    }
+    class StrictSet<T> extends Set<T> {
+      initialSize: number;
+      constructor(items: Iterable<T>) {
+        const list = [...items];
+        super(list);
+        this.initialSize = list.length;
+      }
+    }
+    for (const enableAutoFreeze of [false, true]) {
+      const base: {
+        m?: StrictMap<string, { n: number }>;
+        s?: StrictSet<{ n: number }>;
+      } = {};
+      const item = { n: 1 };
+      const [next, patches] = create(
+        base,
+        (draft) => {
+          draft.m = new StrictMap([['a', item]]);
+          draft.s = new StrictSet([{ n: 2 }]);
+        },
+        { enablePatches: true, enableAutoFreeze }
+      );
+      const replayed = apply(base, patches, { enableAutoFreeze });
+      expect(replayed.m).toBeInstanceOf(StrictMap);
+      expect((replayed.m as StrictMap<string, { n: number }>).initialSize).toBe(
+        1
+      );
+      expect(replayed.m!.get('a')).toEqual({ n: 1 });
+      expect(replayed.m!.get('a')).not.toBe(item);
+      expect(replayed.s).toBeInstanceOf(StrictSet);
+      expect((replayed.s as StrictSet<{ n: number }>).initialSize).toBe(1);
+      expect([...replayed.s!]).toEqual([{ n: 2 }]);
+      expect(replayed).toEqual(next);
+    }
   });
 });
 

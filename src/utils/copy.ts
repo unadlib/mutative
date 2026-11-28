@@ -178,14 +178,16 @@ export function ensureShallowCopy(target: ProxyDraft) {
   target.copy = shallowCopy(target.original, target.options)!;
 }
 
-function deepClone<T>(target: T): T;
-function deepClone(target: any) {
-  if (!isDraftable(target)) return getValue(target);
-  if (Array.isArray(target)) return target.map(deepClone);
+function deepClone<T>(target: T, options?: Options<any, any>): T;
+function deepClone(target: any, options?: Options<any, any>): any {
+  if (!isDraftable(target, options)) return getValue(target);
+  if (Array.isArray(target)) {
+    return target.map((value) => deepClone(value, options));
+  }
   if (target instanceof Map) {
     const iterable = Array.from(target.entries()).map(([k, v]) => [
       k,
-      deepClone(v),
+      deepClone(v, options),
     ]) as Iterable<readonly [any, any]>;
     if (!isBaseMapInstance(target)) {
       const SubClass = Object.getPrototypeOf(target).constructor;
@@ -194,12 +196,27 @@ function deepClone(target: any) {
     return new Map(iterable);
   }
   if (target instanceof Set) {
-    const iterable = Array.from(target).map(deepClone);
+    const iterable = Array.from(target).map((value) =>
+      deepClone(value, options)
+    );
     if (!isBaseSetInstance(target)) {
       const SubClass = Object.getPrototypeOf(target).constructor;
       return new SubClass(iterable);
     }
     return new Set(iterable);
+  }
+  if (Object.getPrototypeOf(target) !== Object.prototype) {
+    // An object that only the mark makes draftable is copied as its drafts
+    // are, with its prototype, which keeps the values it inherits; the values
+    // of its writable own properties are copied in turn.
+    const copy = shallowCopy(target, options);
+    Reflect.ownKeys(copy).forEach((key) => {
+      const desc = Reflect.getOwnPropertyDescriptor(copy, key)!;
+      if (desc.writable && typeof desc.value === 'object' && desc.value) {
+        copy[key] = deepClone(desc.value, options);
+      }
+    });
+    return copy;
   }
   // Own enumerable string and symbol keys, as drafts copy plain objects. The
   // spread keeps an own `__proto__` key a data property, and assignments to
@@ -208,14 +225,14 @@ function deepClone(target: any) {
   for (const key in copy) {
     const value = copy[key];
     if (typeof value === 'object' && value !== null) {
-      copy[key] = deepClone(value);
+      copy[key] = deepClone(value, options);
     }
   }
   const symbols = Object.getOwnPropertySymbols(copy);
   for (let index = 0; index < symbols.length; index += 1) {
     const value = copy[symbols[index]];
     if (typeof value === 'object' && value !== null) {
-      copy[symbols[index]] = deepClone(value);
+      copy[symbols[index]] = deepClone(value, options);
     }
   }
   return copy;
