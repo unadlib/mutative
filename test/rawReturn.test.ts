@@ -303,6 +303,38 @@ test('rawReturn() values without drafts do not warn in strict mode', () => {
   warn.mockRestore();
 });
 
+test('a draft returned with rawReturn() in strict mode gives its value', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const baseState = { a: { b: 1 }, c: { d: 1 } };
+  const recipe: any = (draft: typeof baseState) => rawReturn(draft.c);
+  const state: any = create(baseState, recipe, { strict: true });
+  expect(isDraft(state)).toBe(false);
+  expect(state).toBe(baseState.c);
+  expect(state.d).toBe(1);
+  const root: any = (draft: typeof baseState) => rawReturn(draft);
+  expect(create(baseState, root, { strict: true })).toBe(baseState);
+  expect(warn).toHaveBeenCalledWith(
+    `The return value contains drafts, please don't use 'rawReturn()' to wrap the return value.`
+  );
+  warn.mockRestore();
+});
+
+test('rawReturn() outside strict mode returns a revoked or rejecting proxy untouched', () => {
+  const { proxy: revoked, revoke } = Proxy.revocable({}, {});
+  revoke();
+  expect(create({ a: 1 }, () => rawReturn(revoked as any))).toBe(revoked);
+
+  const rejecting = new Proxy(
+    {},
+    {
+      get() {
+        throw new Error('rejected');
+      },
+    }
+  );
+  expect(create({ a: 1 }, () => rawReturn(rejecting as any))).toBe(rejecting);
+});
+
 test('return parent draft', () => {
   expect(
     create({ a: 1 }, (draft) => {
