@@ -334,11 +334,12 @@ export const makeCreator: MakeCreator = (arg) => {
         }
         const rawReturnValue = value?.[RAW_RETURN_SYMBOL] as [any] | undefined;
         if (rawReturnValue) {
-          const _value = rawReturnValue[0];
+          // In strict mode, drafts in the value, the value itself included,
+          // are replaced before it is read.
           if (_options.strict && typeof value === 'object' && value !== null) {
             handleReturnValue(proxyDraft, value, true);
           }
-          return finalize([_value]);
+          return finalize([rawReturnValue[0]]);
         }
         if (value !== undefined) {
           if (typeof value === 'object' && value !== null) {
