@@ -8,7 +8,7 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { create, apply, Patches, original } from '../src';
+import { create, apply, Patches, original, rawReturn } from '../src';
 import { deepClone } from '../src/utils';
 
 test('classic case', () => {
@@ -2002,6 +2002,141 @@ test('a mutable application cannot replace the root state', () => {
       { op: 'replace', path: ['n'], value: 3 },
     ])
   ).toEqual({ n: 3 });
+});
+
+describe('patches at the root and below missing values', () => {
+  test('an add patch at the root replaces it, with either form of path', () => {
+    for (const path of ['', []]) {
+      const patches = [
+        { op: 'add', path, value: { b: 2 } },
+        { op: 'replace', path: ['c'], value: 3 },
+      ] as Patches;
+      expect(apply({ a: 1 } as any, patches)).toEqual({ b: 2, c: 3 });
+      expect(apply({ a: 1 } as any, patches.slice(0, 1))).toEqual({ b: 2 });
+    }
+  });
+
+  test('a remove patch cannot apply to the root', () => {
+    for (const path of ['', []]) {
+      for (const options of [undefined, { mutable: true }]) {
+        const state = [1, 2, 3];
+        expect(() =>
+          apply(state, [{ op: 'remove', path }] as Patches, options)
+        ).toThrow(`Cannot apply patch at ''.`);
+        expect(state).toEqual([1, 2, 3]);
+      }
+    }
+  });
+
+  test('a patch below null fails as one below a primitive does', () => {
+    for (const value of [null, 1]) {
+      for (const options of [undefined, { mutable: true }]) {
+        const state: any = { a: value };
+        expect(() =>
+          apply(
+            state,
+            [{ op: 'replace', path: ['a', 'b'], value: 1 }] as Patches,
+            options
+          )
+        ).toThrow(`Cannot apply patch at 'a/b'.`);
+        expect(state).toEqual({ a: value });
+      }
+    }
+  });
+
+  test('a root replaced by a value that cannot be drafted is the result', () => {
+    const date = new Date(0);
+    const base = { a: 1 };
+    const recipe: any = () => rawReturn(date);
+    const [state, patches, inversePatches] = create(base, recipe, {
+      enablePatches: true,
+    }) as [any, Patches, Patches];
+    expect(state).toBe(date);
+    expect(apply(base, patches)).toBe(date);
+    expect(apply(base, patches, { enableAutoFreeze: true })).toBe(date);
+    expect(Object.isFrozen(date)).toBe(true);
+    expect(apply(state, inversePatches)).toEqual(base);
+  });
+
+  test('a root replacement keeps object Map keys and keeps Draft options rejected', () => {
+    for (const enableAutoFreeze of [false, true]) {
+      const selected = { id: 1 };
+      const base = {
+        selected,
+        records: new Map([[selected, { label: 'a' }]]),
+      };
+      const [next, patches, inversePatches] = create(
+        base,
+        () => {
+          const nextSelected = { id: 2 };
+          return {
+            selected: nextSelected,
+            records: new Map([[nextSelected, { label: 'b' }]]),
+          };
+        },
+        { enablePatches: true, enableAutoFreeze }
+      );
+      expect(next.records.get(next.selected)).toEqual({ label: 'b' });
+
+      const replayed = apply(base, patches, { enableAutoFreeze });
+      expect(replayed.records.get(replayed.selected)).toEqual({ label: 'b' });
+      expect(Object.isFrozen(replayed)).toBe(enableAutoFreeze);
+
+      const restored = apply(next, inversePatches, { enableAutoFreeze });
+      expect(restored.records.get(restored.selected)).toEqual({ label: 'a' });
+      expect(Object.isFrozen(restored)).toBe(enableAutoFreeze);
+    }
+
+    // Root replacement with a follow-up patch still uses copy-on-write without
+    // mutating the caller's replacement value.
+    const replacement = { nested: { v: 1 } };
+    const updated = apply({ a: 1 } as any, [
+      { op: 'replace', path: [], value: replacement },
+      { op: 'replace', path: ['nested', 'v'], value: 2 },
+    ]);
+    expect(updated).toEqual({ nested: { v: 2 } });
+    expect(replacement.nested.v).toBe(1);
+
+    expect(() =>
+      create({ a: 1 }, (draft) => {
+        apply(draft, [{ op: 'replace', path: [], value: { b: 2 } }] as any, {
+          enableAutoFreeze: true,
+        });
+      })
+    ).toThrow('Cannot apply patches with options to a draft.');
+
+    const date = new Date(0);
+    expect(() =>
+      create({ a: 1 } as any, (draft) => {
+        apply(draft, [
+          { op: 'replace', path: [], value: date },
+          { op: 'replace', path: ['x'], value: 1 },
+        ]);
+      })
+    ).toThrow();
+    expect((date as any).x).toBeUndefined();
+  });
+
+  test('a patch cannot replace the prototype of a function', () => {
+    function Foo() {}
+    const prototype = Foo.prototype;
+    for (const path of [['prototype'], '/prototype']) {
+      for (const op of ['replace', 'add']) {
+        for (const options of [undefined, { mutable: true }]) {
+          expect(() =>
+            apply(
+              Foo as any,
+              [{ op, path, value: { polluted: true } }] as Patches,
+              options
+            )
+          ).toThrow(
+            'Patching reserved attributes like __proto__ and constructor is not allowed.'
+          );
+          expect(Foo.prototype).toBe(prototype);
+        }
+      }
+    }
+  });
 });
 
 describe('array methods on the draft copy', () => {
