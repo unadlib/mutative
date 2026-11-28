@@ -37,7 +37,10 @@ export function handleReturnValue(
   // values are rarely frozen and checking would cost more than it saves.
   const skipsFrozen = !!rootDraft?.options.enableAutoFreeze;
   // `frozen` tells development builds that a skipped object holds `target`.
-  const replaceDrafts = (target: object, frozen?: boolean) =>
+  const replaceDrafts = (target: object, frozen?: boolean) => {
+    // The values of the drafts that a Set holds, which replace them once its
+    // items are searched, so that the Set is rebuilt only once.
+    let values: Map<any, any> | undefined;
     forEach(target, (key, item, source) => {
       const proxyDraft = getProxyDraft(item);
       // just handle the draft which is created by the same rootDraft
@@ -55,11 +58,8 @@ export function handleReturnValue(
         const currentValue = proxyDraft.original;
         // final update value, but just handle return value
         if (source instanceof Set) {
-          const arr = Array.from(source);
-          source.clear();
-          arr.forEach((_item) =>
-            source.add(key === _item ? currentValue : _item)
-          );
+          if (!values) values = new Map();
+          values.set(item, currentValue);
         } else {
           set(source, key, currentValue);
         }
@@ -73,6 +73,15 @@ export function handleReturnValue(
         }
       }
     });
+    if (values) {
+      const source = target as Set<any>;
+      const items = Array.from(source);
+      source.clear();
+      items.forEach((item) =>
+        source.add(values!.has(item) ? values!.get(item) : item)
+      );
+    }
+  };
   // The returned value follows the same rule as the values it holds.
   if (!skipsFrozen || !Object.isFrozen(value)) {
     replaceDrafts(value);
