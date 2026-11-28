@@ -93,6 +93,49 @@ test('check array options error', () => {
   }
 });
 
+test('array drafts reject keys that are no array indices', () => {
+  const message = `Only supports setting array indices and the 'length' property.`;
+  for (const key of [
+    '',
+    ' ',
+    '00',
+    '01',
+    '0.0',
+    '0x0',
+    ' 1',
+    '1e0',
+    '4294967295',
+    '4294967296',
+    '9007199254740991',
+    Symbol('key'),
+  ]) {
+    expect(() =>
+      create([1, 2, 3], (draft: any) => {
+        draft[key] = 'new str';
+      })
+    ).toThrow(message);
+    expect(() =>
+      create([1, 2, 3], (draft: any) => {
+        delete draft[key];
+      })
+    ).toThrow(message);
+  }
+  // The highest index, and '-0' and '+0', which #36 accepts.
+  for (const key of ['4294967294', '-0', '+0']) {
+    expect(
+      create([1, 2, 3], (draft: any) => {
+        delete draft[key];
+      })
+    ).toEqual([1, 2, 3]);
+  }
+  expect(
+    create([1, 2, 3], (draft: any) => {
+      draft['999999999'] = 4;
+      draft.length = 3;
+    })
+  ).toEqual([1, 2, 3]);
+});
+
 test('object', () => {
   const data = {
     foo: {

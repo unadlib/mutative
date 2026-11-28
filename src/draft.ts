@@ -37,13 +37,12 @@ import { checkReadable } from './unsafe';
 import { generatePatches } from './patch';
 import { die, ErrorCode } from './error';
 
-/**
- * Accepts the keys the array set trap has always accepted: canonical
- * non-negative integer strings via an allocation-free scan, and other
- * spellings such as '-0' via the original numeric round trip.
- */
+// Array indices are canonical uint32 strings below 2^32 - 1, which a scan
+// finds without allocating for keys of up to nine digits. The set trap also
+// accepts '-0' and '+0', as it has since #36, although they name properties.
+// Other keys, symbols among them, are no indices.
 function isArrayIndexKey(key: string | number | symbol) {
-  if (typeof key === 'string' && key.length < 16) {
+  if (typeof key === 'string' && key.length < 10) {
     let index = 0;
     while (index < key.length) {
       const code = key.charCodeAt(index);
@@ -58,12 +57,7 @@ function isArrayIndexKey(key: string | number | symbol) {
       return true;
     }
   }
-  let _key: number;
-  return (
-    Number.isInteger((_key = Number(key))) &&
-    _key >= 0 &&
-    (key === 0 || _key === 0 || String(_key) === String(key))
-  );
+  return key === '-0' || key === '+0' || typeof arrayDraftKey(key) === 'number';
 }
 
 const hasOwn = Object.prototype.hasOwnProperty;
