@@ -69,3 +69,38 @@ test('a Set draft changed only in its own properties keeps its items', () => {
     expect([...snapshot]).toEqual([1, 2]);
   });
 });
+
+test('has() and delete() answer false for a revoked draft, as a native Set does', () => {
+  let revoked: any;
+  create({ item: { id: 1 } }, (draft) => {
+    revoked = draft.item;
+  });
+  const rejecting = new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (typeof key === 'symbol') throw new Error('rejected');
+        return Reflect.get(target, key);
+      },
+    }
+  );
+  const base = { items: new Set<any>([1]) };
+  const state = create(base, (draft) => {
+    expect(new Set([1]).has(revoked)).toBe(false);
+    expect(draft.items.has(revoked)).toBe(false);
+    expect(draft.items.delete(revoked)).toBe(false);
+    expect(draft.items.has(rejecting)).toBe(false);
+    expect(draft.items.delete(rejecting)).toBe(false);
+  });
+  expect(state).toBe(base);
+
+  // Deleting an existing rejecting proxy or revoked draft item does not throw.
+  const existing = { items: new Set<any>([rejecting, revoked, 1]) };
+  const updated = create(existing, (draft) => {
+    expect(draft.items.has(rejecting)).toBe(true);
+    expect(draft.items.delete(rejecting)).toBe(true);
+    expect(draft.items.has(revoked)).toBe(true);
+    expect(draft.items.delete(revoked)).toBe(true);
+  });
+  expect([...updated.items]).toEqual([1]);
+});
