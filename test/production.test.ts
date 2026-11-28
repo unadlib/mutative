@@ -94,6 +94,21 @@ test('auto-freeze passes over primitives in Maps, Sets, and arrays', () => {
   expect(() => (state.set as any).add(3)).toThrow(minified(11));
 });
 
+test('auto-freeze leaves typed arrays and functions as they are', () => {
+  const { create } = mutative;
+  const handler = () => 1;
+  const state = create(
+    { bytes: new Uint8Array([1]), handler, count: 1 },
+    (draft) => {
+      draft.count += 1;
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(state)).toBe(true);
+  expect(Object.isFrozen(state.bytes)).toBe(false);
+  expect(Object.isFrozen(state.handler)).toBe(false);
+});
+
 test('auto-freeze freezes a Map or Set that holds itself', () => {
   const { create } = mutative;
   const state = create(

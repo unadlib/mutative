@@ -6,9 +6,14 @@ function throwFrozenError() {
   die(ErrorCode.CannotModifyFrozenObject);
 }
 
+// Development builds check frozen objects too: an object is frozen before the
+// values it holds, so meeting it again while they are walked finds a circular
+// reference. Functions are left as they are, as production builds leave them.
 function isFreezable(value: any) {
   return (
-    __DEV__ || (value && typeof value === 'object' && !Object.isFrozen(value))
+    typeof value === 'object' &&
+    value !== null &&
+    (__DEV__ || !Object.isFrozen(value))
   );
 }
 
@@ -53,7 +58,16 @@ export function deepFreeze(
       stack.push(target);
     }
   }
-  if (Object.isFrozen(target) || isDraft(target)) {
+  // Non-objects (including functions), already-frozen objects, drafts, and
+  // typed arrays/DataViews (which throw when non-empty and cannot freeze their
+  // backing buffer) are left as they are.
+  if (
+    typeof target !== 'object' ||
+    target === null ||
+    Object.isFrozen(target) ||
+    isDraft(target) ||
+    ArrayBuffer.isView(target)
+  ) {
     if (__DEV__) {
       stack!.pop();
       keys!.pop();
