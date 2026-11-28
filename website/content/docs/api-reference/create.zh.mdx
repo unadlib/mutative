@@ -67,7 +67,7 @@ create(base, options?) // [draft, finalize]
 
 设置 `pathAsArray: false` 和 `arrayLengthAssignment: false` 后，对象和数组的补丁为 JSON Patch 操作（[RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902)），另见[相关讨论](https://github.com/unadlib/mutative/issues/6)。
 
-TypeScript 根据传给 `create()` 或 `makeCreator()` 的 `enablePatches` 类型确定结果：`true` 或对象返回元组，`boolean` 则返回状态或元组的联合类型。类型为 `{ enablePatches: true }` 但可能为 `undefined` 的选项（例如封装函数的可选参数），以及 `{ enablePatches?: true }`，仍会被推断为元组，但运行时关闭补丁只返回状态；此类场景应将标志类型写为 `boolean`。显式指定状态类型后，TypeScript 不再推断其他类型参数，需同时为 `enablePatches` 传入 `boolean`，例如 `create<State, false, boolean>(base, recipe, options)` 或 `create<State, [], false, boolean>(recipe, options)`。
+TypeScript 根据传给 `create()` 或 `makeCreator()` 的 `enablePatches` 类型确定结果：`true` 或对象返回元组，`boolean` 则返回状态或元组的联合类型。类型为 `{ enablePatches: true }` 但可能为 `undefined` 的选项（例如封装函数的可选参数），以及 `{ enablePatches?: true }`，仍会被推断为元组，但运行时关闭补丁只返回状态；此类场景应将标志类型写为 `boolean`。显式指定状态类型后，TypeScript 不再推断其他类型参数，需同时为 `enablePatches` 传入 `boolean`，例如 `create<State, false, boolean>(base, recipe, options)` 或 `create<State, [], false, boolean>(recipe, options)`。不传 recipe 时，`create(base, options)` 的类型参数顺序是先 `enablePatches` 后 `enableAutoFreeze`，例如 `create<State, boolean, false>(base, options)`。补丁路径的类型默认为数组，`pathAsArray: false` 时为字符串；`pathAsArray` 可能为 `false`（例如类型为 `boolean`）时则为两者的联合类型。
 
 ### enableAutoFreeze [#enableautofreeze]
 
