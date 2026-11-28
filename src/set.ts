@@ -110,11 +110,13 @@ export const setHandler = {
       valueProxyDraft && copy.has(valueProxyDraft.original)
         ? valueProxyDraft.original
         : value;
-    if (valueProxyDraft && item === value) {
-      // reassigned
-      target.assignedMap!.delete(value);
-    } else {
+    // As for a Map entry, an item of the original is recorded as deleted,
+    // and deleting one that the recipe added, a draft among them, leaves no
+    // record.
+    if (target.original.has(item)) {
       target.assignedMap!.set(item, false);
+    } else {
+      target.assignedMap!.delete(item);
     }
     if (target.setMap) target.setMap.delete(item);
     return copy.delete(item);
@@ -124,8 +126,10 @@ export const setHandler = {
     const target = getProxyDraft(this)!;
     ensureShallowCopy(target);
     markChanged(target);
+    // Only the items of the original are recorded as deleted, as for a Map.
+    target.assignedMap = new Map();
     for (const value of target.original) {
-      target.assignedMap!.set(value, false);
+      target.assignedMap.set(value, false);
     }
     if (target.setMap) target.setMap.clear();
     target.copy!.clear();

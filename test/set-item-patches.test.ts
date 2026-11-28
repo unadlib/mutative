@@ -126,6 +126,32 @@ describe('items of a Set that added or removed items', () => {
     );
   });
 
+  test.each([
+    ['a primitive', 99],
+    ['an object', { id: 'x', v: 0 }],
+  ])(
+    '%s added and deleted again keeps positional patches of changed items',
+    (_, extra) => {
+      const base = new Set<any>(items());
+      const [state, patches, inversePatches] = replay(base, (draft) => {
+        draft.add(extra);
+        draft.delete(extra);
+        for (const item of draft) if (item.id === 'b') item.v = 20;
+      });
+      expect([...state]).toStrictEqual([
+        { id: 'a', v: 1 },
+        { id: 'b', v: 20 },
+        { id: 'c', v: 3 },
+      ]);
+      expect(patches).toStrictEqual([
+        { op: 'replace', path: [1, 'v'], value: 20 },
+      ]);
+      expect(inversePatches).toStrictEqual([
+        { op: 'replace', path: [1, 'v'], value: 2 },
+      ]);
+    }
+  );
+
   test('a Set that only changed its items keeps positional patches that undo and redo', () => {
     const base = new Set(items());
     const [state, patches, inversePatches] = replay(base, (draft) => {
