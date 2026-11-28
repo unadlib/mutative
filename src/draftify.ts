@@ -22,6 +22,7 @@ export function draftify<
     revoke: [],
     handledSet: new WeakSet<any>(),
     scoped: true,
+    mutated: false,
   };
   let patches: Patches | undefined;
   let inversePatches: Patches | undefined;

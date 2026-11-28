@@ -216,7 +216,7 @@ function getTrap(
     const subProxyDraft = getProxyDraft(draft)!;
     ensureShallowCopy(subProxyDraft);
     // Trigger a custom shallow copy to update to a new copy
-    markChanged(subProxyDraft);
+    markChanged(subProxyDraft, true);
     return subProxyDraft.copy;
   }
   return draft;
@@ -500,7 +500,7 @@ export function finalizeDraft<T>(
   }
   const original = proxyDraft?.original ?? result;
   const hasReturnedValue = !!returnedValue.length;
-  if (proxyDraft?.operated) {
+  if (proxyDraft?.operated && !hasReturnedValue) {
     const list = proxyDraft.finalities.draft;
     while (list.length > 0) {
       const entry = list.pop()!;

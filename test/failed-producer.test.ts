@@ -135,6 +135,22 @@ describe('drafts of a failed producer', () => {
     expectRevoked(root, child);
   });
 
+  test('a recipe that changes the draft and returns an unchanged child draft', () => {
+    let root: any;
+    let child: any;
+    expect(() =>
+      create({ value: 1, child: { value: 1 } }, (draft) => {
+        root = draft;
+        child = draft.child;
+        draft.value += 1;
+        return draft.child as any;
+      })
+    ).toThrow(
+      'Either the value is returned as a new non-draft value, or only the draft is modified without returning any value.'
+    );
+    expectRevoked(root, child);
+  });
+
   test('a recipe that returns a draft in a frozen object', () => {
     let child: any;
     expect(() =>

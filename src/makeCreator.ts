@@ -328,7 +328,7 @@ export const makeCreator: MakeCreator = (arg) => {
         if (
           value !== undefined &&
           !isEqual(value, draft) &&
-          proxyDraft?.operated
+          finalities.mutated
         ) {
           die(ErrorCode.MutateAndReturn);
         }
@@ -352,13 +352,18 @@ export const makeCreator: MakeCreator = (arg) => {
         return finalize([]);
       }
       const returnedProxyDraft = getProxyDraft(value)!;
-      if (_options === returnedProxyDraft.options) {
-        if (returnedProxyDraft.operated) {
-          die(ErrorCode.CannotReturnModifiedChildDraft);
-        }
-        return finalize([current(value)]);
+      if (
+        _options === returnedProxyDraft.options &&
+        returnedProxyDraft.operated
+      ) {
+        die(ErrorCode.CannotReturnModifiedChildDraft);
       }
-      return finalize([value]);
+      if (finalities.mutated) {
+        die(ErrorCode.MutateAndReturn);
+      }
+      return finalize([
+        _options === returnedProxyDraft.options ? current(value) : value,
+      ]);
     };
     // Returned values are checked and finalized after the recipe, and a
     // failure there ends the producer like an error in the recipe does.
