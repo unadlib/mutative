@@ -382,6 +382,32 @@ test('rawReturn() outside strict mode returns a revoked or rejecting proxy untou
   expect(create({ a: 1 }, () => rawReturn(rejecting as any))).toBe(rejecting);
 });
 
+test('returning a deep shared DAG replaces drafts without exponential traversal', () => {
+  const base = { leaf: { value: 1 } };
+  let searches = 0;
+  const next: any = create(base, (draft) => {
+    let node: any = {
+      ref: draft.leaf,
+      get searches() {
+        searches += 1;
+        return searches;
+      },
+    };
+    for (let i = 0; i < 24; i += 1) {
+      node = { left: node, right: node };
+    }
+    return node;
+  });
+  // Each of the 2^24 paths to the bottom object would search it again.
+  expect(searches).toBeLessThan(2 ** 16);
+  let cursor = next;
+  for (let i = 0; i < 24; i += 1) {
+    cursor = cursor.left;
+  }
+  expect(isDraft(cursor.ref)).toBe(false);
+  expect(cursor.ref).toBe(base.leaf);
+});
+
 test('an unchanged child draft returned from an unchanged draft gives its value', () => {
   const baseState = { a: { b: 1 }, c: { d: 1 } };
   const recipe: any = (draft: typeof baseState) => {
