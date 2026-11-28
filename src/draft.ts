@@ -349,7 +349,32 @@ function deletePropertyTrap(target: ProxyDraft, key: string | symbol) {
     if (!hasOwn.call(latest(target), key) && isArrayIndexKey(key)) return true;
     return setTrap(target, key, undefined);
   }
-  if (target.original[key] !== undefined || key in target.original) {
+  if (target.type > DraftType.Array) {
+    // A property is no entry or item, so deleting one leaves the record of
+    // changed entries or items as it is: an own property is deleted from the
+    // copy, and an inherited one, such as `get`, changes nothing. Auto-frozen
+    // Maps and Sets carry own mutator guards under their method names, which
+    // are not user properties.
+    const source = latest(target);
+    if (
+      hasOwn.call(source, key) &&
+      !(
+        Object.isFrozen(source) &&
+        (target.type === DraftType.Map
+          ? mapHandlerKeys
+          : setHandlerKeys
+        ).includes(key as any)
+      )
+    ) {
+      ensureShallowCopy(target);
+      markChanged(target);
+      delete target.copy[key];
+    }
+    return true;
+  }
+  // Only an own key of the original is deleted; an inherited one, such as
+  // `toString`, leaves the object as it is.
+  if (hasOwn.call(target.original, key)) {
     // !case: delete an existing key
     ensureShallowCopy(target);
     markChanged(target);
