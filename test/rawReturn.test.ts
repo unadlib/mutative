@@ -391,6 +391,27 @@ test('an unchanged child draft returned from an unchanged draft gives its value'
   expect(create(baseState, recipe)).toBe(baseState.c);
 });
 
+test('a returned Set is rebuilt once for the drafts it holds', () => {
+  const baseState = { a: { v: 1 }, b: { v: 2 }, c: { v: 3 } };
+  let reads = 0;
+  const counted = {
+    get value() {
+      reads += 1;
+      return 1;
+    },
+  };
+  const recipe: any = (draft: typeof baseState) =>
+    new Set<any>([draft.a, counted, draft.b, draft.c]);
+  const state: Set<any> = create(baseState, recipe) as any;
+  expect(reads).toBe(1);
+  const items = [...state];
+  expect(items).toHaveLength(4);
+  expect(items[0]).toBe(baseState.a);
+  expect(items[1]).toBe(counted);
+  expect(items[2]).toBe(baseState.b);
+  expect(items[3]).toBe(baseState.c);
+});
+
 test('return parent draft', () => {
   expect(
     create({ a: 1 }, (draft) => {
