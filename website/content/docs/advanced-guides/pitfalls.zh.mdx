@@ -75,6 +75,8 @@ expect(state).toBe(baseState);
 expect(baseState.counter.count).toBe(1);
 ```
 
+`Map` 或 `Set` 的属性（如子类的字段）同样不会创建草稿，只有其条目或元素会。修改这类属性持有的对象会改变基础状态；发生修改的 `Map` 或 `Set` 的副本只具有其构造函数赋予的属性。
+
 将这些类[标记](/zh/docs/advanced-guides/mark)为 `immutable`，让 Mutative 为实例创建草稿并复制；对无原型对象使用 [`markSimpleObject()`](/zh/docs/api-reference/marksimpleobject)；或直接替换值，而非修改它。[严格模式](/zh/docs/advanced-guides/strict-mode)会在开发环境报告这类读取。
 
 ## 在草稿中搜索基础状态的对象 [#searching-a-draft-for-objects-of-the-base-state]

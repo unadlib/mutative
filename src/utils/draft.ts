@@ -39,6 +39,16 @@ export function getProxyDraft<T extends any>(value: T): ProxyDraft | null {
   return (value as { [PROXY_DRAFT]: any })?.[PROXY_DRAFT];
 }
 
+// Like `getProxyDraft`, but returns null for a revoked draft or a Proxy that
+// rejects reading the symbol of drafts.
+export function safeGetProxyDraft(value: any): ProxyDraft | null {
+  try {
+    return getProxyDraft(value);
+  } catch {
+    return null;
+  }
+}
+
 // Iterators retain draft state instead of reading through the proxy. Once
 // its scope has been revoked, use the proxy to throw the same native error.
 export function assertDraftActive(target: ProxyDraft) {

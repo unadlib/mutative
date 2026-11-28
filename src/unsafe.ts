@@ -12,7 +12,7 @@ export const checkReadable = (
   if (
     typeof value === 'object' &&
     value !== null &&
-    (!isDraftable(value, options) || ignoreCheckDraftable) &&
+    (ignoreCheckDraftable || !isDraftable(value, options)) &&
     !readable
   ) {
     die(ErrorCode.StrictModeAccess);
