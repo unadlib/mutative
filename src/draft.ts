@@ -31,6 +31,7 @@ import {
   revokeProxy,
   markFinalization,
   finalizeNode,
+  safeGetProxyDraft,
 } from './utils';
 import { checkReadable } from './unsafe';
 import { generatePatches } from './patch';
@@ -115,11 +116,10 @@ function getTrap(
     }
   }
 
-  if (
-    type === DraftType.Map
-      ? !(source as Map<any, any>).has(key)
-      : !hasOwn.call(source, key)
-  ) {
+  // Entries and items are no properties: a property of a Map or Set draft,
+  // own or inherited, is read as it is, without a draft, so neither an entry
+  // whose key names it nor finalization mistakes it for one.
+  if (type > DraftType.Array || !hasOwn.call(source, key)) {
     if (
       type === DraftType.Array &&
       Object.getPrototypeOf(target.original) === Array.prototype
@@ -132,13 +132,21 @@ function getTrap(
         return method;
       }
     }
-    const desc = getDescriptor(source, key);
-    return desc
+    const own =
+      type > DraftType.Array && Reflect.getOwnPropertyDescriptor(source, key);
+    const desc = own || getDescriptor(source, key);
+    const value = desc
       ? `value` in desc
         ? desc.value
         : // !case: support for getter
           desc.get?.call(target.proxy)
       : undefined;
+    // The objects in own properties of a Map or Set are not drafted, so strict
+    // mode reads them only in `unsafe()`, unless a getter returned a draft.
+    if (own && options.strict && !safeGetProxyDraft(value)) {
+      checkReadable(value, options, true);
+    }
+    return value;
   }
   const value = source[key];
   if (options.strict) {
