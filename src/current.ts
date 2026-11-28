@@ -36,11 +36,20 @@ export function handleReturnValue(
   // which spares searching state built from earlier states. Without it,
   // values are rarely frozen and checking would cost more than it saves.
   const skipsFrozen = !!rootDraft?.options.enableAutoFreeze;
+  // An object that the value holds in several places is searched once for
+  // each path to it, so the searches can grow exponentially with the depth of
+  // the value. Past 32768 visits, the search records the objects it searched
+  // and skips them; values of fewer objects, such as a returned table of
+  // 10,000 rows, pay nothing for the record.
+  let searched: Set<object> | undefined;
+  let visits = 0;
   // `frozen` tells development builds that a skipped object holds `target`.
   const replaceDrafts = (target: object, frozen?: boolean) => {
     // The values of the drafts that a Set holds, which replace them once its
     // items are searched, so that the Set is rebuilt only once.
     let values: Map<any, any> | undefined;
+    if (searched) searched.add(target);
+    else if (++visits > 32768) searched = new Set([target]);
     forEach(target, (key, item, source) => {
       const proxyDraft = getProxyDraft(item);
       // just handle the draft which is created by the same rootDraft
@@ -63,7 +72,11 @@ export function handleReturnValue(
         } else {
           set(source, key, currentValue);
         }
-      } else if (typeof item === 'object' && item !== null) {
+      } else if (
+        typeof item === 'object' &&
+        item !== null &&
+        !(searched && searched.has(item))
+      ) {
         // Development builds search skipped objects too, to report the drafts
         // that production builds would leave there.
         if (!skipsFrozen || !Object.isFrozen(item)) {
