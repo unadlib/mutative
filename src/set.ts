@@ -11,6 +11,7 @@ import {
   latest,
   markChanged,
   markFinalization,
+  safeGetProxyDraft,
   setItemValue,
 } from './utils';
 import { checkReadable } from './unsafe';
@@ -74,14 +75,11 @@ export const setHandler = {
   },
   has(value: any) {
     const items: Set<any> = latest(getProxyDraft(this)!);
-    let valueProxyDraft: ProxyDraft | null;
     // The value itself, which may be a draft that its producer revoked, or the
     // item that a draft of it stands for.
-    return (
-      items.has(value) ||
-      (!!(valueProxyDraft = getProxyDraft(value)) &&
-        items.has(valueProxyDraft.original))
-    );
+    if (items.has(value)) return true;
+    const valueProxyDraft = safeGetProxyDraft(value);
+    return !!valueProxyDraft && items.has(valueProxyDraft.original);
   },
   add(value: any) {
     const target = getProxyDraft(this)!;
@@ -106,7 +104,7 @@ export const setHandler = {
     ensureShallowCopy(target);
     markChanged(target);
     const copy: Set<any> = target.copy!;
-    const valueProxyDraft = getProxyDraft(value);
+    const valueProxyDraft = safeGetProxyDraft(value);
     // A draft of an item stands for the item; an added draft is an item.
     const item =
       valueProxyDraft && copy.has(valueProxyDraft.original)
