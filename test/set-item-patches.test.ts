@@ -165,4 +165,83 @@ describe('items of a Set that added or removed items', () => {
     expect([...redone]).toStrictEqual([...state]);
     expect([...apply(redone, inversePatches)]).toStrictEqual([...base]);
   });
+
+  test('Set subclass with overridden forEach still emits patches in Set item order', () => {
+    class WeirdForEachSet<T> extends Set<T> {
+      forEach(
+        callbackfn: (value: T, value2: T, set: Set<T>) => void,
+        thisArg?: any
+      ): void {
+        // Reverses order and skips the first element.
+        const list = [...Set.prototype.values.call(this)].slice(1).reverse();
+        for (const v of list) callbackfn.call(thisArg, v, v, this);
+      }
+    }
+    const base = new WeirdForEachSet(['a', 'b', 'c']);
+    const [state, patches, inversePatches] = create(
+      base,
+      (draft) => {
+        draft.delete('a');
+        draft.add('d');
+      },
+      { enablePatches: true }
+    );
+    expect([...Set.prototype.values.call(state)]).toStrictEqual([
+      'b',
+      'c',
+      'd',
+    ]);
+    expect(patches).toStrictEqual([
+      { op: 'remove', path: [0], value: 'a' },
+      { op: 'add', path: [2], value: 'd' },
+    ]);
+    expect(inversePatches).toStrictEqual([
+      { op: 'remove', path: [2], value: 'd' },
+      { op: 'add', path: [0], value: 'a' },
+    ]);
+    const replayed = apply(base, patches);
+    expect([...Set.prototype.values.call(replayed)]).toStrictEqual([
+      'b',
+      'c',
+      'd',
+    ]);
+    const undone = apply(state, inversePatches);
+    expect([...Set.prototype.values.call(undone)]).toStrictEqual([
+      'b',
+      'c',
+      'a',
+    ]);
+  });
+
+  test('forwarding Proxy wrapping a Set still generates patches without [[SetData]]', () => {
+    const target = new Set([1]);
+    const proxy = new Proxy(target, {
+      get(t, prop) {
+        const value = Reflect.get(t, prop, t);
+        return typeof value === 'function' ? value.bind(t) : value;
+      },
+    });
+    // Simulate Node 20 where Set.prototype.difference is absent so shallowCopy
+    // uses `original.values()` and generateSetPatches exercises iterateSet().
+    const desc = Object.getOwnPropertyDescriptor(Set.prototype, 'difference');
+    if (desc) delete (Set.prototype as any).difference;
+    try {
+      const [state, patches, inversePatches] = create(
+        { items: proxy },
+        (draft) => {
+          draft.items.add(2);
+        },
+        { enablePatches: true }
+      );
+      expect([...state.items]).toStrictEqual([1, 2]);
+      expect(patches).toStrictEqual([
+        { op: 'add', path: ['items', 1], value: 2 },
+      ]);
+      expect(inversePatches).toStrictEqual([
+        { op: 'remove', path: ['items', 1], value: 2 },
+      ]);
+    } finally {
+      if (desc) Reflect.defineProperty(Set.prototype, 'difference', desc);
+    }
+  });
 });

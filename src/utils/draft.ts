@@ -24,7 +24,13 @@ const setValues = Set.prototype.values;
 // that the draft iterates. A draft of an outer producer iterates them so
 // itself.
 export function iterateSet(set: Set<any>): IterableIterator<any> {
-  return isDraft(set) ? set.values() : setValues.call(set);
+  try {
+    return isDraft(set) ? set.values() : setValues.call(set);
+  } catch {
+    // A forwarding Proxy wrapping a Set lacks the [[SetData]] internal slot;
+    // fall back to its own `values()` method bound to the underlying Set.
+    return set.values();
+  }
 }
 
 /**

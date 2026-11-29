@@ -7,6 +7,7 @@ import {
   getType,
   has,
   isEqual,
+  iterateSet,
 } from './utils';
 import { current } from './current';
 
@@ -312,7 +313,7 @@ function generateSetPatches(
   pathAsArray: boolean
 ) {
   let index = 0;
-  original.forEach((value: any) => {
+  for (const value of iterateSet(original)) {
     if (!copy!.has(value)) {
       const _path = basePath.concat([index]);
       const path = escapePath(_path, pathAsArray);
@@ -328,9 +329,9 @@ function generateSetPatches(
       });
     }
     index += 1;
-  });
+  }
   index = 0;
-  copy!.forEach((value: any) => {
+  for (const value of iterateSet(copy!)) {
     if (!original.has(value)) {
       const _path = basePath.concat([index]);
       const path = escapePath(_path, pathAsArray);
@@ -346,7 +347,7 @@ function generateSetPatches(
       });
     }
     index += 1;
-  });
+  }
 }
 
 export function generatePatches(
