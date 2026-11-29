@@ -97,19 +97,27 @@ export const setHandler = {
     return this;
   },
   delete(value: any): boolean {
-    if (!this.has(value)) {
-      return false;
-    }
     const target = getProxyDraft(this)!;
+    const source: Set<any> = latest(target);
+    // Prefer the exact value held by the Set; fall back to the original item
+    // that a draft stands for when the value itself is not present.
+    let item = value;
+    if (!source.has(value)) {
+      const valueProxyDraft = safeGetProxyDraft(value);
+      if (!valueProxyDraft || !source.has(valueProxyDraft.original)) {
+        return false;
+      }
+      item = valueProxyDraft.original;
+    }
     ensureShallowCopy(target);
     markChanged(target);
     const copy: Set<any> = target.copy!;
-    const valueProxyDraft = safeGetProxyDraft(value);
-    // A draft of an item stands for the item; an added draft is an item.
-    const item =
-      valueProxyDraft && copy.has(valueProxyDraft.original)
-        ? valueProxyDraft.original
-        : value;
+    // When `source` was an outer Set draft, its `has()` also matches a draft
+    // through its original, so re-check against the copied Set itself.
+    if (copy !== source && item === value && !copy.has(value)) {
+      const valueProxyDraft = safeGetProxyDraft(value);
+      if (valueProxyDraft) item = valueProxyDraft.original;
+    }
     // As for a Map entry, an item of the original is recorded as deleted,
     // and deleting one that the recipe added, a draft among them, leaves no
     // record.
