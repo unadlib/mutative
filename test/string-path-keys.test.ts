@@ -217,4 +217,40 @@ describe('string patch paths', () => {
     expect(undone.map.get(objectKey)).toBe(1);
     expect(undone[key]).toBe(1);
   });
+
+  test('root replacement emits empty string path when pathAsArray is false', () => {
+    const base = { a: 1 };
+    const [state, patches, inversePatches] = create(
+      base,
+      () => ({ a: 2 }),
+      stringPaths
+    );
+    expect(state).toStrictEqual({ a: 2 });
+    expect(patches).toStrictEqual([
+      { op: 'replace', path: '', value: { a: 2 } },
+    ]);
+    expect(inversePatches).toStrictEqual([
+      { op: 'replace', path: '', value: { a: 1 } },
+    ]);
+    expect(apply(base, patches)).toStrictEqual(state);
+    expect(apply(state, inversePatches)).toStrictEqual(base);
+
+    // Non-draftable / primitive root replacement also uses ''.
+    const [numNext, numPatches, numInverse] = create(
+      1 as number,
+      () => 2,
+      stringPaths
+    );
+    expect(numNext).toBe(2);
+    expect(numPatches).toStrictEqual([{ op: 'replace', path: '', value: 2 }]);
+    expect(numInverse).toStrictEqual([{ op: 'replace', path: '', value: 1 }]);
+
+    // With pathAsArray: true, patches and inversePatches do not share the [] instance.
+    const [, arrPatches, arrInverse] = create(base, () => ({ a: 2 }), {
+      enablePatches: true,
+    });
+    expect(arrPatches[0].path).toStrictEqual([]);
+    expect(arrInverse[0].path).toStrictEqual([]);
+    expect(arrPatches[0].path).not.toBe(arrInverse[0].path);
+  });
 });
