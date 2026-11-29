@@ -104,3 +104,53 @@ test('has() and delete() answer false for a revoked draft, as a native Set does'
   });
   expect([...updated.items]).toEqual([1]);
 });
+
+test('delete() removes the exact member when a Set holds both a draft and its original', () => {
+  const originalItem = { id: 1 };
+  create({ item: originalItem }, (outer) => {
+    const outerDraft = outer.item;
+    const base = { items: new Set<any>([originalItem, outerDraft]) };
+    const next = create(base, (draft) => {
+      expect(draft.items.delete(outerDraft)).toBe(true);
+      expect(draft.items.has(originalItem)).toBe(true);
+      expect(draft.items.size).toBe(1);
+    });
+    expect([...next.items]).toEqual([originalItem]);
+    expect(next.items.has(originalItem)).toBe(true);
+    expect(next.items.has(outerDraft)).toBe(false);
+  });
+
+  // Deleting an original item through its draft still works when only the
+  // original is in the Set.
+  const item = { id: 2 };
+  const next = create({ items: new Set([item]), item }, (draft) => {
+    expect(draft.items.delete(draft.item)).toBe(true);
+  });
+  expect(next.items.size).toBe(0);
+
+  // Nested create() over an outer Set draft still deletes an item added to the
+  // outer draft when passed the outer draft of that item.
+  const nestedItem = { id: 3 };
+  for (const enableAutoFreeze of [false, true]) {
+    create(
+      { item: nestedItem, items: new Set<any>() },
+      (outer) => {
+        outer.items.add(nestedItem);
+        const [innerState, patches] = create(
+          { items: outer.items },
+          (inner) => {
+            expect(inner.items.has(outer.item)).toBe(true);
+            expect(inner.items.delete(outer.item)).toBe(true);
+            expect(inner.items.size).toBe(0);
+          },
+          { enablePatches: true, enableAutoFreeze }
+        );
+        expect(innerState.items.size).toBe(0);
+        expect(patches).toEqual([
+          { op: 'remove', path: ['items', 0], value: nestedItem },
+        ]);
+      },
+      { enableAutoFreeze }
+    );
+  }
+});
