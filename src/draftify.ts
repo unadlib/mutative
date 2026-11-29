@@ -45,7 +45,10 @@ export function draftify<
           returnedValue,
           patches,
           inversePatches,
-          options.enableAutoFreeze
+          options.enableAutoFreeze,
+          typeof options.enablePatches === 'object'
+            ? options.enablePatches.pathAsArray
+            : undefined
         );
       return (
         options.enablePatches

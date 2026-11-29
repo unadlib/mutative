@@ -486,7 +486,8 @@ export function finalizeDraft<T>(
   returnedValue: [T] | [],
   patches?: Patches,
   inversePatches?: Patches,
-  enableAutoFreeze?: boolean
+  enableAutoFreeze?: boolean,
+  pathAsArray = true
 ) {
   const proxyDraft = getProxyDraft(result);
   if (__DEV__ && proxyDraft?.options.strict && !unchangedDraftsWarned) {
@@ -519,10 +520,22 @@ export function finalizeDraft<T>(
   return [
     state,
     patches && hasReturnedValue
-      ? [{ op: Operation.Replace, path: [], value: returnedValue[0] }]
+      ? [
+          {
+            op: Operation.Replace,
+            path: pathAsArray ? [] : '',
+            value: returnedValue[0],
+          },
+        ]
       : patches,
     inversePatches && hasReturnedValue
-      ? [{ op: Operation.Replace, path: [], value: original }]
+      ? [
+          {
+            op: Operation.Replace,
+            path: pathAsArray ? [] : '',
+            value: original,
+          },
+        ]
       : inversePatches,
   ] as [T, Patches | undefined, Patches | undefined];
 }
