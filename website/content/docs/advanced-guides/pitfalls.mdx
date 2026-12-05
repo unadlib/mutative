@@ -77,6 +77,8 @@ expect(baseState.counter.count).toBe(1);
 
 The properties of a `Map` or a `Set`, such as the fields of a subclass, are not drafted either: only its entries or items are. Changing an object that such a property holds changes the base state, and the copy of a changed `Map` or `Set` has only the properties that its constructor gives it.
 
+Arrays are drafted as lists of elements, so properties that are not indices, such as `list.tag`, are not supported: assigning one through a draft throws, and the copy of a changed array may leave them out. Keep such values in an object beside the array.
+
 [Mark](/docs/advanced-guides/mark) such classes as `immutable` so that Mutative drafts and copies their instances, use [`markSimpleObject()`](/docs/api-reference/marksimpleobject) for objects without a prototype, or replace such values instead of changing them. [Strict mode](/docs/advanced-guides/strict-mode) reports every read of such a value in development.
 
 ## Searching a draft for objects of the base state
