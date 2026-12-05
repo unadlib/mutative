@@ -3,11 +3,10 @@ allowBuilds:
 
 overrides:
   # Remove when these tools accept the fixed glob/minimatch releases upstream.
-  'rimraf@6.1.3>glob': 14.0.3
   # The companion Commitizen patch adapts its legacy default import.
-  'commitizen@4.3.2>glob': 14.0.3
+  'commitizen@4.3.2>glob': 14.0.7
   # The companion TypeDoc patch uses the supported partial-match API.
-  'typedoc@0.28.12>minimatch': 11.0.3
+  'typedoc@0.28.12>minimatch': 11.0.10
 
 patchedDependencies:
   commitizen@4.3.2: patches/commitizen@4.3.2.patch
