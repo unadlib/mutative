@@ -1,8 +1,8 @@
 {
   "reference": {
-    "revision": "c6ce7aa2d550c27a14bcdbe7f38fa6d8397dade5",
-    "description": "Security update to esbuild 0.28.2: unchanged library artifacts; CJS consumer wrappers add 154 raw bytes, at most 55 gzip bytes and 53 Brotli bytes",
-    "node": "v24.16.0",
+    "revision": "d3d8ee1ddad29cd5f18adb9d72f32c80e50a4562",
+    "description": "Array draft index-list relocation with dense table pre-sizing, Map/Set property reads (including strict own-getter checks) and own-property deletes, auto-freeze of typed arrays and functions, unchanged child draft mutation tracking, Set draft revoked-proxy, exact-member delete and insertion-order patch generation, root string patch paths for pathAsArray: false, a visited set for shared objects in large return values, apply() root checks and marked patch value copies, and array index key checks. Compared with an independent rebuild of origin/main (ecd17c4b), production artifacts add 1,617–1,620 raw bytes, 515–521 gzip bytes and 482–498 Brotli bytes.",
+    "node": "v24.22.0",
     "commands": [
       "pnpm install --frozen-lockfile",
       "pnpm build"
@@ -15,69 +15,69 @@
   "esbuild": "0.28.2",
   "measurements": {
     "artifact/mutative.cjs.production.min.js": {
-      "raw": 28489,
-      "gzip": 9621,
-      "brotli": 8816
+      "raw": 30119,
+      "gzip": 10144,
+      "brotli": 9302
     },
     "artifact/mutative.umd.production.min.js": {
-      "raw": 28644,
-      "gzip": 9696,
-      "brotli": 8863
+      "raw": 30277,
+      "gzip": 10212,
+      "brotli": 9358
     },
     "artifact/mutative.esm.production.min.mjs": {
-      "raw": 28461,
-      "gzip": 9644,
-      "brotli": 8838
+      "raw": 30091,
+      "gzip": 10161,
+      "brotli": 9336
     },
     "artifact/mutative.cjs.development.js": {
-      "raw": 75852,
-      "gzip": 18457,
-      "brotli": 15984
+      "raw": 79000,
+      "gzip": 19032,
+      "brotli": 16491
     },
     "artifact/mutative.umd.development.js": {
-      "raw": 78214,
-      "gzip": 18668,
-      "brotli": 16166
+      "raw": 81430,
+      "gzip": 19259,
+      "brotli": 16672
     },
     "artifact/mutative.esm.js": {
-      "raw": 76687,
-      "gzip": 18552,
-      "brotli": 16050
+      "raw": 79797,
+      "gzip": 19122,
+      "brotli": 16565
     },
     "artifact/mutative.esm.mjs": {
-      "raw": 76688,
-      "gzip": 18554,
-      "brotli": 16052
+      "raw": 79798,
+      "gzip": 19124,
+      "brotli": 16564
     },
     "consumer/import/create": {
-      "raw": 25647,
-      "gzip": 9022,
-      "brotli": 8305
+      "raw": 26712,
+      "gzip": 9439,
+      "brotli": 8736
     },
     "consumer/import/patches": {
-      "raw": 27711,
-      "gzip": 9711,
-      "brotli": 8948
+      "raw": 29286,
+      "gzip": 10245,
+      "brotli": 9435
     },
     "consumer/import/all": {
-      "raw": 28497,
-      "gzip": 9972,
-      "brotli": 9177
+      "raw": 30072,
+      "gzip": 10510,
+      "brotli": 9663
     },
     "consumer/require/create": {
-      "raw": 28131,
-      "gzip": 10046,
-      "brotli": 9235
+      "raw": 29746,
+      "gzip": 10635,
+      "brotli": 9790
     },
     "consumer/require/patches": {
-      "raw": 28199,
-      "gzip": 10083,
-      "brotli": 9263
+      "raw": 29814,
+      "gzip": 10673,
+      "brotli": 9843
     },
     "consumer/require/all": {
-      "raw": 28096,
-      "gzip": 10028,
-      "brotli": 9212
+      "raw": 29711,
+      "gzip": 10612,
+      "brotli": 9753
     }
   }
 }
