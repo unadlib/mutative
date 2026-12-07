@@ -46,107 +46,108 @@ function getEntry(target: ProxyDraft, key: any) {
   return draft;
 }
 
-export const mapHandler = {
-  get size() {
-    const current: Map<any, any> = latest(getProxyDraft(this)!);
-    return current.size;
-  },
-  has(key: any): boolean {
-    return latest(getProxyDraft(this)!).has(key);
-  },
-  set(key: any, value: any) {
-    // Map keys are used as they are, and a draft is revoked when its producer
-    // ends, so a Map would keep a key that throws when it is read.
-    if (__DEV__ && safeGetProxyDraft(key)) {
-      throw new Error(
-        `A draft cannot be a Map key: its producer revokes it when it ends. Use original(key), current(key) or an id as the key; see https://mutative.js.org/docs/extra-topics/faq`
-      );
-    }
-    const target = getProxyDraft(this)!;
-    const source = latest(target);
-    if (!source.has(key) || !isEqual(source.get(key), value)) {
+export const mapMethods: Record<PropertyKey, Function> = Object.assign(
+  Object.create(null),
+  {
+    has(this: any, key: any): boolean {
+      return latest(getProxyDraft(this)!).has(key);
+    },
+    set(this: any, key: any, value: any) {
+      // Map keys are used as they are, and a draft is revoked when its producer
+      // ends, so a Map would keep a key that throws when it is read.
+      if (__DEV__ && safeGetProxyDraft(key)) {
+        throw new Error(
+          `A draft cannot be a Map key: its producer revokes it when it ends. Use original(key), current(key) or an id as the key; see https://mutative.js.org/docs/extra-topics/faq`
+        );
+      }
+      const target = getProxyDraft(this)!;
+      const source = latest(target);
+      if (!source.has(key) || !isEqual(source.get(key), value)) {
+        ensureShallowCopy(target);
+        markChanged(target);
+        target.assignedMap!.set(key, true);
+        target.copy.set(key, value);
+        markFinalization(target, key, value);
+      }
+      return this;
+    },
+    delete(this: any, key: any): boolean {
+      const target = getProxyDraft(this)!;
+      if (!latest(target).has(key)) {
+        return false;
+      }
       ensureShallowCopy(target);
       markChanged(target);
-      target.assignedMap!.set(key, true);
-      target.copy.set(key, value);
-      markFinalization(target, key, value);
-    }
-    return this;
-  },
-  delete(key: any): boolean {
-    if (!this.has(key)) {
-      return false;
-    }
-    const target = getProxyDraft(this)!;
-    ensureShallowCopy(target);
-    markChanged(target);
-    if (target.original.has(key)) {
-      target.assignedMap!.set(key, false);
-    } else {
-      target.assignedMap!.delete(key);
-    }
-    target.copy.delete(key);
-    return true;
-  },
-  clear() {
-    const target = getProxyDraft(this)!;
-    if (!this.size) return;
-    ensureShallowCopy(target);
-    markChanged(target);
-    target.assignedMap = new Map();
-    for (const [key] of target.original) {
-      target.assignedMap.set(key, false);
-    }
-    target.copy!.clear();
-  },
-  forEach(callback: (value: any, key: any, self: any) => void, thisArg?: any) {
-    const target = getProxyDraft(this)!;
-    latest(target).forEach((_value: any, key: any) => {
-      assertDraftActive(target);
-      callback.call(thisArg, getEntry(target, key), key, this);
-    });
-  },
-  get(key: any): any {
-    return getEntry(getProxyDraft(this)!, key);
-  },
-  keys(): IterableIterator<any> {
-    return latest(getProxyDraft(this)!).keys();
-  },
-  values(): IterableIterator<any> {
-    const target = getProxyDraft(this)!;
-    const iterator = this.keys();
-    return {
-      __proto__: iteratorPrototype,
-      next: () => {
-        const result = iterator.next();
-        if (result.done) return result;
+      if (target.original.has(key)) {
+        target.assignedMap!.set(key, false);
+      } else {
+        target.assignedMap!.delete(key);
+      }
+      target.copy.delete(key);
+      return true;
+    },
+    clear(this: any) {
+      const target = getProxyDraft(this)!;
+      if (!latest(target).size) return;
+      ensureShallowCopy(target);
+      markChanged(target);
+      target.assignedMap = new Map();
+      for (const [key] of target.original) {
+        target.assignedMap.set(key, false);
+      }
+      target.copy!.clear();
+    },
+    forEach(
+      this: any,
+      callback: (value: any, key: any, self: any) => void,
+      thisArg?: any
+    ) {
+      const target = getProxyDraft(this)!;
+      latest(target).forEach((_value: any, key: any) => {
         assertDraftActive(target);
-        return {
-          done: false,
-          value: getEntry(target, result.value),
-        };
-      },
-    } as any;
-  },
-  entries(): IterableIterator<[any, any]> {
-    const target = getProxyDraft(this)!;
-    const iterator = this.keys();
-    return {
-      __proto__: iteratorPrototype,
-      next: () => {
-        const result = iterator.next();
-        if (result.done) return result;
-        assertDraftActive(target);
-        return {
-          done: false,
-          value: [result.value, getEntry(target, result.value)],
-        };
-      },
-    } as any;
-  },
-  [iteratorSymbol]() {
-    return this.entries();
-  },
-};
-
-export const mapHandlerKeys = Reflect.ownKeys(mapHandler);
+        callback.call(thisArg, getEntry(target, key), key, this);
+      });
+    },
+    get(this: any, key: any): any {
+      return getEntry(getProxyDraft(this)!, key);
+    },
+    keys(this: any): IterableIterator<any> {
+      return latest(getProxyDraft(this)!).keys();
+    },
+    values(this: any): IterableIterator<any> {
+      const target = getProxyDraft(this)!;
+      const iterator = latest(target).keys();
+      return {
+        __proto__: iteratorPrototype,
+        next: () => {
+          const result = iterator.next();
+          if (result.done) return result;
+          assertDraftActive(target);
+          return {
+            done: false,
+            value: getEntry(target, result.value),
+          };
+        },
+      } as any;
+    },
+    entries(this: any): IterableIterator<[any, any]> {
+      const target = getProxyDraft(this)!;
+      const iterator = latest(target).keys();
+      return {
+        __proto__: iteratorPrototype,
+        next: () => {
+          const result = iterator.next();
+          if (result.done) return result;
+          assertDraftActive(target);
+          return {
+            done: false,
+            value: [result.value, getEntry(target, result.value)],
+          };
+        },
+      } as any;
+    },
+    [iteratorSymbol](this: any) {
+      return mapMethods.entries.call(this);
+    },
+  }
+);

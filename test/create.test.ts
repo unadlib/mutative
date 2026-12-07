@@ -1609,6 +1609,37 @@ describe('class instance ', () => {
     expect(state.bar).toEqual(0);
   });
 
+  test('class with setters - calls a setter that a superclass defines', () => {
+    class Base {
+      _bar = 0;
+      get bar() {
+        return this._bar;
+      }
+      set bar(x) {
+        this._bar = x * 2;
+      }
+    }
+    class State extends Base {}
+    const state = new State();
+
+    const newState = create(
+      state,
+      (draft) => {
+        draft.bar = 1;
+        expect(draft._bar).toEqual(2);
+      },
+      {
+        mark: (target, { immutable }) => {
+          if (target instanceof State) return immutable;
+        },
+      }
+    );
+    expect(newState).toBeInstanceOf(State);
+    expect(newState._bar).toEqual(2);
+    expect(newState.bar).toEqual(2);
+    expect(state._bar).toEqual(0);
+  });
+
   test('object with setters - should define a field with a setter', () => {
     const data = {
       _bar: 1,

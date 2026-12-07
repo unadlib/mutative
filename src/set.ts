@@ -69,116 +69,119 @@ const getNextIterator =
     };
   };
 
-export const setHandler = {
-  get size() {
-    return latest(getProxyDraft(this)!).size;
-  },
-  has(value: any) {
-    const items: Set<any> = latest(getProxyDraft(this)!);
-    // The value itself, which may be a draft that its producer revoked, or the
-    // item that a draft of it stands for.
-    if (items.has(value)) return true;
-    const valueProxyDraft = safeGetProxyDraft(value);
-    return !!valueProxyDraft && items.has(valueProxyDraft.original);
-  },
-  add(value: any) {
-    const target = getProxyDraft(this)!;
-    if (!this.has(value)) {
+function setHas(items: Set<any>, value: any) {
+  if (items.has(value)) return true;
+  if (typeof value !== 'object' || value === null) return false;
+  const valueProxyDraft = safeGetProxyDraft(value);
+  return !!valueProxyDraft && items.has(valueProxyDraft.original);
+}
+
+export const setMethods: Record<PropertyKey, Function> = Object.assign(
+  Object.create(null),
+  {
+    has(this: any, value: any) {
+      return setHas(latest(getProxyDraft(this)!), value);
+    },
+    add(this: any, value: any) {
+      const target = getProxyDraft(this)!;
+      if (!setHas(latest(target), value)) {
+        ensureShallowCopy(target);
+        markChanged(target);
+        target.assignedMap!.set(value, true);
+        target.copy!.add(value);
+        // An added draft is replaced by its final value when finalizing, and an
+        // added object is finalized for the drafts it may hold.
+        if (value && typeof value === 'object')
+          getSetMap(target).set(value, value);
+        markFinalization(target, value, value);
+      }
+      return this;
+    },
+    delete(this: any, value: any): boolean {
+      const target = getProxyDraft(this)!;
+      const source: Set<any> = latest(target);
+      // Prefer the exact value held by the Set; fall back to the original item
+      // that a draft stands for when the value itself is not present.
+      let item = value;
+      if (!source.has(value)) {
+        if (typeof value !== 'object' || value === null) return false;
+        const valueProxyDraft = safeGetProxyDraft(value);
+        if (!valueProxyDraft || !source.has(valueProxyDraft.original)) {
+          return false;
+        }
+        item = valueProxyDraft.original;
+      }
       ensureShallowCopy(target);
       markChanged(target);
-      target.assignedMap!.set(value, true);
-      target.copy!.add(value);
-      // An added draft is replaced by its final value when finalizing, and an
-      // added object is finalized for the drafts it may hold.
-      if (value && typeof value === 'object')
-        getSetMap(target).set(value, value);
-      markFinalization(target, value, value);
-    }
-    return this;
-  },
-  delete(value: any): boolean {
-    const target = getProxyDraft(this)!;
-    const source: Set<any> = latest(target);
-    // Prefer the exact value held by the Set; fall back to the original item
-    // that a draft stands for when the value itself is not present.
-    let item = value;
-    if (!source.has(value)) {
-      const valueProxyDraft = safeGetProxyDraft(value);
-      if (!valueProxyDraft || !source.has(valueProxyDraft.original)) {
-        return false;
+      const copy: Set<any> = target.copy!;
+      // When `source` was an outer Set draft, its `has()` also matches a draft
+      // through its original, so re-check against the copied Set itself.
+      if (copy !== source && item === value && !copy.has(value)) {
+        const valueProxyDraft = safeGetProxyDraft(value);
+        if (valueProxyDraft) item = valueProxyDraft.original;
       }
-      item = valueProxyDraft.original;
-    }
-    ensureShallowCopy(target);
-    markChanged(target);
-    const copy: Set<any> = target.copy!;
-    // When `source` was an outer Set draft, its `has()` also matches a draft
-    // through its original, so re-check against the copied Set itself.
-    if (copy !== source && item === value && !copy.has(value)) {
-      const valueProxyDraft = safeGetProxyDraft(value);
-      if (valueProxyDraft) item = valueProxyDraft.original;
-    }
-    // As for a Map entry, an item of the original is recorded as deleted,
-    // and deleting one that the recipe added, a draft among them, leaves no
-    // record.
-    if (target.original.has(item)) {
-      target.assignedMap!.set(item, false);
-    } else {
-      target.assignedMap!.delete(item);
-    }
-    if (target.setMap) target.setMap.delete(item);
-    return copy.delete(item);
-  },
-  clear() {
-    if (!this.size) return;
-    const target = getProxyDraft(this)!;
-    ensureShallowCopy(target);
-    markChanged(target);
-    // Only the items of the original are recorded as deleted, as for a Map.
-    target.assignedMap = new Map();
-    for (const value of target.original) {
-      target.assignedMap.set(value, false);
-    }
-    if (target.setMap) target.setMap.clear();
-    target.copy!.clear();
-  },
-  values(): IterableIterator<any> {
-    const target = getProxyDraft(this)!;
-    ensureShallowCopy(target);
-    const iterator = iterateSet(target.copy!);
-    return {
-      __proto__: iteratorPrototype,
-      next: getNextIterator(target, iterator, true),
-    } as any;
-  },
-  entries(): IterableIterator<[any, any]> {
-    const target = getProxyDraft(this)!;
-    ensureShallowCopy(target);
-    const iterator = iterateSet(target.copy!);
-    return {
-      __proto__: iteratorPrototype,
-      next: getNextIterator(
-        target,
-        iterator,
-        false
-      ) as () => IteratorReturnResult<any>,
-    } as any;
-  },
-  keys(): IterableIterator<any> {
-    return this.values();
-  },
-  [iteratorSymbol]() {
-    return this.values();
-  },
-  forEach(callback: any, thisArg?: any) {
-    const iterator = this.values();
-    let result = iterator.next();
-    while (!result.done) {
-      callback.call(thisArg, result.value, result.value, this);
-      result = iterator.next();
-    }
-  },
-};
+      // As for a Map entry, an item of the original is recorded as deleted,
+      // and deleting one that the recipe added, a draft among them, leaves no
+      // record.
+      if (target.original.has(item)) {
+        target.assignedMap!.set(item, false);
+      } else {
+        target.assignedMap!.delete(item);
+      }
+      if (target.setMap) target.setMap.delete(item);
+      return copy.delete(item);
+    },
+    clear(this: any) {
+      const target = getProxyDraft(this)!;
+      if (!latest(target).size) return;
+      ensureShallowCopy(target);
+      markChanged(target);
+      // Only the items of the original are recorded as deleted, as for a Map.
+      target.assignedMap = new Map();
+      for (const value of target.original) {
+        target.assignedMap.set(value, false);
+      }
+      if (target.setMap) target.setMap.clear();
+      target.copy!.clear();
+    },
+    values(this: any): IterableIterator<any> {
+      const target = getProxyDraft(this)!;
+      ensureShallowCopy(target);
+      const iterator = iterateSet(target.copy!);
+      return {
+        __proto__: iteratorPrototype,
+        next: getNextIterator(target, iterator, true),
+      } as any;
+    },
+    entries(this: any): IterableIterator<[any, any]> {
+      const target = getProxyDraft(this)!;
+      ensureShallowCopy(target);
+      const iterator = iterateSet(target.copy!);
+      return {
+        __proto__: iteratorPrototype,
+        next: getNextIterator(
+          target,
+          iterator,
+          false
+        ) as () => IteratorReturnResult<any>,
+      } as any;
+    },
+    keys(this: any): IterableIterator<any> {
+      return setMethods.values.call(this);
+    },
+    [iteratorSymbol](this: any) {
+      return setMethods.values.call(this);
+    },
+    forEach(this: any, callback: any, thisArg?: any) {
+      const iterator = setMethods.values.call(this);
+      let result = iterator.next();
+      while (!result.done) {
+        callback.call(thisArg, result.value, result.value, this);
+        result = iterator.next();
+      }
+    },
+  }
+);
 
 if ('difference' in Set.prototype) {
   // for compatibility with new Set methods
@@ -196,16 +199,14 @@ if ('difference' in Set.prototype) {
       'isDisjointFrom',
     ] as const
   ).forEach((method) => {
-    (setHandler as any)[method] = function (
+    setMethods[method] = function (
       this: Set<any>,
       other: ReadonlySetLike<any>
     ) {
       return (Set.prototype[method] as Function).call(
-        new Set(this.values()),
+        new Set(setMethods.values.call(this)),
         other
       );
     };
   });
 }
-
-export const setHandlerKeys = Reflect.ownKeys(setHandler);

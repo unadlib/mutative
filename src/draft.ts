@@ -7,8 +7,8 @@ import {
   Operation,
 } from './interface';
 import { dataTypes, PROXY_DRAFT } from './constant';
-import { mapHandler, mapHandlerKeys } from './map';
-import { setHandler, setHandlerKeys } from './set';
+import { mapMethods } from './map';
+import { setMethods } from './set';
 import {
   arrayMethods,
   arrayDraftKey,
@@ -90,25 +90,13 @@ function getTrap(
   }
 
   if (type === DraftType.Map) {
-    if (mapHandlerKeys.includes(key as any)) {
-      if (key === 'size') {
-        return Object.getOwnPropertyDescriptor(mapHandler, 'size')!.get!.call(
-          target.proxy
-        );
-      }
-      const handle = mapHandler[key as keyof typeof mapHandler] as Function;
-      return handle.bind(target.proxy);
-    }
+    if (key === 'size') return source.size;
+    const method = mapMethods[key];
+    if (method !== undefined) return method;
   } else if (type === DraftType.Set) {
-    if (setHandlerKeys.includes(key as any)) {
-      if (key === 'size') {
-        return Object.getOwnPropertyDescriptor(setHandler, 'size')!.get!.call(
-          target.proxy
-        );
-      }
-      const handle = setHandler[key as keyof typeof setHandler] as Function;
-      return handle.bind(target.proxy);
-    }
+    if (key === 'size') return source.size;
+    const method = setMethods[key];
+    if (method !== undefined) return method;
   }
 
   // Entries and items are no properties: a property of a Map or Set draft,
@@ -127,15 +115,8 @@ function getTrap(
         return method;
       }
     }
-    const own =
-      type > DraftType.Array && Reflect.getOwnPropertyDescriptor(source, key);
-    const desc = own || getDescriptor(source, key);
-    const value = desc
-      ? `value` in desc
-        ? desc.value
-        : // !case: support for getter
-          desc.get?.call(target.proxy)
-      : undefined;
+    const own = type > DraftType.Array && hasOwn.call(source, key);
+    const value = Reflect.get(source, key, target.proxy);
     // The objects in own properties of a Map or Set are not drafted, so strict
     // mode reads them only in `unsafe()`, unless a getter returned a draft.
     if (own && options.strict && !safeGetProxyDraft(value)) {
@@ -355,10 +336,8 @@ function deletePropertyTrap(target: ProxyDraft, key: string | symbol) {
       hasOwn.call(source, key) &&
       !(
         Object.isFrozen(source) &&
-        (target.type === DraftType.Map
-          ? mapHandlerKeys
-          : setHandlerKeys
-        ).includes(key as any)
+        (target.type === DraftType.Map ? mapMethods : setMethods)[key] !==
+          undefined
       )
     ) {
       ensureShallowCopy(target);
