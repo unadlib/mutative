@@ -14,7 +14,7 @@ import { forEach } from './forEach';
 
 export function handleValue(
   target: any,
-  handledSet: WeakSet<any>,
+  handledSet: Set<any>,
   options?: ProxyDraft['options']
 ) {
   if (
@@ -25,29 +25,35 @@ export function handleValue(
   )
     return;
   const isSet = target instanceof Set;
-  const setMap: Map<any, any> | undefined = isSet ? new Map() : undefined;
+  let setMap: Map<any, any> | undefined;
   handledSet.add(target);
   forEach(target, (key, value) => {
-    if (isDraft(value)) {
-      const proxyDraft = getProxyDraft(value)!;
+    if (typeof value !== 'object' || value === null) return;
+    const proxyDraft = getProxyDraft(value);
+    if (proxyDraft) {
       // A draft where a child node has been changed, or assigned a value
       const updatedValue =
         proxyDraft.assignedMap?.size || proxyDraft.operated
           ? proxyDraft.copy
           : proxyDraft.original;
       // final update value
-      set(isSet ? setMap! : target, key, updatedValue);
+      if (isSet) {
+        (setMap ??= new Map()).set(key, updatedValue);
+      } else {
+        set(target, key, updatedValue);
+      }
     } else {
       handleValue(value, handledSet, options);
     }
   });
   if (setMap) {
-    const set = target as Set<any>;
-    const values = Array.from(set);
-    set.clear();
-    values.forEach((value) => {
-      set.add(setMap!.has(value) ? setMap!.get(value) : value);
-    });
+    const setTarget = target as Set<any>;
+    const values = Array.from(setTarget);
+    setTarget.clear();
+    for (let index = 0; index < values.length; index += 1) {
+      const value = values[index];
+      setTarget.add(setMap.has(value) ? setMap.get(value) : value);
+    }
   }
 }
 
@@ -60,11 +66,21 @@ export function finalizeAssigned(proxyDraft: ProxyDraft, key: PropertyKey) {
     proxyDraft.assignedMap!.get(key) &&
     copy
   ) {
-    handleValue(
-      get(copy, key),
-      proxyDraft.finalities.handledSet,
-      proxyDraft.options
-    );
+    const value =
+      proxyDraft.type === DraftType.Map || proxyDraft.type === DraftType.Set
+        ? copy.get(key)
+        : copy[key];
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      !Object.isFrozen(value)
+    ) {
+      handleValue(
+        value,
+        (proxyDraft.finalities.handledSet ??= new Set()),
+        proxyDraft.options
+      );
+    }
   }
 }
 

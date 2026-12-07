@@ -46,7 +46,7 @@ export interface Finalities {
   // Draft nodes and deferred callbacks, finalized in reverse order.
   draft: (ProxyDraft | FinalizeCallback)[];
   revoke: (() => void)[];
-  handledSet: WeakSet<any>;
+  handledSet: Set<any> | undefined;
   // Whether the producer runs a recipe inside `create`, which then sees it end
   // and releases module-level references to its drafts. False for drafts
   // returned by `create(base)` without a recipe.

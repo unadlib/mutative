@@ -20,7 +20,7 @@ export function draftify<
   const finalities: Finalities = {
     draft: [],
     revoke: [],
-    handledSet: new WeakSet<any>(),
+    handledSet: undefined,
     scoped: true,
     mutated: false,
     canAutoFreeze: !!options.enableAutoFreeze,
