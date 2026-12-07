@@ -4,35 +4,55 @@ import { getValue, isDraft, isDraftable, iterateSet } from './draft';
 import { isBaseMapInstance, isBaseSetInstance, isPlainArray } from './proto';
 import { die, ErrorCode } from '../error';
 
+function strictCopyKey(
+  target: any,
+  copy: any,
+  proto: any,
+  key: string | symbol
+) {
+  let desc = Reflect.getOwnPropertyDescriptor(target, key)!;
+  // An assignment to `__proto__` would set the prototype of the copy, and a
+  // prototype property may be a setter or non-writable, so those and non-
+  // enumerable, accessor, or writable-but-non-configurable properties use
+  // `defineProperty`. Frozen enumerable data properties become writable and
+  // configurable, matching a direct assignment.
+  if (
+    key !== '__proto__' &&
+    desc.enumerable &&
+    !desc.get &&
+    !desc.set &&
+    (!desc.writable || desc.configurable) &&
+    (proto === null || !(key in proto))
+  ) {
+    copy[key] = desc.value;
+    return;
+  }
+  // for freeze
+  if (!desc.writable) {
+    desc.writable = true;
+    desc.configurable = true;
+  }
+  if (desc.get || desc.set)
+    desc = {
+      configurable: true,
+      writable: true,
+      enumerable: desc.enumerable,
+      value: target[key],
+    };
+  Reflect.defineProperty(copy, key, desc);
+}
+
 function strictCopy(target: any) {
-  const copy = Object.create(Object.getPrototypeOf(target));
-  Reflect.ownKeys(target).forEach((key: any) => {
-    let desc = Reflect.getOwnPropertyDescriptor(target, key)!;
-    // An assignment to `__proto__` would set the prototype of the copy, so an
-    // own `__proto__` key, as `JSON.parse()` creates one, is defined instead.
-    if (
-      key !== '__proto__' &&
-      desc.enumerable &&
-      desc.configurable &&
-      desc.writable
-    ) {
-      copy[key] = target[key];
-      return;
-    }
-    // for freeze
-    if (!desc.writable) {
-      desc.writable = true;
-      desc.configurable = true;
-    }
-    if (desc.get || desc.set)
-      desc = {
-        configurable: true,
-        writable: true,
-        enumerable: desc.enumerable,
-        value: target[key],
-      };
-    Reflect.defineProperty(copy, key, desc);
-  });
+  const proto = Object.getPrototypeOf(target);
+  const copy = Object.create(proto);
+  const names = Object.getOwnPropertyNames(target);
+  for (let index = 0; index < names.length; index += 1) {
+    strictCopyKey(target, copy, proto, names[index]);
+  }
+  const symbols = Object.getOwnPropertySymbols(target);
+  for (let index = 0; index < symbols.length; index += 1) {
+    strictCopyKey(target, copy, proto, symbols[index]);
+  }
   return copy;
 }
 

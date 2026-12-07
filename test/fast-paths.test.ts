@@ -345,4 +345,83 @@ describe('draft fast paths keep the original semantics', () => {
     expect(apply(base, patches)).toStrictEqual(state);
     expect(apply(state, inverse)).toStrictEqual(base);
   });
+
+  test('frozen and wide marked instances keep descriptors, prototype setters and symbols', () => {
+    let setterCalls = 0;
+    const sym = Symbol('tag');
+    class WideModel {
+      [key: string]: any;
+      set a(_v: number) {
+        setterCalls += 1;
+      }
+      set shadowed(_v: number) {
+        setterCalls += 1;
+      }
+      constructor() {
+        for (let i = 0; i < 160; i += 1) this[`f${i}`] = i;
+        Object.defineProperty(this, 'shadowed', {
+          value: 'own',
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+        Object.defineProperty(this, 'sealed', {
+          value: 'fixed',
+          enumerable: true,
+          writable: true,
+          configurable: false,
+        });
+        Object.defineProperty(this, 'hidden', {
+          value: 'secret',
+          enumerable: false,
+          writable: true,
+          configurable: true,
+        });
+        (this as any)[sym] = 'sym-val';
+      }
+    }
+    const frozen = Object.freeze(new WideModel());
+    const next: any = create(
+      frozen,
+      (draft: any) => {
+        draft.f50 = 999;
+      },
+      {
+        enableAutoFreeze: true,
+        mark: (target, { immutable }) =>
+          target instanceof WideModel ? immutable : undefined,
+      }
+    );
+    expect(setterCalls).toBe(0);
+    expect(next).toBeInstanceOf(WideModel);
+    expect(next.f50).toBe(999);
+    expect(next.f0).toBe(0);
+    expect(next.shadowed).toBe('own');
+    expect(next.hidden).toBe('secret');
+    expect(next[sym]).toBe('sym-val');
+    expect(Object.isFrozen(next)).toBe(true);
+
+    // Writable but non-configurable property stays non-configurable on unfrozen copy
+    const nonFrozen = new WideModel();
+    const copy: any = create(
+      nonFrozen,
+      (draft: any) => {
+        draft.f0 = 10;
+      },
+      {
+        mark: (target, { immutable }) =>
+          target instanceof WideModel ? immutable : undefined,
+      }
+    );
+    expect(setterCalls).toBe(0);
+    expect(Object.getOwnPropertyDescriptor(copy, 'sealed')).toStrictEqual({
+      value: 'fixed',
+      enumerable: true,
+      writable: true,
+      configurable: false,
+    });
+    expect(Object.getOwnPropertyDescriptor(copy, 'hidden')?.enumerable).toBe(
+      false
+    );
+  });
 });
