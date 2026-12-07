@@ -157,3 +157,23 @@ test('check mark - override', () => {
   expect(state.c.x).toBe(1);
   expect(state.c).toBe(baseState.c);
 });
+
+test('makeCreator() reads its options once', () => {
+  const options = { enableAutoFreeze: false };
+  const create = makeCreator(options);
+  options.enableAutoFreeze = true;
+  const baseState = { a: { b: 1 } };
+  const state = create(baseState, (draft) => {
+    draft.a.b = 2;
+  });
+  expect(Object.isFrozen(state)).toBe(false);
+  // The options of a call override the defaults that were read.
+  const [nextState] = create(
+    baseState,
+    (draft) => {
+      draft.a.b = 3;
+    },
+    { enablePatches: true }
+  );
+  expect(Object.isFrozen(nextState)).toBe(false);
+});

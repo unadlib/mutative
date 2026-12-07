@@ -809,3 +809,15 @@ test('development builds fail on drafts under a frozen returned value', () => {
   expect(state.held.a).toBe(baseState.a);
   expect(isDraft(state.held.a)).toBeFalsy();
 });
+
+test('rawReturn() in strict mode returns its value for a base that mark() makes mutable', () => {
+  const base = { a: { b: 1 } };
+  const value = { a: base.a };
+  const state = create(base, () => rawReturn(value), {
+    strict: true,
+    mark: (target, { mutable }) => {
+      if (target === base) return mutable;
+    },
+  });
+  expect(state).toBe(value);
+});

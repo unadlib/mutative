@@ -484,18 +484,17 @@ function warnUnchangedDrafts(finalities: Finalities) {
 
 export function finalizeDraft<T>(
   result: T,
-  returnedValue: [T] | [],
-  patches?: Patches,
-  inversePatches?: Patches,
-  enableAutoFreeze?: boolean,
-  pathAsArray = true
-) {
-  const proxyDraft = getProxyDraft(result);
+  proxyDraft: ProxyDraft | null,
+  hasReturnedValue: boolean,
+  returnedValue: any,
+  patches: Patches | undefined,
+  inversePatches: Patches | undefined,
+  options: Options<any, any>
+): any {
   if (__DEV__ && proxyDraft?.options.strict && !unchangedDraftsWarned) {
     warnUnchangedDrafts(proxyDraft.finalities);
   }
   const original = proxyDraft?.original ?? result;
-  const hasReturnedValue = !!returnedValue.length;
   if (proxyDraft?.operated && !hasReturnedValue) {
     const list = proxyDraft.finalities.draft;
     // A getter that finalization calls can draft more values; their entries
@@ -514,7 +513,7 @@ export function finalizeDraft<T>(
     }
   }
   const state = hasReturnedValue
-    ? returnedValue[0]
+    ? returnedValue
     : proxyDraft
       ? proxyDraft.operated
         ? proxyDraft.copy
@@ -524,7 +523,7 @@ export function finalizeDraft<T>(
     revokeProxy(proxyDraft.finalities);
   }
   if (
-    enableAutoFreeze &&
+    options.enableAutoFreeze &&
     (!proxyDraft || proxyDraft.finalities.canAutoFreeze)
   ) {
     if (__DEV__) {
@@ -542,6 +541,13 @@ export function finalizeDraft<T>(
   if (proxyDraft) {
     proxyDraft.finalities.draft.length = 0;
   }
+  if (!options.enablePatches) {
+    return state;
+  }
+  const pathAsArray =
+    typeof options.enablePatches === 'object'
+      ? (options.enablePatches.pathAsArray ?? true)
+      : true;
   return [
     state,
     patches && hasReturnedValue
@@ -549,7 +555,7 @@ export function finalizeDraft<T>(
           {
             op: Operation.Replace,
             path: pathAsArray ? [] : '',
-            value: returnedValue[0],
+            value: returnedValue,
           },
         ]
       : patches,
@@ -562,5 +568,5 @@ export function finalizeDraft<T>(
           },
         ]
       : inversePatches,
-  ] as [T, Patches | undefined, Patches | undefined];
+  ];
 }

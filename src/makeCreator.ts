@@ -1,13 +1,21 @@
 import {
   CreateResult,
   Draft,
+  Finalities,
   Mark,
   Options,
   ExternalOptions,
+  Patches,
   PatchesOptions,
+  ProxyDraft,
   Result,
 } from './interface';
-import { draftify } from './draftify';
+import {
+  createDraft,
+  createFinalities,
+  createManualDraft,
+  finalizeDraft,
+} from './draftify';
 import { releaseArrayMethods } from './array';
 import {
   getProxyDraft,
@@ -190,6 +198,130 @@ type ExplicitPrimitiveRecipe<T, P extends any[]> =
 // Development builds warn once about a draft base, see `makeCreator`.
 let draftBaseWarned = false;
 
+const DEFAULT_OPTIONS: Options<any, any> = {
+  enableAutoFreeze: false,
+  mark: undefined,
+  strict: false,
+  enablePatches: false,
+};
+
+function normalizeMark(mark: any): Mark<any, any> | undefined {
+  if (!Array.isArray(mark)) return mark;
+  const marks = mark as Mark<any, any>[];
+  return ((value: unknown, types: typeof dataTypes) => {
+    for (let index = 0; index < marks.length; index += 1) {
+      const fn = marks[index];
+      if (__DEV__ && typeof fn !== 'function') {
+        throw new Error(`Invalid mark: ${fn}, 'mark' should be a function.`);
+      }
+      const result = fn(value, types);
+      if (result) {
+        return result;
+      }
+    }
+    return;
+  }) as Mark<any, any>;
+}
+
+function normalizeOptions(options: any): Options<any, any> {
+  return {
+    enableAutoFreeze: options.enableAutoFreeze ?? false,
+    mark: normalizeMark(options.mark),
+    strict: options.strict ?? false,
+    enablePatches: options.enablePatches ?? false,
+  };
+}
+
+// A failed producer revokes its drafts, without reading the root draft,
+// which finalization may already have revoked, and releases the array
+// method cache, which must not keep it alive.
+function failProducer(finalities: Finalities, error: unknown): never {
+  revokeProxy(finalities);
+  releaseArrayMethods(finalities.revoke);
+  throw error;
+}
+
+function finalizeReturnValue(
+  value: any,
+  draft: any,
+  proxyDraft: ProxyDraft | null,
+  finalities: Finalities,
+  patches: Patches | undefined,
+  inversePatches: Patches | undefined,
+  options: Options<any, any>
+) {
+  try {
+    if (value === undefined || (proxyDraft !== null && value === draft)) {
+      return finalizeDraft(
+        draft,
+        proxyDraft,
+        false,
+        undefined,
+        patches,
+        inversePatches,
+        options
+      );
+    }
+    const returnedProxyDraft = getProxyDraft(value);
+    if (!returnedProxyDraft) {
+      if (!isEqual(value, draft) && finalities.mutated) {
+        die(ErrorCode.MutateAndReturn);
+      }
+      const rawReturnValue = value?.[RAW_RETURN_SYMBOL] as [any] | undefined;
+      if (rawReturnValue) {
+        // In strict mode, drafts in the value, the value itself included,
+        // are replaced before it is read.
+        if (options.strict && typeof value === 'object' && value !== null) {
+          handleReturnValue(proxyDraft ?? undefined, value, true);
+        }
+        return finalizeDraft(
+          draft,
+          proxyDraft,
+          true,
+          rawReturnValue[0],
+          patches,
+          inversePatches,
+          options
+        );
+      }
+      if (typeof value === 'object' && value !== null) {
+        handleReturnValue(proxyDraft ?? undefined, value);
+      }
+      return finalizeDraft(
+        draft,
+        proxyDraft,
+        true,
+        value,
+        patches,
+        inversePatches,
+        options
+      );
+    }
+    if (
+      finalities === returnedProxyDraft.finalities &&
+      returnedProxyDraft.operated
+    ) {
+      die(ErrorCode.CannotReturnModifiedChildDraft);
+    }
+    if (finalities.mutated) {
+      die(ErrorCode.MutateAndReturn);
+    }
+    return finalizeDraft(
+      draft,
+      proxyDraft,
+      true,
+      finalities === returnedProxyDraft.finalities ? current(value) : value,
+      patches,
+      inversePatches,
+      options
+    );
+  } catch (error) {
+    return failProducer(finalities, error);
+  } finally {
+    releaseArrayMethods(finalities.revoke);
+  }
+}
+
 /**
  * `makeCreator(options)` to make a creator function.
  *
@@ -224,8 +356,10 @@ export const makeCreator: MakeCreator = (arg) => {
       `Invalid options: ${String(arg)}, 'options' should be an object.`
     );
   }
+  const baseOptions = arg ? normalizeOptions(arg) : DEFAULT_OPTIONS;
   return function create(arg0: any, arg1: any, arg2?: any): any {
-    if (typeof arg0 === 'function' && typeof arg1 !== 'function') {
+    const hasMutate = typeof arg1 === 'function';
+    if (typeof arg0 === 'function' && !hasMutate) {
       return function (this: any, base: any, ...args: any[]) {
         return create(
           base,
@@ -235,11 +369,7 @@ export const makeCreator: MakeCreator = (arg) => {
       };
     }
     const base = arg0;
-    const mutate = arg1 as (...args: any[]) => any;
-    let options = arg2;
-    if (typeof arg1 !== 'function') {
-      options = arg1;
-    }
+    const options = hasMutate ? arg2 : arg1;
     if (
       __DEV__ &&
       options !== undefined &&
@@ -249,140 +379,103 @@ export const makeCreator: MakeCreator = (arg) => {
         `Invalid options: ${options}, 'options' should be an object.`
       );
     }
-    options = {
-      ...arg,
-      ...options,
-    };
+    // makeCreator() reads its options once; the options of a call override
+    // them.
+    const _options =
+      options === undefined
+        ? baseOptions
+        : normalizeOptions({ ...baseOptions, ...options });
     const draftBase = isDraft(base);
     // A draft base is drafted as `current(draft)`, so the values that the
     // recipe leaves unchanged are objects of the base state.
-    if (
-      __DEV__ &&
-      draftBase &&
-      typeof arg1 === 'function' &&
-      !draftBaseWarned
-    ) {
+    if (__DEV__ && draftBase && hasMutate && !draftBaseWarned) {
       draftBaseWarned = true;
       console.warn(
         `create() received a draft as its base and drafts current(draft), unlike Immer's produce: the values that its recipe leaves unchanged are objects of the base state, so changing them after the result is assigned back changes the base state. Make such changes in the recipe or before calling create(); see https://mutative.js.org/docs/api-reference/create#create-on-a-draft`
       );
     }
     const state = draftBase ? current(base) : base;
-    const mark = Array.isArray(options.mark)
-      ? (((value: unknown, types: typeof dataTypes) => {
-          for (const mark of options.mark as Mark<any, any>[]) {
-            if (__DEV__ && typeof mark !== 'function') {
-              throw new Error(
-                `Invalid mark: ${mark}, 'mark' should be a function.`
-              );
-            }
-            const result = mark(value, types);
-            if (result) {
-              return result;
-            }
-          }
-          return;
-        }) as Mark<any, any>)
-      : options.mark;
-    const enablePatches = options.enablePatches ?? false;
-    const strict = options.strict ?? false;
-    const enableAutoFreeze = options.enableAutoFreeze ?? false;
-    const _options: Options<any, any> = {
-      enableAutoFreeze,
-      mark,
-      strict,
-      enablePatches,
-    };
-    if (
-      !isDraftable(state, _options) &&
-      typeof state === 'object' &&
-      state !== null
-    ) {
-      die(ErrorCode.InvalidBaseState);
-    }
-    const [draft, finalize, finalities] = draftify(state, _options);
-    if (typeof arg1 !== 'function') {
-      if (!isDraftable(state, _options)) {
+    const draftable = isDraftable(state, _options);
+    if (!draftable) {
+      if (!hasMutate || (typeof state === 'object' && state !== null)) {
         die(ErrorCode.InvalidBaseState);
       }
-      finalities.scoped = false;
-      return [draft, finalize];
     }
-    // A failed producer revokes its drafts, without reading the root draft,
-    // which finalization may already have revoked, and releases the array
-    // method cache, which must not keep it alive.
-    function fail(error: unknown): never {
-      revokeProxy(finalities);
-      releaseArrayMethods(finalities.revoke);
-      throw error;
+    const finalities = createFinalities(_options);
+    const patches: Patches | undefined = _options.enablePatches
+      ? []
+      : undefined;
+    const inversePatches: Patches | undefined = _options.enablePatches
+      ? []
+      : undefined;
+    const isMutable =
+      !draftable || _options.mark?.(state, dataTypes) === dataTypes.mutable;
+    const draft = isMutable
+      ? state
+      : createDraft(state, null, undefined, finalities, _options);
+    const rootProxyDraft = isMutable
+      ? null
+      : (finalities.draft[0] as ProxyDraft);
+    if (!hasMutate) {
+      finalities.scoped = false;
+      return createManualDraft(draft, patches, inversePatches, _options);
     }
     let result: any;
     try {
-      result = mutate(draft);
+      result = (arg1 as (...args: any[]) => any)(draft);
     } catch (error) {
-      fail(error);
+      failProducer(finalities, error);
     }
-    const returnValue = (value: any) => {
-      const proxyDraft = getProxyDraft(draft)!;
-      if (!isDraft(value)) {
-        if (
-          value !== undefined &&
-          !isEqual(value, draft) &&
-          finalities.mutated
-        ) {
-          die(ErrorCode.MutateAndReturn);
-        }
-        const rawReturnValue = value?.[RAW_RETURN_SYMBOL] as [any] | undefined;
-        if (rawReturnValue) {
-          // In strict mode, drafts in the value, the value itself included,
-          // are replaced before it is read.
-          if (_options.strict && typeof value === 'object' && value !== null) {
-            handleReturnValue(proxyDraft, value, true);
-          }
-          return finalize([rawReturnValue[0]]);
-        }
-        if (value !== undefined) {
-          if (typeof value === 'object' && value !== null) {
-            handleReturnValue(proxyDraft, value);
-          }
-          return finalize([value]);
-        }
-      }
-      if (value === draft || value === undefined) {
-        return finalize([]);
-      }
-      const returnedProxyDraft = getProxyDraft(value)!;
-      if (
-        _options === returnedProxyDraft.options &&
-        returnedProxyDraft.operated
-      ) {
-        die(ErrorCode.CannotReturnModifiedChildDraft);
-      }
-      if (finalities.mutated) {
-        die(ErrorCode.MutateAndReturn);
-      }
-      return finalize([
-        _options === returnedProxyDraft.options ? current(value) : value,
-      ]);
-    };
-    // Returned values are checked and finalized after the recipe, and a
-    // failure there ends the producer like an error in the recipe does.
-    const finish = (value: any) => {
+    if (result === undefined || (rootProxyDraft !== null && result === draft)) {
       try {
-        return returnValue(value);
+        return finalizeDraft(
+          draft,
+          rootProxyDraft,
+          false,
+          undefined,
+          patches,
+          inversePatches,
+          _options
+        );
       } catch (error) {
-        return fail(error);
+        return failProducer(finalities, error);
       } finally {
         releaseArrayMethods(finalities.revoke);
       }
-    };
+    }
     try {
       // Classifying a returned Proxy, or reading/calling an overridden then,
       // can throw before a Promise has registered the failure handler.
-      if (result instanceof Promise) return result.then(finish, fail);
+      if (
+        typeof result === 'object' &&
+        result !== null &&
+        result instanceof Promise
+      ) {
+        return result.then(
+          (value) =>
+            finalizeReturnValue(
+              value,
+              draft,
+              rootProxyDraft,
+              finalities,
+              patches,
+              inversePatches,
+              _options
+            ),
+          (error) => failProducer(finalities, error)
+        );
+      }
     } catch (error) {
-      return fail(error);
+      return failProducer(finalities, error);
     }
-    return finish(result);
+    return finalizeReturnValue(
+      result,
+      draft,
+      rootProxyDraft,
+      finalities,
+      patches,
+      inversePatches,
+      _options
+    );
   };
 };

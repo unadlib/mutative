@@ -74,6 +74,8 @@ expect(nextState).toEqual(state);
 
 TypeScript 根据实际生效的选项确定每次调用的返回类型，因此 `enablePatches: false` 的调用只返回状态。
 
+`makeCreator()` 在调用时读取选项，之后修改传入的对象不会改变创建器的默认值。
+
 ## 示例 [#examples]
 
 仅在开发环境开启严格模式和自动冻结等检查：

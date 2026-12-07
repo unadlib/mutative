@@ -74,6 +74,8 @@ expect(nextState).toEqual(state);
 
 TypeScript types the result of each call from the options that apply to it, so the call with `enablePatches: false` returns the state alone.
 
+`makeCreator()` reads its options when it is called: changing the object passed to it afterwards does not change the defaults of the creator.
+
 ## Examples
 
 Checks for development builds only, such as strict mode and auto-freeze:
