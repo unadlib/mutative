@@ -19,15 +19,6 @@ function isFreezable(value: any) {
   );
 }
 
-function freezeShallow(target: any, type: DraftType) {
-  if (type === DraftType.Map) {
-    target.set = target.clear = target.delete = throwFrozenError;
-  } else if (type === DraftType.Set) {
-    target.add = target.clear = target.delete = throwFrozenError;
-  }
-  Object.freeze(target);
-}
-
 /**
  * Production auto-freeze: freeze each modified draft copy bottom-up. When a
  * draft's original was already frozen, only values assigned into the copy can
@@ -45,52 +36,38 @@ export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
         !isDraft(copy) &&
         !ArrayBuffer.isView(copy)
       ) {
-        const type = node.type;
         if (!Object.isFrozen(node.original)) {
           deepFreeze(copy);
         } else {
+          const type = node.type;
           const assigned = node.assignedMap;
           if (assigned !== undefined && assigned.size > 0) {
-            if (type === DraftType.Map) {
-              assigned.forEach((isAssigned, key) => {
-                if (isAssigned) {
-                  if (key !== copy && isFreezable(key)) deepFreeze(key);
-                  const value = copy.get(key);
-                  if (value !== copy && isFreezable(value)) deepFreeze(value);
+            assigned.forEach((isAssigned, key) => {
+              if (!isAssigned) return;
+              if (type === DraftType.Map) {
+                if (key !== copy && isFreezable(key)) deepFreeze(key);
+                const value = copy.get(key);
+                if (value !== copy && isFreezable(value)) deepFreeze(value);
+              } else if (type === DraftType.Set) {
+                if (key !== copy && copy.has(key) && isFreezable(key)) {
+                  deepFreeze(key);
                 }
-              });
-            } else if (type === DraftType.Set) {
-              assigned.forEach((isAssigned, item) => {
-                if (
-                  isAssigned &&
-                  item !== copy &&
-                  copy.has(item) &&
-                  isFreezable(item)
-                ) {
-                  deepFreeze(item);
-                }
-              });
-            } else if (type === DraftType.Array) {
-              assigned.forEach((isAssigned, key) => {
-                if (isAssigned && key !== 'length') {
-                  const value = copy[key];
-                  if (value !== copy && isFreezable(value)) deepFreeze(value);
-                }
-              });
-            } else {
-              assigned.forEach((isAssigned, key) => {
-                if (
-                  isAssigned &&
-                  typeof key === 'string' &&
-                  propIsEnum.call(copy, key)
-                ) {
-                  const value = copy[key];
-                  if (value !== copy && isFreezable(value)) deepFreeze(value);
-                }
-              });
-            }
+              } else if (
+                type === DraftType.Array
+                  ? key !== 'length'
+                  : typeof key === 'string' && propIsEnum.call(copy, key)
+              ) {
+                const value = copy[key];
+                if (value !== copy && isFreezable(value)) deepFreeze(value);
+              }
+            });
           }
-          freezeShallow(copy, type);
+          if (type === DraftType.Map) {
+            copy.set = copy.clear = copy.delete = throwFrozenError;
+          } else if (type === DraftType.Set) {
+            copy.add = copy.clear = copy.delete = throwFrozenError;
+          }
+          Object.freeze(copy);
         }
       }
     }

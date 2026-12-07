@@ -244,3 +244,44 @@ describe.each([false, true])('shared drafts with strict %s', (strict) => {
     }
   );
 });
+
+test('an object that holds a draft keeps the patches below the draft when it is assigned more than once', () => {
+  type Base = {
+    a: { c: { x: number } };
+    x: unknown;
+    y: unknown;
+    list: unknown[];
+  };
+  const recipes: ((draft: Base) => void)[] = [
+    (draft) => {
+      const entry = { ref: draft.a };
+      draft.x = entry;
+      draft.y = entry;
+    },
+    (draft) => {
+      const entry = { ref: draft.a };
+      draft.x = entry;
+      draft.x = 1;
+      draft.x = entry;
+    },
+    (draft) => {
+      const entry = { ref: draft.a };
+      draft.list.push(entry);
+      draft.x = entry;
+    },
+  ];
+  for (const recipe of recipes) {
+    const base: Base = { a: { c: { x: 1 } }, x: null, y: null, list: [] };
+    const [state, patches, inversePatches] = create(
+      base,
+      (draft) => {
+        draft.a.c.x = 2;
+        recipe(draft);
+      },
+      { enablePatches: true }
+    );
+    expect(state.a.c.x).toBe(2);
+    expect(apply(base, patches)).toEqual(state);
+    expect(apply(state, inversePatches)).toEqual(base);
+  }
+});

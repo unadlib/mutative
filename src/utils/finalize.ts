@@ -1,4 +1,4 @@
-import { DraftType, Patches, ProxyDraft } from '../interface';
+import { DraftType, Finalities, Patches, ProxyDraft } from '../interface';
 import {
   getPath,
   getProxyDraft,
@@ -12,21 +12,24 @@ import { forEach } from './forEach';
 
 export function handleValue(
   target: any,
-  handledSet: Set<any>,
+  finalities: Finalities,
   options?: ProxyDraft['options']
 ) {
   if (
     isDraft(target) ||
     !isDraftable(target, options) ||
-    handledSet.has(target) ||
+    finalities.handledSet?.has(target) ||
     Object.isFrozen(target)
   )
     return;
   const isSet = target instanceof Set;
   let setMap: Map<any, any> | undefined;
-  handledSet.add(target);
+  if (finalities.handledSet) finalities.handledSet.add(target);
   forEach(target, (key, value) => {
     if (typeof value !== 'object' || value === null) return;
+    // Record the target once it holds an object, so that a value finalized
+    // twice is not searched again after its drafts were replaced.
+    if (!finalities.handledSet) finalities.handledSet = new Set([target]);
     const proxyDraft = getProxyDraft(value);
     if (proxyDraft) {
       // A draft where a child node has been changed, or assigned a value
@@ -41,7 +44,7 @@ export function handleValue(
         set(target, key, updatedValue);
       }
     } else {
-      handleValue(value, handledSet, options);
+      handleValue(value, finalities, options);
     }
   });
   if (setMap) {
@@ -73,11 +76,7 @@ export function finalizeAssigned(proxyDraft: ProxyDraft, key: PropertyKey) {
       value !== null &&
       !Object.isFrozen(value)
     ) {
-      handleValue(
-        value,
-        (proxyDraft.finalities.handledSet ??= new Set()),
-        proxyDraft.options
-      );
+      handleValue(value, proxyDraft.finalities, proxyDraft.options);
     }
   }
 }
