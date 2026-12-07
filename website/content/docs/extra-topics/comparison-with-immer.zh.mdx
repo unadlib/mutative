@@ -1,9 +1,9 @@
 ---
 title: 与 Immer 对比
-description: 对比 Mutative 与 Immer 11.1.18 的 API、默认配置、草稿和补丁，以及两者共有的行为。
+description: 对比 Mutative 与 Immer 11.2.14 的 API、默认配置、草稿和补丁，以及两者共有的行为。
 ---
 
-Mutative 与 Immer 采用相同模型：更新函数修改草稿，库生成下一个状态，并共享未修改部分。大多数代码只需按[迁移指南](/zh/docs/advanced-guides/migration)替换函数名。本页基于 Immer 11.1.18，列出影响执行行为或结果的差异，以及容易被误解的共有行为。
+Mutative 与 Immer 采用相同模型：更新函数修改草稿，库生成下一个状态，并共享未修改部分。大多数代码只需按[迁移指南](/zh/docs/advanced-guides/migration)替换函数名。本页基于 Immer 11.2.14，列出影响执行行为或结果的差异，以及容易被误解的共有行为。
 
 ## 功能概览 [#at-a-glance]
 
@@ -56,7 +56,7 @@ Mutative 与 Immer 采用相同模型：更新函数修改草稿，库生成下�
 - **异步更新函数**使 `create()` 返回结果 Promise，草稿在 Promise 落定前有效，见 [create()](/zh/docs/api-reference/create)。Immer 11 会因修改草稿同时返回 Promise 而抛错。
 - **嵌套 `create()` 接收草稿**时，会复制其当前状态，而 Immer 的 `produce()` 直接代理草稿，见[在草稿上调用 create()](/zh/docs/api-reference/create#create-on-a-draft)。
 - **返回值**：两者都支持用返回值替换状态，也都拒绝同时修改草稿并返回其他值。`rawReturn()` 像 Immer 的 `nothing` 一样支持返回 `undefined`，还可跳过返回值中的草稿搜索，见 [rawReturn()](/zh/docs/api-reference/rawreturn)。
-- **数组方法**：`shift()`、`unshift()`、`splice()`、`reverse()` 在普通数组副本上移动元素，`indexOf()`、`lastIndexOf()`、`includes()` 原生搜索，行为边界见[常见问题](/zh/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts)。Immer 默认通过代理执行，需显式开启 `enableArrayMethods()`；11.1.18 的该插件可能返回原始基础对象并生成无法重放的补丁，见[审计](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)。
+- **数组方法**：`shift()`、`unshift()`、`splice()`、`reverse()` 在普通数组副本上移动元素，`indexOf()`、`lastIndexOf()`、`includes()` 原生搜索，行为边界见[常见问题](/zh/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts)。Immer 默认通过代理执行，需显式开启 `enableArrayMethods()`。11.2.14 修复了该插件的补丁顺序和重排序问题，但 `shift`、`pop`、`splice` 仍会返回原始基础对象，包含已移动草稿的包装对象在重排序后仍可能留下已撤销的草稿，见[审计](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)。
 - **共有行为**：共享对象的每条路径有独立草稿，见[共享引用](/zh/docs/extra-topics/shared-references)。未标记也无 `[immerable]` 的类实例不创建草稿，修改它会改变基础状态。`current()`、`original()` 对非草稿抛错。Map 草稿在首次修改前开始的迭代会遍历基础 Map，见[常见问题](/zh/docs/extra-topics/faq#can-a-recipe-change-a-map-draft-while-iterating-over-it)。
 
 ## 补丁 [#patches]
@@ -66,19 +66,20 @@ Mutative 与 Immer 采用相同模型：更新函数修改草稿，库生成下�
 - **缩短数组**：Mutative 默认以 `replace` 修改 `length`，适用于 `pop()`、`list.length = 0` 的正向补丁，以及 `push()`、插入型 `splice()` 的逆向补丁。Immer 逐索引生成 `remove`。Mutative 设置 `enablePatches: { arrayLengthAssignment: false }` 后采用相同方式。
 - **修改 Set 元素**：只修改对象、不增删元素时，Mutative 按元素位置生成内部 `replace`，Immer 删除旧对象并添加新对象。一旦增删元素，两者都按值携带已修改元素。
 - **字符串路径**：Mutative 的 `enablePatches: { pathAsArray: false }` 生成 JSON Patch 要求的 JSON Pointer 字符串；Immer 始终使用数组。字符串无法表示非字符串 Map 键或 symbol 键。
+- **以对象为键的 Map 条目**：Immer 11.2.14 为这类条目生成 `[object Object]` 路径，`applyPatches()` 会抛出 `path doesn't resolve`；Mutative 的 `apply()` 可双向重放这些补丁。
 - **应用选项**：`apply()` 支持 `enableAutoFreeze`、`strict` 和 `mark`，或用 `mutable: true` 原地修改并返回 `undefined`。
 - **共有行为**：两者均原地修改传入草稿、应用前复制补丁值、接受数组追加索引 `-`，并拒绝 `move`、`copy`、`test` 及经过 `__proto__`、`constructor` 的路径。由于复制补丁值，向 Set 添加的对象是副本，逆向补丁无法删除它，所以重做后撤销会留下对象。两者都在末尾添加元素，Set 顺序可能改变，详见[包含对象的 Set](/zh/docs/advanced-guides/patches#sets-of-objects)。
 
 ## Mutative 正确处理的 Immer 边界情况 [#immer-behaviors-that-mutative-handles]
 
-Mutative 通过了适配到自身 API 的 Immer 测试套件。[差异测试](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts)固定了 Immer 11.1.18 处理有误、而 Mutative 处理正确的案例，如草稿泄漏到最终状态、冻结后 Map 键仍可变等。[数组方法审计](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)复现了 `enableArrayMethods()` 的补丁顺序、基础状态修改和草稿最终处理问题；[复现测试](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.test.ts)包含关闭插件的对照，并对 Mutative 运行相同更新函数。
+Mutative 通过了适配到自身 API 的 Immer 测试套件。[差异测试](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts)固定了 Immer 11.2.14 处理有误、而 Mutative 处理正确的案例，如草稿泄漏到最终状态、冻结后 Map 键仍可变等。[数组方法审计](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)复现了 `enableArrayMethods()` 仍存在的基础状态修改和草稿最终处理问题；[复现测试](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.test.ts)包含关闭插件的对照，并对 Mutative 运行相同更新函数。
 
 ## Mutative 与 Immer 的性能 [#mutative-vs-immer-performance]
 
-相同配置下（冻结与补丁设置一致），Mutative 在 626 个测量案例中的 604 个快于 Immer 11.1.18，耗时比的几何平均值为 3.6 倍。各自默认配置下（仅 Immer 自动冻结），Mutative 在 161 个中的 158 个更快，几何平均值为 6.6 倍。相同配置的比较中，Immer 只在开启自动冻结时更快：两个更新含 1,000 个字段的类实例的案例（分别开启和关闭补丁），以及一个数组空洞填充案例。
+相同配置下（冻结与补丁设置一致），Mutative 在 624 个测量案例中的 465 个快于未开启数组方法插件的 Immer 11.2.14，耗时比的几何平均值为 2.5 倍。各自默认配置下（仅 Immer 自动冻结），Mutative 在 159 个中的 146 个更快，几何平均值为 3.7 倍。Immer 在 87 个单元中更快：76 个开启自动冻结，其逐草稿冻结在小更新上胜出；11 个关闭自动冻结，差距 5%–21%，集中在空操作、add、稀疏数组、填充、嵌套 push 和 Set 读取。
 
-开启补丁、关闭冻结时，Mutative 在 152 个案例中的 148 个更快，其余差距在 5% 以内；所有数组案例都更快，几何平均值为 Immer 的 4.4 倍、Mutative 1.3.0 的 11 倍。比较未开启 Immer 的 `enableArrayMethods()`，因为 11.1.18 的插件会从 `shift`、`pop`、`splice` 返回原始基础对象，修改它们会改变之前的状态，补丁也可能无法重放。上方审计包含复现。
+开启补丁、关闭冻结时，Mutative 在 152 个案例中的 135 个更快，16 个差距在 5% 以内，只有 100 行的 `noop-empty` 更慢；所有数组案例都更快，几何平均值为 Immer 的 3.2 倍、Mutative 1.3.0 的 11 倍。比较未开启 Immer 的 `enableArrayMethods()`，因为 11.2.14 的插件仍会从 `shift`、`pop`、`splice` 返回原始基础对象，修改它们会改变之前的状态，包含已移动草稿的包装对象在重排序后也可能留下已撤销的草稿。上方审计包含复现。
 
-Immer 11.0.0 在 [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183) 中移植了 Mutative 的最终处理回调机制，替代递归遍历草稿树。本次测量使用的 Immer 11.1.18 已包含该改进。
+Immer 11.0.0 在 [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183) 中移植了 Mutative 的最终处理回调机制，替代递归遍历草稿树。本次测量使用的 Immer 11.2.14 已包含该改进。
 
 精选结果见[性能](/zh/docs/getting-started/performance)，完整结果、方法和局限见[性能报告](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md)。

@@ -147,7 +147,6 @@ export const arrayMethodOperations: ArrayMethodCase[] = [
 export const arrayMethodCases: ArrayMethodCase[] = [
   {
     name: 'unshift then edit shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.unshift(newItem());
       draft.items[draft.items.length - 1].value++;
@@ -155,7 +154,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'splice at start then edit shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.splice(0, 0, newItem());
       draft.items[draft.items.length - 1].value++;
@@ -163,7 +161,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'splice in middle then edit nested shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.splice(1, 0, newItem());
       draft.items[draft.items.length - 1].nested.count++;
@@ -171,7 +168,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'two unshifts then edit shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.unshift(newItem());
       draft.items.unshift(newItem());
@@ -180,7 +176,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'unshift and sort then edit shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.unshift(newItem());
       draft.items.sort((a, b) => b.id.localeCompare(a.id));
@@ -189,7 +184,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'unshift and find then edit shifted tail',
-    failure: 'patch-order',
     recipe(draft) {
       draft.items.unshift(newItem());
       draft.items.find((item) => item.id === 'c')!.value++;
@@ -224,7 +218,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'push and reverse then edit original first object',
-    failure: 'stale-assignment',
     recipe(draft) {
       draft.items.push(newItem());
       draft.items.reverse();
@@ -233,7 +226,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'unshift and reverse then edit original last object',
-    failure: 'stale-assignment',
     recipe(draft) {
       draft.items.unshift(newItem());
       draft.items.reverse();
@@ -242,7 +234,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'push and sort descending then edit original first object',
-    failure: 'stale-assignment',
     recipe(draft) {
       draft.items.push(newItem());
       draft.items.sort((a, b) => b.id.localeCompare(a.id));
@@ -259,7 +250,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'negative splice insertion then edit shifted tail',
-    failure: 'stale-assignment',
     recipe(draft) {
       draft.items.splice(-1, 0, newItem());
       draft.items[draft.items.length - 1].value++;
@@ -267,7 +257,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'move a draft into a wrapper with negative splice insertion',
-    failure: 'unfinalized-value',
     recipe(draft) {
       const source = draft.source!;
       delete draft.source;
@@ -276,7 +265,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'move a draft into a wrapper with negative splice deletion',
-    failure: 'unfinalized-value',
     recipe(draft) {
       const source = draft.source!;
       delete draft.source;

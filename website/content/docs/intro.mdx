@@ -3,7 +3,7 @@ title: Introduction
 description: Mutative is a JavaScript library for efficient immutable updates. Change a draft with ordinary JavaScript, and get the next immutable state.
 ---
 
-**Mutative** is a JavaScript library for efficient immutable updates. A recipe changes a draft of the state with ordinary JavaScript, and Mutative produces the next state, copying only what the recipe changed. It was about 3.6x faster than Immer with matched settings and 6.6x faster with each library's defaults, across [101 benchmarked workloads](/docs/getting-started/performance).
+**Mutative** is a JavaScript library for efficient immutable updates. A recipe changes a draft of the state with ordinary JavaScript, and Mutative produces the next state, copying only what the recipe changed. It was about 2.5x faster than Immer without its array-method plugin with matched settings and 3.7x faster with each library's defaults, across [101 benchmarked workloads](/docs/getting-started/performance).
 
 ## What is Mutative?
 
@@ -49,7 +49,7 @@ The draft is a proxy of the state: Mutative copies an object the first time the 
 ## Features and Benefits
 
 - **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-- **High performance** - About 6.6x faster than Immer with each library's defaults, and faster than hand-written spreads in measured wide-object and large-array insertion workloads.
+- **High performance** - About 3.7x faster than Immer with each library's defaults, and faster than hand-written spreads in measured wide-object and large-array insertion workloads.
 - **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](/docs/advanced-guides/auto-freeze) when you want it.
 - **Support for JSON Patch** - [Patches](/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
 - **Custom shallow copy** - [Marks](/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.

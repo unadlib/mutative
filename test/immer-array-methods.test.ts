@@ -56,56 +56,50 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
     expect(state).toStrictEqual([{ value: 9 }, { value: 0 }, { value: 2 }]);
   });
 
-  contractTest(optimized)(
-    'root array: forward patches replay the edited shifted tail',
-    () => {
-      const producer = new immer.Immer({ autoFreeze: false });
-      const base = [{ value: 0 }, { value: 1 }];
-      const [state, patches] = producer.produceWithPatches(base, (draft) => {
-        draft.unshift({ value: 9 });
-        draft[2].value++;
-      });
-      expect(producer.applyPatches(base, patches)).toStrictEqual(state);
-    }
-  );
+  test('root array: forward patches replay the edited shifted tail', () => {
+    const producer = new immer.Immer({ autoFreeze: false });
+    const base = [{ value: 0 }, { value: 1 }];
+    const [state, patches] = producer.produceWithPatches(base, (draft) => {
+      draft.unshift({ value: 9 });
+      draft[2].value++;
+    });
+    expect(producer.applyPatches(base, patches)).toStrictEqual(state);
+  });
 
-  contractTest(optimized)(
-    'all 4913 three-operation combinations preserve state and replay patches',
-    () => {
-      const producer = new immer.Immer({ autoFreeze: false });
-      const failures: string[] = [];
-      for (const first of arrayMethodOperations) {
-        for (const second of arrayMethodOperations) {
-          for (const third of arrayMethodOperations) {
-            const recipe = (draft: ArrayState) => {
-              first.recipe(draft);
-              second.recipe(draft);
-              third.recipe(draft);
-            };
-            const base = makeArrayState();
-            const before = structuredClone(base);
-            const expected = structuredClone(base);
-            recipe(expected);
-            try {
-              const [state, patches, inversePatches] =
-                producer.produceWithPatches(base, recipe);
-              expect(base).toStrictEqual(before);
-              expect(state).toStrictEqual(expected);
-              expect(producer.applyPatches(before, patches)).toStrictEqual(
-                expected
-              );
-              expect(
-                producer.applyPatches(state, inversePatches)
-              ).toStrictEqual(before);
-            } catch {
-              failures.push(`${first.name} -> ${second.name} -> ${third.name}`);
-            }
+  test('all 4913 three-operation combinations preserve state and replay patches', () => {
+    const producer = new immer.Immer({ autoFreeze: false });
+    const failures: string[] = [];
+    for (const first of arrayMethodOperations) {
+      for (const second of arrayMethodOperations) {
+        for (const third of arrayMethodOperations) {
+          const recipe = (draft: ArrayState) => {
+            first.recipe(draft);
+            second.recipe(draft);
+            third.recipe(draft);
+          };
+          const base = makeArrayState();
+          const before = structuredClone(base);
+          const expected = structuredClone(base);
+          recipe(expected);
+          try {
+            const [state, patches, inversePatches] =
+              producer.produceWithPatches(base, recipe);
+            expect(base).toStrictEqual(before);
+            expect(state).toStrictEqual(expected);
+            expect(producer.applyPatches(before, patches)).toStrictEqual(
+              expected
+            );
+            expect(producer.applyPatches(state, inversePatches)).toStrictEqual(
+              before
+            );
+          } catch {
+            failures.push(`${first.name} -> ${second.name} -> ${third.name}`);
           }
         }
       }
-      expect(failures.length, failures.slice(0, 3).join('\n')).toBe(0);
     }
-  );
+    expect(failures.length, failures.slice(0, 3).join('\n')).toBe(0);
+  });
 
   describe.each([
     { autoFreeze: false, preFrozen: false },
@@ -128,13 +122,9 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
         let produced: readonly [ArrayState, Patch[], Patch[]] | undefined;
         let produceError: unknown;
 
-        const corruptsBase =
-          optimized &&
-          (failure === 'raw-return' || failure === 'stale-assignment');
+        const corruptsBase = optimized && failure === 'raw-return';
         const rejectsRecipe = corruptsBase && preFrozen;
         const unfinalized = optimized && failure === 'unfinalized-value';
-        const invalidForward =
-          optimized && (failure === 'patch-order' || unfinalized);
 
         beforeAll(() => {
           base = makeArrayState();
@@ -198,7 +188,7 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
             }
           );
 
-          contractTest(invalidForward)(
+          contractTest(unfinalized)(
             'Immer forward patches replay the result',
             () => {
               const [, patches] = result();
@@ -208,7 +198,7 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
             }
           );
 
-          contractTest(invalidForward)(
+          contractTest(unfinalized)(
             'JSON forward patches replay the result',
             () => {
               const [, patches] = result();
@@ -237,15 +227,6 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
               );
             }
           );
-
-          if (optimized && failure === 'patch-order') {
-            test('forward replay fails before the shifted tail exists', () => {
-              const [, patches] = result();
-              expect(() => producer.applyPatches(before, patches)).toThrow(
-                /path doesn't resolve|minified error nr: 18/
-              );
-            });
-          }
 
           if (unfinalized) {
             test('the returned state contains a revoked nested draft', () => {

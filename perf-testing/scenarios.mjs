@@ -110,6 +110,10 @@ export function createScenarios(config, filter = '.*') {
 export function supportsMode(scenario, library, autoFreeze, enablePatches) {
   if (scenario.kind === 'apply' && enablePatches) return false;
   if (scenario.holes && enablePatches && library !== 'mutative') return false;
+  // Immer 11.2.14 copies a frozen array with spread, which turns its holes
+  // into undefined entries. The sparse scenarios cannot compare that result
+  // with the plain-JavaScript reference, so Immer runs them unfrozen only.
+  if (scenario.holes && autoFreeze && library === 'immer') return false;
   return (
     library !== 'vanilla' ||
     (!autoFreeze && !enablePatches && scenario.kind !== 'apply')

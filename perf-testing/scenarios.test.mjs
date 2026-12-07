@@ -40,9 +40,13 @@ test('scenario names are unique and carry their requirements', () => {
 
 test('supportsMode runs hole scenarios with patches for the candidate only', () => {
   const sparse = byName('sparse-fill-slots');
+  for (const library of ['mutative', 'mutative-v1', 'immer'])
+    assert.equal(supportsMode(sparse, library, false, false), true);
+  for (const library of ['mutative', 'mutative-v1'])
+    assert.equal(supportsMode(sparse, library, true, false), true);
+  // Immer 11.2.14 copies frozen arrays with spread, turning holes into undefined.
+  assert.equal(supportsMode(sparse, 'immer', true, false), false);
   for (const autoFreeze of [false, true]) {
-    for (const library of ['mutative', 'mutative-v1', 'immer'])
-      assert.equal(supportsMode(sparse, library, autoFreeze, false), true);
     assert.equal(supportsMode(sparse, 'mutative', autoFreeze, true), true);
     for (const library of ['mutative-v1', 'immer', 'vanilla'])
       assert.equal(supportsMode(sparse, library, autoFreeze, true), false);

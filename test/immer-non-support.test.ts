@@ -334,14 +334,9 @@ test('#18 - set: assigning a non-draft with the same key - 1', () => {
     });
 
     // @ts-ignore
-    expect(() => {
-      // @ts-ignore
-      // eslint-disable-next-line no-unused-expressions
-      Array.from(produced[0].array[0].one)[0].three;
-    }).toThrow();
-
-    //  @ts-ignore
-    expect(() => applyPatches(baseState, produced[1])).toThrow();
+    expect(Array.from(produced[0].array[0].one)[0].three).toBe(2);
+    // @ts-ignore
+    expect(applyPatches(baseState, produced[1])).toEqual(produced[0]);
     // @ts-ignore
     expect(applyPatches(produced[0], produced[2])).toEqual(baseState);
   }
@@ -359,8 +354,8 @@ test('#18 - set: assigning a non-draft with the same key - 2', () => {
       // @ts-ignore
       draft.c = new Set([draft.c[0], f]);
     });
-    //  @ts-ignore
-    expect(() => applyPatches(baseState, produced[1])).toThrow();
+    // @ts-ignore
+    expect(applyPatches(baseState, produced[1])).toEqual(produced[0]);
     // @ts-ignore
     expect(applyPatches(produced[0], produced[2])).toEqual(baseState);
   }
@@ -723,8 +718,9 @@ test('apply - map with object key', () => {
     const [next, patches, inverse] = produceWithPatches(base, (draft) => {
       draft.map.get(key)!.value = 2;
     });
-    expect(() => applyPatches(base, patches)).toThrow();
-    expect(() => applyPatches(next, inverse)).toThrow();
+    // ! Immer 11.2.14 cannot resolve a Map entry keyed by object
+    expect(() => applyPatches(base, patches)).toThrow(/path doesn't resolve/);
+    expect(() => applyPatches(next, inverse)).toThrow(/path doesn't resolve/);
   }
   {
     const key = { id: 1 };
@@ -755,8 +751,8 @@ test('apply - symbol key on object', () => {
     const [next, patches, inverse] = produceWithPatches(base, (draft) => {
       draft.obj[sym].value = 2;
     });
-    expect(() => applyPatches(base, patches)).toThrow();
-    expect(() => applyPatches(next, inverse)).toThrow();
+    expect(applyPatches(base, patches)).toEqual(next);
+    expect(applyPatches(next, inverse)).toEqual(base);
   }
   {
     const sym = Symbol('key');
@@ -879,40 +875,19 @@ test('replays patches for a shared draft array', () => {
   checkMutativePatches(state, fn);
 });
 
-// Immer's current() copies a plain Set and then iterates the copy while
-// set() appends the current value of every element to that same copy, so a
-// Set holding drafts or unfrozen draftable objects grows forever. The guard
-// below turns that runaway growth into an error instead of a hang.
-function withSetAddLimit<T>(limit: number, fn: () => T): T {
-  const originalAdd = Set.prototype.add;
-  let calls = 0;
-  Set.prototype.add = function add(this: Set<unknown>, value: unknown) {
-    calls += 1;
-    if (calls > limit) {
-      throw new Error(`Set.prototype.add was called more than ${limit} times`);
-    }
-    return originalAdd.call(this, value);
-  } as typeof Set.prototype.add;
-  try {
-    return fn();
-  } finally {
-    Set.prototype.add = originalAdd;
-  }
-}
-
 test('current() on a plain Set that holds drafts', () => {
   const makeBase = (): any => ({ a: { child: { x: 1 } } });
   {
-    // ! it should return a snapshot; instead current() never finishes
-    expect(() =>
-      withSetAddLimit(1000, () =>
-        produce(makeBase(), (draft: any) => {
-          draft.a.child.x = 2;
-          draft.a.s = new Set([draft.a.child]);
-          immerCurrent(draft.a);
-        })
-      )
-    ).toThrow('Set.prototype.add was called more than 1000 times');
+    let snapshot: any;
+    produce(makeBase(), (draft: any) => {
+      draft.a.child.x = 2;
+      draft.a.s = new Set([draft.a.child]);
+      snapshot = immerCurrent(draft.a);
+    });
+    expect(snapshot.s.size).toBe(1);
+    const [item] = [...snapshot.s];
+    expect(isRevokedProxy(item)).toBe(false);
+    expect(item).toEqual({ x: 2 });
   }
   {
     let snapshot: any;
@@ -930,16 +905,13 @@ test('current() on a plain Set that holds drafts', () => {
 
 test('current() on a plain Set of unfrozen objects', () => {
   {
-    // ! it should return a snapshot; instead current() never finishes
-    expect(() =>
-      withSetAddLimit(1000, () =>
-        produce({ a: { t: 0 } } as any, (draft: any) => {
-          draft.a.s = new Set([{ q: 1 }]);
-          draft.a.t = 1;
-          immerCurrent(draft.a);
-        })
-      )
-    ).toThrow('Set.prototype.add was called more than 1000 times');
+    let snapshot: any;
+    produce({ a: { t: 0 } } as any, (draft: any) => {
+      draft.a.s = new Set([{ q: 1 }]);
+      draft.a.t = 1;
+      snapshot = immerCurrent(draft.a);
+    });
+    expect(snapshot.s.size).toBe(1);
   }
   {
     const inner = new Set([{ q: 1 }]);
@@ -977,10 +949,13 @@ test('a plain Set that holds a draft is finalized', () => {
     // ! the Set should hold only the finalized child and the patches should replay
     const base = makeBase();
     const [state, patches] = produceWithPatches(base, recipe);
-    expect(state.a.s!.size).toBe(2);
-    expect(Array.from(state.a.s!).filter(isRevokedProxy)).toHaveLength(1);
+    expect(state.a.s!.size).toBe(1);
+    expect(Array.from(state.a.s!).filter(isRevokedProxy)).toHaveLength(0);
     expect(state.a.s!.has(state.a.child)).toBe(true);
-    expect(() => applyPatches(base, patches)).toThrow(/revoked/);
+    // ! the forward patches still lose the sibling child update
+    const replayed = applyPatches(base, patches);
+    expect(replayed.a.child).toEqual({ x: 1 });
+    expect(replayed).not.toEqual(state);
   }
   {
     const base = makeBase();

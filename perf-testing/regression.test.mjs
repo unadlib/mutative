@@ -11,7 +11,7 @@ function fixture(scenario = 'small-object-update') {
   const apply = scenario.startsWith('apply-');
   const policy = {
     schemaVersion: 2,
-    immerVersion: '11.1.18',
+    immerVersion: '11.2.14',
     v1Version: '1.3.0',
     mitataVersion: '1.0.34',
     minimumRetainedSamples: 9,
@@ -30,7 +30,7 @@ function fixture(scenario = 'small-object-update') {
     retainedHeap: { maxRatio: 1.35, minimumDeltaBytes: 1024 },
   };
   const build = {
-    versions: { immer: '11.1.18', 'mutative-v1': '1.3.0', mitata: '1.0.34' },
+    versions: { immer: '11.2.14', 'mutative-v1': '1.3.0', mitata: '1.0.34' },
     arrayMethodsEnabled: false,
     mutativeSourceSha256: 'a'.repeat(64),
     productionInputs: Object.fromEntries(
