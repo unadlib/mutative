@@ -54,6 +54,9 @@ export interface Finalities {
   // Whether the recipe made a mutation through a draft (as opposed to only
   // reading a value whose mark returns a copy function).
   mutated: boolean;
+  // Whether auto-freeze remains active for this producer; cleared when a draft
+  // from another producer is assigned into this draft tree.
+  canAutoFreeze: boolean;
 }
 
 export interface ProxyDraft<T = any> {

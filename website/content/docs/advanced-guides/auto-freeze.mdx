@@ -47,6 +47,8 @@ Functions are left unfrozen, and so are typed arrays, `DataView`s and Node.js `B
 
 Objects that are already frozen are skipped together with the values they hold, so after the first update freezes the state, each later update freezes only the objects that it copied or added. A base state may be frozen already: Mutative copies frozen objects when a recipe changes them, as it copies any other object.
 
+Production builds also take a frozen object of the base state to hold frozen values: when a recipe changes such an object, they freeze its copy and the values assigned to it, without visiting the values that it keeps. `Object.freeze()` freezes only the object it is given, so in a base state that it froze, the nested objects that stay unchanged also stay unfrozen in production builds; development builds freeze them. A state that auto-freeze produced is frozen throughout and is frozen the same way by both.
+
 Writing to a frozen object throws a `TypeError` in strict mode code, which includes ES modules and classes, and does nothing elsewhere. A frozen Map or Set throws in either case.
 
 ## Development checks

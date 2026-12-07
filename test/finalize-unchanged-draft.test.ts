@@ -59,3 +59,23 @@ describe('unchanged drafts added to a Set finalize to their original', () => {
     expect(apply(state, inverse)).toEqual(base);
   });
 });
+
+test('a draft that a getter creates while the state is finalized finalizes to its original', () => {
+  const base = {
+    a: { b: 1 },
+    items: [{ id: 1 }],
+    view: null as { readonly count: number } | null,
+  };
+  const state = create(base, (draft) => {
+    draft.a.b = 2;
+    // Finalization reads the getter of the assigned object, which drafts
+    // `items`.
+    draft.view = {
+      get count() {
+        return draft.items.length;
+      },
+    };
+  });
+  expect(state.a.b).toBe(2);
+  expect(state.items).toBe(base.items);
+});

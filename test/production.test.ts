@@ -255,3 +255,215 @@ test('with auto-freeze, a frozen returned value is not searched', () => {
   expect(create(baseState, () => previous).held).toEqual({});
   expect(reads).toBe(2);
 });
+
+test('selective production auto-freeze skips untouched frozen siblings and freezes all modified branches', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  let siblingReads = 0;
+  const untouched = Object.freeze({
+    get trap() {
+      siblingReads += 1;
+      return 1;
+    },
+  });
+  const base = Object.freeze({
+    count: 0,
+    untouched,
+    list: Object.freeze([Object.freeze({ id: 1 }), Object.freeze({ id: 2 })]),
+  });
+
+  const next = create(
+    base,
+    (draft: any) => {
+      draft.count += 1;
+      draft.list.push({ id: 3, nested: { value: 3 } });
+    },
+    options
+  );
+  expect(siblingReads).toBe(0);
+  expect(Object.isFrozen(next)).toBe(true);
+  expect(Object.isFrozen(next.list)).toBe(true);
+  expect(Object.isFrozen(next.list[2])).toBe(true);
+  expect(Object.isFrozen((next.list[2] as any).nested)).toBe(true);
+});
+
+test('selective production auto-freeze handles cross-draft references in both creation orders', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  const base = create(
+    { a: { x: 1, ref: null as any }, b: { y: 1, ref: null as any } },
+    () => {},
+    options
+  );
+
+  // Earlier draft assigned into later draft: b.ref = a
+  const first = create(
+    base,
+    (draft) => {
+      const a = draft.a;
+      const b = draft.b;
+      b.ref = a;
+      a.x = 2;
+    },
+    options
+  );
+  expect(first.b.ref).toBe(first.a);
+  expect(Object.isFrozen(first)).toBe(true);
+  expect(Object.isFrozen(first.a)).toBe(true);
+  expect(Object.isFrozen(first.b)).toBe(true);
+
+  // Later draft assigned into earlier draft: a.ref = b
+  const second = create(
+    base,
+    (draft) => {
+      const a = draft.a;
+      const b = draft.b;
+      a.ref = b;
+      b.y = 2;
+    },
+    options
+  );
+  expect(second.a.ref).toBe(second.b);
+  expect(Object.isFrozen(second)).toBe(true);
+  expect(Object.isFrozen(second.a)).toBe(true);
+  expect(Object.isFrozen(second.b)).toBe(true);
+});
+
+test('selective production auto-freeze freezes Map keys/values, Set additions, custom mark copies, and respects symbol/non-enumerable keys', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+
+  // Map keys and values
+  const baseMapState = create(
+    { map: new Map<any, any>([[{ k: 0 }, { v: 0 }]]) },
+    () => {},
+    options
+  );
+  const newKey = { k: 1 };
+  const newVal = { v: 1, inner: { z: 2 } };
+  const nextMapState = create(
+    baseMapState,
+    (draft) => {
+      draft.map.set(newKey, newVal);
+    },
+    options
+  );
+  expect(Object.isFrozen(nextMapState.map)).toBe(true);
+  expect(Object.isFrozen(newKey)).toBe(true);
+  expect(Object.isFrozen(newVal)).toBe(true);
+  expect(Object.isFrozen(newVal.inner)).toBe(true);
+
+  // Set additions (plain object and modified draft)
+  const baseSetState = create(
+    { a: { n: 1 }, set: new Set<any>([{ n: 0 }]) },
+    () => {},
+    options
+  );
+  const added = { n: 2, deep: { ok: true } };
+  const nextSetState = create(
+    baseSetState,
+    (draft) => {
+      const a = draft.a;
+      a.n = 10;
+      draft.set.add(added);
+      draft.set.add(a);
+    },
+    options
+  );
+  expect(Object.isFrozen(nextSetState.set)).toBe(true);
+  expect(Object.isFrozen(added)).toBe(true);
+  expect(Object.isFrozen(added.deep)).toBe(true);
+  expect(Object.isFrozen(nextSetState.a)).toBe(true);
+  expect(nextSetState.set.has(nextSetState.a)).toBe(true);
+
+  // Custom copy function mark
+  const baseCustom = create(
+    { foo: { bar: 1, child: null as any } },
+    () => {},
+    options
+  );
+  const customChild = { nested: 1 };
+  const nextCustom = create(
+    baseCustom,
+    (draft) => {
+      draft.foo.bar = 2;
+      draft.foo.child = customChild;
+    },
+    {
+      enableAutoFreeze: true,
+      mark: ((target: any) =>
+        target === baseCustom.foo ? () => ({ ...target }) : undefined) as any,
+    }
+  );
+  expect(Object.isFrozen(nextCustom.foo)).toBe(true);
+  expect(Object.isFrozen(nextCustom.foo.child)).toBe(true);
+
+  // Symbol properties are not frozen, self-references terminate
+  const sym = Symbol('keep-mutable');
+  const symVal = { mutable: true };
+  const baseObj = create(
+    { a: 1 } as Record<PropertyKey, any>,
+    () => {},
+    options
+  );
+  const nextObj = create(
+    baseObj,
+    (draft) => {
+      draft[sym] = symVal;
+      draft.self = draft;
+    },
+    options
+  );
+  expect(Object.isFrozen(nextObj)).toBe(true);
+  expect(Object.isFrozen(nextObj[sym])).toBe(false);
+  expect(nextObj.self).toBe(nextObj);
+});
+
+test('production auto-freeze takes the values that a frozen object of the base state keeps as frozen', () => {
+  const { create } = mutative;
+  // `Object.freeze()` freezes only the object itself; see the auto-freeze
+  // guide.
+  const base = Object.freeze({ user: { name: 'Ada' }, tags: ['a'] });
+  const next = create(
+    base,
+    (draft) => {
+      draft.user.name = 'Grace';
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(next)).toBe(true);
+  expect(Object.isFrozen(next.user)).toBe(true);
+  expect(next.tags).toBe(base.tags);
+  expect(Object.isFrozen(next.tags)).toBe(false);
+});
+
+test('production auto-freeze freezes the entries set on a Map that the base state holds frozen', () => {
+  const { create } = mutative;
+  const base = create(
+    {
+      map: new Map<any, any>([
+        ['a', { v: 1 }],
+        ['b', { v: 2 }],
+      ]),
+    },
+    () => {},
+    { enableAutoFreeze: true }
+  );
+  const key = { k: 1 };
+  const next = create(
+    base,
+    (draft) => {
+      draft.map.set(key, { v: 2, deep: { w: 1 } });
+      draft.map.set('n', 1);
+      draft.map.delete('b');
+    },
+    { enableAutoFreeze: true }
+  );
+  const value = next.map.get(key);
+  expect([...next.map.keys()]).toEqual(['a', key, 'n']);
+  expect(next.map.get('a')).toBe(base.map.get('a'));
+  expect(Object.isFrozen(key)).toBe(true);
+  expect(Object.isFrozen(value)).toBe(true);
+  expect(Object.isFrozen(value.deep)).toBe(true);
+  expect(() => (next.map as Map<any, any>).set('b', 1)).toThrow(minified(11));
+});

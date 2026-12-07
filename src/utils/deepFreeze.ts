@@ -1,6 +1,8 @@
-import { DraftType } from '../interface';
+import { DraftType, FinalizeCallback, ProxyDraft } from '../interface';
 import { getType, isDraft } from './draft';
 import { die, ErrorCode } from '../error';
+
+const propIsEnum = Object.prototype.propertyIsEnumerable;
 
 function throwFrozenError() {
   die(ErrorCode.CannotModifyFrozenObject);
@@ -15,6 +17,84 @@ function isFreezable(value: any) {
     value !== null &&
     (__DEV__ || !Object.isFrozen(value))
   );
+}
+
+function freezeShallow(target: any, type: DraftType) {
+  if (type === DraftType.Map) {
+    target.set = target.clear = target.delete = throwFrozenError;
+  } else if (type === DraftType.Set) {
+    target.add = target.clear = target.delete = throwFrozenError;
+  }
+  Object.freeze(target);
+}
+
+/**
+ * Production auto-freeze: freeze each modified draft copy bottom-up. When a
+ * draft's original was already frozen, only values assigned into the copy can
+ * be unfrozen, so unchanged siblings and untouched elements are never walked.
+ */
+export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
+  for (let i = drafts.length - 1; i >= 0; i -= 1) {
+    const node = drafts[i];
+    if (typeof node !== 'function' && node.operated) {
+      const copy = node.copy;
+      if (
+        typeof copy === 'object' &&
+        copy !== null &&
+        !Object.isFrozen(copy) &&
+        !isDraft(copy) &&
+        !ArrayBuffer.isView(copy)
+      ) {
+        const type = node.type;
+        if (!Object.isFrozen(node.original)) {
+          deepFreeze(copy);
+        } else {
+          const assigned = node.assignedMap;
+          if (assigned !== undefined && assigned.size > 0) {
+            if (type === DraftType.Map) {
+              assigned.forEach((isAssigned, key) => {
+                if (isAssigned) {
+                  if (key !== copy && isFreezable(key)) deepFreeze(key);
+                  const value = copy.get(key);
+                  if (value !== copy && isFreezable(value)) deepFreeze(value);
+                }
+              });
+            } else if (type === DraftType.Set) {
+              assigned.forEach((isAssigned, item) => {
+                if (
+                  isAssigned &&
+                  item !== copy &&
+                  copy.has(item) &&
+                  isFreezable(item)
+                ) {
+                  deepFreeze(item);
+                }
+              });
+            } else if (type === DraftType.Array) {
+              assigned.forEach((isAssigned, key) => {
+                if (isAssigned && key !== 'length') {
+                  const value = copy[key];
+                  if (value !== copy && isFreezable(value)) deepFreeze(value);
+                }
+              });
+            } else {
+              assigned.forEach((isAssigned, key) => {
+                if (
+                  isAssigned &&
+                  typeof key === 'string' &&
+                  propIsEnum.call(copy, key)
+                ) {
+                  const value = copy[key];
+                  if (value !== copy && isFreezable(value)) deepFreeze(value);
+                }
+              });
+            }
+          }
+          freezeShallow(copy, type);
+        }
+      }
+    }
+  }
 }
 
 export function deepFreeze(
@@ -96,19 +176,21 @@ export function deepFreeze(
       break;
     case DraftType.Array:
       Object.freeze(target);
-      let index = 0;
-      for (const value of target) {
+      for (let index = 0; index < target.length; index += 1) {
+        const value = target[index];
         if (isFreezable(value)) deepFreeze(value, index, stack, keys);
-        index += 1;
       }
       break;
-    default:
+    default: {
       Object.freeze(target);
       // ignore non-enumerable or symbol properties
-      Object.keys(target).forEach((name) => {
+      const names = Object.keys(target);
+      for (let index = 0; index < names.length; index += 1) {
+        const name = names[index];
         const value = target[name];
         if (isFreezable(value)) deepFreeze(value, name, stack, keys);
-      });
+      }
+    }
   }
   if (__DEV__) {
     stack!.pop();

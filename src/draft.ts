@@ -21,6 +21,7 @@ import { internal } from './internal';
 import {
   deepFreeze,
   ensureShallowCopy,
+  freezeDraftCopies,
   getDescriptor,
   getProxyDraft,
   getType,
@@ -497,13 +498,19 @@ export function finalizeDraft<T>(
   const hasReturnedValue = !!returnedValue.length;
   if (proxyDraft?.operated && !hasReturnedValue) {
     const list = proxyDraft.finalities.draft;
-    while (list.length > 0) {
-      const entry = list.pop()!;
-      if (typeof entry === 'function') {
-        entry(patches, inversePatches);
-      } else {
-        finalizeNode(entry, generatePatches, patches, inversePatches);
+    // A getter that finalization calls can draft more values; their entries
+    // are finalized after the ones that were there before.
+    for (let start = 0, end = list.length; start < end;) {
+      for (let index = end - 1; index >= start; index -= 1) {
+        const entry = list[index];
+        if (typeof entry === 'function') {
+          entry(patches, inversePatches);
+        } else {
+          finalizeNode(entry, generatePatches, patches, inversePatches);
+        }
       }
+      start = end;
+      end = list.length;
     }
   }
   const state = hasReturnedValue
@@ -513,9 +520,27 @@ export function finalizeDraft<T>(
         ? proxyDraft.copy
         : proxyDraft.original
       : result;
-  if (proxyDraft) revokeProxy(proxyDraft.finalities);
-  if (enableAutoFreeze) {
-    deepFreeze(state);
+  if (proxyDraft) {
+    revokeProxy(proxyDraft.finalities);
+  }
+  if (
+    enableAutoFreeze &&
+    (!proxyDraft || proxyDraft.finalities.canAutoFreeze)
+  ) {
+    if (__DEV__) {
+      deepFreeze(state);
+    } else if (!hasReturnedValue && proxyDraft?.operated) {
+      freezeDraftCopies(proxyDraft.finalities.draft);
+    } else if (
+      typeof state === 'object' &&
+      state !== null &&
+      !Object.isFrozen(state)
+    ) {
+      deepFreeze(state);
+    }
+  }
+  if (proxyDraft) {
+    proxyDraft.finalities.draft.length = 0;
   }
   return [
     state,

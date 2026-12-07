@@ -23,6 +23,7 @@ export function draftify<
     handledSet: new WeakSet<any>(),
     scoped: true,
     mutated: false,
+    canAutoFreeze: !!options.enableAutoFreeze,
   };
   let patches: Patches | undefined;
   let inversePatches: Patches | undefined;

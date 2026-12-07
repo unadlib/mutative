@@ -224,10 +224,10 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         set(copy, key, updatedValue);
       }
     });
-    if (target.options.enableAutoFreeze) {
+    if (target.finalities.canAutoFreeze) {
       // !case: assign the draft value in cross draft tree
       if (proxyDraft.finalities !== target.finalities) {
-        target.options.enableAutoFreeze = false;
+        target.finalities.canAutoFreeze = false;
       }
     }
   } else if (isDraftable(value, target.options)) {
