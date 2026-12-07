@@ -19,6 +19,15 @@ function isFreezable(value: any) {
   );
 }
 
+function freezeSelf(target: any, type: DraftType) {
+  if (type === DraftType.Map) {
+    target.set = target.clear = target.delete = throwFrozenError;
+  } else if (type === DraftType.Set) {
+    target.add = target.clear = target.delete = throwFrozenError;
+  }
+  Object.freeze(target);
+}
+
 /**
  * Production auto-freeze: freeze each modified draft copy bottom-up. When a
  * draft's original was already frozen, only values assigned into the copy can
@@ -62,12 +71,7 @@ export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
               }
             });
           }
-          if (type === DraftType.Map) {
-            copy.set = copy.clear = copy.delete = throwFrozenError;
-          } else if (type === DraftType.Set) {
-            copy.add = copy.clear = copy.delete = throwFrozenError;
-          }
-          Object.freeze(copy);
+          freezeSelf(copy, type);
         }
       }
     }
@@ -135,31 +139,26 @@ export function deepFreeze(
   // Like other objects, a Map or Set is frozen before its contents, so that a
   // later freeze skips it and a circular reference ends the walk. Freezing
   // leaves its entries mutable, which the guards installed first prevent.
+  freezeSelf(target, type);
   switch (type) {
     case DraftType.Map:
-      target.set = target.clear = target.delete = throwFrozenError;
-      Object.freeze(target);
       for (const [key, value] of target) {
         if (isFreezable(key)) deepFreeze(key, key, stack, keys);
         if (isFreezable(value)) deepFreeze(value, key, stack, keys);
       }
       break;
     case DraftType.Set:
-      target.add = target.clear = target.delete = throwFrozenError;
-      Object.freeze(target);
       for (const value of target) {
         if (isFreezable(value)) deepFreeze(value, value, stack, keys);
       }
       break;
     case DraftType.Array:
-      Object.freeze(target);
       for (let index = 0; index < target.length; index += 1) {
         const value = target[index];
         if (isFreezable(value)) deepFreeze(value, index, stack, keys);
       }
       break;
     default: {
-      Object.freeze(target);
       // ignore non-enumerable or symbol properties
       const names = Object.keys(target);
       for (let index = 0; index < names.length; index += 1) {

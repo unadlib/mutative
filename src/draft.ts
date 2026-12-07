@@ -1,7 +1,6 @@
 import {
   DraftType,
   Finalities,
-  Patches,
   ProxyDraft,
   Options,
   Operation,
@@ -464,18 +463,18 @@ function warnUnchangedDrafts(finalities: Finalities) {
 export function finalizeDraft<T>(
   result: T,
   proxyDraft: ProxyDraft | null,
-  hasReturnedValue: boolean,
-  returnedValue: any,
-  patches: Patches | undefined,
-  inversePatches: Patches | undefined,
-  options: Options<any, any>
+  finalities: Finalities,
+  options: Options<any, any>,
+  hasReturnedValue?: boolean,
+  returnedValue?: any
 ): any {
   if (__DEV__ && proxyDraft?.options.strict && !unchangedDraftsWarned) {
-    warnUnchangedDrafts(proxyDraft.finalities);
+    warnUnchangedDrafts(finalities);
   }
   const original = proxyDraft?.original ?? result;
+  const { patches, inversePatches } = finalities;
   if (proxyDraft?.operated && !hasReturnedValue) {
-    const list = proxyDraft.finalities.draft;
+    const list = finalities.draft;
     // A getter that finalization calls can draft more values; their entries
     // are finalized after the ones that were there before.
     for (let start = 0, end = list.length; start < end;) {
@@ -499,16 +498,13 @@ export function finalizeDraft<T>(
         : proxyDraft.original
       : result;
   if (proxyDraft) {
-    revokeProxy(proxyDraft.finalities);
+    revokeProxy(finalities);
   }
-  if (
-    options.enableAutoFreeze &&
-    (!proxyDraft || proxyDraft.finalities.canAutoFreeze)
-  ) {
+  if (options.enableAutoFreeze && (!proxyDraft || finalities.canAutoFreeze)) {
     if (__DEV__) {
       deepFreeze(state);
     } else if (!hasReturnedValue && proxyDraft?.operated) {
-      freezeDraftCopies(proxyDraft.finalities.draft);
+      freezeDraftCopies(finalities.draft);
     } else if (
       typeof state === 'object' &&
       state !== null &&
@@ -518,7 +514,7 @@ export function finalizeDraft<T>(
     }
   }
   if (proxyDraft) {
-    proxyDraft.finalities.draft.length = 0;
+    finalities.draft.length = 0;
   }
   if (!options.enablePatches) {
     return state;

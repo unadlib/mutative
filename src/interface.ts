@@ -47,6 +47,8 @@ export interface Finalities {
   draft: (ProxyDraft | FinalizeCallback)[];
   revoke: (() => void)[];
   handledSet: Set<any> | undefined;
+  patches: Patches | undefined;
+  inversePatches: Patches | undefined;
   // Whether the producer runs a recipe inside `create`, which then sees it end
   // and releases module-level references to its drafts. False for drafts
   // returned by `create(base)` without a recipe.

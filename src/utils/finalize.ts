@@ -58,29 +58,6 @@ export function handleValue(
   }
 }
 
-export function finalizeAssigned(proxyDraft: ProxyDraft, key: PropertyKey) {
-  // handle the draftable assigned values， and the value is not a draft
-  const copy =
-    proxyDraft.type === DraftType.Set ? proxyDraft.setMap : proxyDraft.copy;
-  if (
-    proxyDraft.finalities.revoke.length > 1 &&
-    proxyDraft.assignedMap!.get(key) &&
-    copy
-  ) {
-    const value =
-      proxyDraft.type === DraftType.Map || proxyDraft.type === DraftType.Set
-        ? copy.get(key)
-        : copy[key];
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      !Object.isFrozen(value)
-    ) {
-      handleValue(value, proxyDraft.finalities, proxyDraft.options);
-    }
-  }
-}
-
 export type GeneratePatches = (
   proxyState: ProxyDraft,
   basePath: any[],
@@ -258,8 +235,14 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
     const isMapLike = target.type >= DraftType.Map;
     target.finalities.draft.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
-      if ((isMapLike ? copy.get(key) : copy[key]) === value) {
-        finalizeAssigned(target, key);
+      if (
+        copy &&
+        target.finalities.revoke.length > 1 &&
+        target.assignedMap!.get(key) &&
+        (isMapLike ? copy.get(key) : copy[key]) === value &&
+        !Object.isFrozen(value)
+      ) {
+        handleValue(value, target.finalities, target.options);
       }
     });
   }

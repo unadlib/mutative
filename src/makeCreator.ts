@@ -5,17 +5,11 @@ import {
   Mark,
   Options,
   ExternalOptions,
-  Patches,
   PatchesOptions,
   ProxyDraft,
   Result,
 } from './interface';
-import {
-  createDraft,
-  createFinalities,
-  createManualDraft,
-  finalizeDraft,
-} from './draftify';
+import { createDraft, createFinalities, finalizeDraft } from './draftify';
 import { releaseArrayMethods } from './array';
 import {
   getProxyDraft,
@@ -246,23 +240,14 @@ function finalizeReturnValue(
   draft: any,
   proxyDraft: ProxyDraft | null,
   finalities: Finalities,
-  patches: Patches | undefined,
-  inversePatches: Patches | undefined,
   options: Options<any, any>
 ) {
   try {
     if (value === undefined || (proxyDraft !== null && value === draft)) {
-      return finalizeDraft(
-        draft,
-        proxyDraft,
-        false,
-        undefined,
-        patches,
-        inversePatches,
-        options
-      );
+      return finalizeDraft(draft, proxyDraft, finalities, options);
     }
     const returnedProxyDraft = getProxyDraft(value);
+    let returned = value;
     if (!returnedProxyDraft) {
       if (!isEqual(value, draft) && finalities.mutated) {
         die(ErrorCode.MutateAndReturn);
@@ -274,46 +259,31 @@ function finalizeReturnValue(
         if (options.strict && typeof value === 'object' && value !== null) {
           handleReturnValue(proxyDraft ?? undefined, value, true);
         }
-        return finalizeDraft(
-          draft,
-          proxyDraft,
-          true,
-          rawReturnValue[0],
-          patches,
-          inversePatches,
-          options
-        );
-      }
-      if (typeof value === 'object' && value !== null) {
+        returned = rawReturnValue[0];
+      } else if (typeof value === 'object' && value !== null) {
         handleReturnValue(proxyDraft ?? undefined, value);
       }
-      return finalizeDraft(
-        draft,
-        proxyDraft,
-        true,
-        value,
-        patches,
-        inversePatches,
-        options
-      );
-    }
-    if (
-      finalities === returnedProxyDraft.finalities &&
-      returnedProxyDraft.operated
-    ) {
-      die(ErrorCode.CannotReturnModifiedChildDraft);
-    }
-    if (finalities.mutated) {
-      die(ErrorCode.MutateAndReturn);
+    } else {
+      if (
+        finalities === returnedProxyDraft.finalities &&
+        returnedProxyDraft.operated
+      ) {
+        die(ErrorCode.CannotReturnModifiedChildDraft);
+      }
+      if (finalities.mutated) {
+        die(ErrorCode.MutateAndReturn);
+      }
+      if (finalities === returnedProxyDraft.finalities) {
+        returned = current(value);
+      }
     }
     return finalizeDraft(
       draft,
       proxyDraft,
+      finalities,
+      options,
       true,
-      finalities === returnedProxyDraft.finalities ? current(value) : value,
-      patches,
-      inversePatches,
-      options
+      returned
     );
   } catch (error) {
     return failProducer(finalities, error);
@@ -402,12 +372,6 @@ export const makeCreator: MakeCreator = (arg) => {
       }
     }
     const finalities = createFinalities(_options);
-    const patches: Patches | undefined = _options.enablePatches
-      ? []
-      : undefined;
-    const inversePatches: Patches | undefined = _options.enablePatches
-      ? []
-      : undefined;
     const isMutable =
       !draftable || _options.mark?.(state, dataTypes) === dataTypes.mutable;
     const draft = isMutable
@@ -418,7 +382,10 @@ export const makeCreator: MakeCreator = (arg) => {
       : (finalities.draft[0] as ProxyDraft);
     if (!hasMutate) {
       finalities.scoped = false;
-      return createManualDraft(draft, patches, inversePatches, _options);
+      return [
+        draft,
+        () => finalizeDraft(draft, getProxyDraft(draft), finalities, _options),
+      ];
     }
     let result: any;
     try {
@@ -428,15 +395,7 @@ export const makeCreator: MakeCreator = (arg) => {
     }
     if (result === undefined || (rootProxyDraft !== null && result === draft)) {
       try {
-        return finalizeDraft(
-          draft,
-          rootProxyDraft,
-          false,
-          undefined,
-          patches,
-          inversePatches,
-          _options
-        );
+        return finalizeDraft(draft, rootProxyDraft, finalities, _options);
       } catch (error) {
         return failProducer(finalities, error);
       } finally {
@@ -458,8 +417,6 @@ export const makeCreator: MakeCreator = (arg) => {
               draft,
               rootProxyDraft,
               finalities,
-              patches,
-              inversePatches,
               _options
             ),
           (error) => failProducer(finalities, error)
@@ -473,8 +430,6 @@ export const makeCreator: MakeCreator = (arg) => {
       draft,
       rootProxyDraft,
       finalities,
-      patches,
-      inversePatches,
       _options
     );
   };
