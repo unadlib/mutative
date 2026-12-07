@@ -63,31 +63,10 @@ function isArrayIndexKey(key: string | number | symbol) {
 
 const hasOwn = Object.prototype.hasOwnProperty;
 
-function getTrap(
-  target: ProxyDraft,
-  key: string | number | symbol,
-  receiver: any
-) {
+function getTrap(target: ProxyDraft, key: string | number | symbol) {
   if (key === PROXY_DRAFT) return target;
   const { options, type } = target;
   const source = latest(target);
-  let markResult: any;
-  if (options.mark) {
-    // The mark classifies the value the draft holds now, so a value the
-    // recipe assigned is read back as assigned. `size` is read without the
-    // proxy as receiver: the Map and Set getters reject any other receiver.
-    const value =
-      key === 'size' && (source instanceof Map || source instanceof Set)
-        ? Reflect.get(source, key)
-        : Reflect.get(source, key, receiver);
-    markResult = options.mark(value, dataTypes);
-    if (markResult === dataTypes.mutable) {
-      if (options.strict) {
-        checkReadable(value, options, true);
-      }
-      return value;
-    }
-  }
 
   if (type === DraftType.Map) {
     if (key === 'size') return source.size;
@@ -119,16 +98,37 @@ function getTrap(
     const value = Reflect.get(source, key, target.proxy);
     // The objects in own properties of a Map or Set are not drafted, so strict
     // mode reads them only in `unsafe()`, unless a getter returned a draft.
-    if (own && options.strict && !safeGetProxyDraft(value)) {
+    if (
+      options.strict &&
+      typeof value === 'object' &&
+      value !== null &&
+      ((own && !safeGetProxyDraft(value)) ||
+        (options.mark && options.mark(value, dataTypes) === dataTypes.mutable))
+    ) {
       checkReadable(value, options, true);
     }
     return value;
   }
   const value = source[key];
-  if (options.strict) {
-    checkReadable(value, options);
+  if (typeof value !== 'object' || value === null) {
+    return value;
   }
-  if (target.finalized || typeof value !== 'object' || value === null) {
+  let markResult: any;
+  if (options.mark) {
+    markResult = options.mark(value, dataTypes);
+    if (markResult === dataTypes.mutable) {
+      if (options.strict) {
+        checkReadable(value, options, true);
+      }
+      return value;
+    }
+  }
+  const markedDraftable =
+    markResult === dataTypes.immutable || typeof markResult === 'function';
+  if (options.strict && !markedDraftable && !isDraftable(value)) {
+    checkReadable(value, options, true);
+  }
+  if (target.finalized) {
     return value;
   }
   // This draft's own child at this key is returned without a proxy round
@@ -146,7 +146,7 @@ function getTrap(
   }
   // Non-draftable values never reach the original object either, so an
   // accessor that returns a Date or similar is not re-invoked for a copy.
-  if (!isDraftable(value, options)) return value;
+  if (!markedDraftable && !isDraftable(value)) return value;
   // Reassigned values, and fresh objects produced by an accessor on the
   // original, differ from the original at this key and are not drafted. After
   // a native array operation moved elements, an original element may sit at

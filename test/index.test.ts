@@ -3923,6 +3923,13 @@ test(`'markSimpleObject' add null check`, () => {
   expect(state).toEqual(obj);
 });
 
+test('markSimpleObject() marks no value that is not an object', () => {
+  expect(markSimpleObject(null)).toBeUndefined();
+  expect(markSimpleObject(undefined)).toBeUndefined();
+  expect(markSimpleObject(0)).toBeUndefined();
+  expect(markSimpleObject('value')).toBeUndefined();
+});
+
 test('a copy for a mark keeps an own __proto__ key as a property', () => {
   const ownProto = {
     value: { inherited: 42 },

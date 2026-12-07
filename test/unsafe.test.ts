@@ -602,3 +602,42 @@ test('a nested unsafe() keeps the access of the outer call', () => {
     { strict: true }
   );
 });
+
+test('strict mode checks a mutable value that a prototype getter of a draft returns', () => {
+  const config = { level: 1 };
+  class Store {
+    get config() {
+      return config;
+    }
+  }
+  const data = { store: new Store() };
+  expect(() =>
+    create(
+      data,
+      (draft) => {
+        draft.store.config;
+      },
+      {
+        strict: true,
+        mark: (target, { immutable, mutable }) => {
+          if (target instanceof Store) return immutable;
+          if (target === config) return mutable;
+        },
+      }
+    )
+  ).toThrow();
+  const state = create(
+    data,
+    (draft) => {
+      expect(unsafe(() => draft.store.config)).toBe(config);
+    },
+    {
+      strict: true,
+      mark: (target, { immutable, mutable }) => {
+        if (target instanceof Store) return immutable;
+        if (target === config) return mutable;
+      },
+    }
+  );
+  expect(state).toBe(data);
+});

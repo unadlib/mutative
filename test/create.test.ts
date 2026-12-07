@@ -2050,7 +2050,8 @@ test('copy error: check stable mark()', () => {
       },
       {
         mark: (target, { immutable }) => {
-          if (target instanceof Foo && time < 2) {
+          // Return immutable when drafting `draft.foo`, then undefined when copying it.
+          if (target instanceof Foo && time < 1) {
             time += 1;
             return immutable;
           }

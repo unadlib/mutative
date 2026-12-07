@@ -1,12 +1,10 @@
 import { DraftType, Patches, ProxyDraft } from '../interface';
 import {
-  get,
   getPath,
   getProxyDraft,
   getValue,
   isDraft,
   isDraftable,
-  isEqual,
   iterateSet,
   set,
 } from './draft';
@@ -221,9 +219,10 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
     if (!proxyDraft.callbacks) {
       proxyDraft.callbacks = [];
     }
+    const isMapLike = target.type >= DraftType.Map;
     proxyDraft.callbacks.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
-      if (isEqual(get(copy, key), value)) {
+      if ((isMapLike ? copy.get(key) : copy[key]) === value) {
         // Drafts are finalized in reverse order of creation, so a target
         // created before this draft generates its patches after this callback
         // and they carry the value written here. A target created after it
@@ -237,7 +236,11 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         if (proxyDraft.finalities !== target.finalities)
           finalizeSetValue(target, true);
         // final update value
-        set(copy, key, updatedValue);
+        if (isMapLike) {
+          copy.set(key, updatedValue);
+        } else {
+          copy[key] = updatedValue;
+        }
       }
     });
     if (target.finalities.canAutoFreeze) {
@@ -246,11 +249,17 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         target.finalities.canAutoFreeze = false;
       }
     }
-  } else if (isDraftable(value, target.options)) {
+  } else if (
+    typeof value === 'object' &&
+    value !== null &&
+    !Object.isFrozen(value) &&
+    isDraftable(value, target.options)
+  ) {
     // !case: assign the non-draft value
+    const isMapLike = target.type >= DraftType.Map;
     target.finalities.draft.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
-      if (isEqual(get(copy, key), value)) {
+      if ((isMapLike ? copy.get(key) : copy[key]) === value) {
         finalizeAssigned(target, key);
       }
     });
