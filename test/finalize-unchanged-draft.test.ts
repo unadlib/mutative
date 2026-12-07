@@ -79,3 +79,30 @@ test('a draft that a getter creates while the state is finalized finalizes to it
   expect(state.a.b).toBe(2);
   expect(state.items).toBe(base.items);
 });
+
+test('a child draft that a getter mutates while finalizing keeps its patches', () => {
+  const base = {
+    obj: { inner: { x: 1 }, other: 0 },
+    view: null as { readonly v: number } | null,
+  };
+  let ran = false;
+  const [state, patches, inverse] = create(
+    base,
+    (draft) => {
+      draft.obj.other = 1;
+      draft.view = {
+        get v() {
+          if (!ran) {
+            ran = true;
+            draft.obj.inner.x = 99;
+          }
+          return 1;
+        },
+      };
+    },
+    { enablePatches: true }
+  );
+  expect(state.obj.inner.x).toBe(99);
+  expect(apply(base, patches)).toEqual(state);
+  expect(apply(state, inverse)).toEqual(base);
+});

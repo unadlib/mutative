@@ -1,9 +1,11 @@
 import {
   DraftType,
+  FinalizeCallback,
   Finalities,
   ProxyDraft,
   Options,
   Operation,
+  Patches,
 } from './interface';
 import { dataTypes, PROXY_DRAFT } from './constant';
 import { mapMethods } from './map';
@@ -460,6 +462,30 @@ function warnUnchangedDrafts(finalities: Finalities) {
   }
 }
 
+// A getter that finalization calls can draft more values; finalizing each
+// newly appended range before continuing keeps LIFO order while preserving the
+// list for production auto-freeze.
+function finalizeRange(
+  list: (ProxyDraft | FinalizeCallback)[],
+  start: number,
+  end: number,
+  patches?: Patches,
+  inversePatches?: Patches
+) {
+  for (let index = end - 1; index >= start; index -= 1) {
+    const entry = list[index];
+    const len = list.length;
+    if (typeof entry === 'function') {
+      entry(patches, inversePatches);
+    } else {
+      finalizeNode(entry, generatePatches, patches, inversePatches);
+    }
+    if (list.length > len) {
+      finalizeRange(list, len, list.length, patches, inversePatches);
+    }
+  }
+}
+
 export function finalizeDraft<T>(
   result: T,
   proxyDraft: ProxyDraft | null,
@@ -475,20 +501,7 @@ export function finalizeDraft<T>(
   const { patches, inversePatches } = finalities;
   if (proxyDraft?.operated && !hasReturnedValue) {
     const list = finalities.draft;
-    // A getter that finalization calls can draft more values; their entries
-    // are finalized after the ones that were there before.
-    for (let start = 0, end = list.length; start < end;) {
-      for (let index = end - 1; index >= start; index -= 1) {
-        const entry = list[index];
-        if (typeof entry === 'function') {
-          entry(patches, inversePatches);
-        } else {
-          finalizeNode(entry, generatePatches, patches, inversePatches);
-        }
-      }
-      start = end;
-      end = list.length;
-    }
+    finalizeRange(list, 0, list.length, patches, inversePatches);
   }
   const state = hasReturnedValue
     ? returnedValue
