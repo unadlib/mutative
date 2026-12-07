@@ -467,3 +467,52 @@ test('production auto-freeze freezes the entries set on a Map that the base stat
   expect(Object.isFrozen(value.deep)).toBe(true);
   expect(() => (next.map as Map<any, any>).set('b', 1)).toThrow(minified(11));
 });
+
+test('production auto-freeze freezes an unchanged unfrozen draft added to a frozen Set', () => {
+  const { create } = mutative;
+  const frozenSet = create(new Set<any>([1]), () => {}, {
+    enableAutoFreeze: true,
+  });
+  const base: {
+    set: ReadonlySet<any>;
+    obj?: { x: number; nested: { y: number } };
+  } = {
+    set: frozenSet,
+    obj: { x: 1, nested: { y: 2 } },
+  };
+  const next = create(
+    base,
+    (draft) => {
+      draft.set.add(draft.obj);
+      delete draft.obj;
+    },
+    { enableAutoFreeze: true }
+  );
+  const added = [...next.set][1];
+  expect(added).toBe(base.obj);
+  expect(Object.isFrozen(next.set)).toBe(true);
+  expect(Object.isFrozen(added)).toBe(true);
+  expect(Object.isFrozen(added.nested)).toBe(true);
+});
+
+test('production auto-freeze short-circuits multi-step cycles back to a frozen copy', () => {
+  const { create } = mutative;
+  const untouched = { kept: 1 };
+  const base = Object.freeze({
+    a: null as any,
+    b: { x: 1 },
+    untouched,
+  });
+  const next = create(
+    base,
+    (draft) => {
+      draft.b.x = 2;
+      draft.a = { back: draft };
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(next)).toBe(true);
+  expect(Object.isFrozen(next.a)).toBe(true);
+  expect(next.a.back).toBe(next);
+  expect(Object.isFrozen(next.untouched)).toBe(false);
+});

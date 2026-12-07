@@ -1,5 +1,5 @@
 import { DraftType, FinalizeCallback, ProxyDraft } from '../interface';
-import { getType, isDraft } from './draft';
+import { getType, isDraft, setItemValue } from './draft';
 import { die, ErrorCode } from '../error';
 
 const propIsEnum = Object.prototype.propertyIsEnumerable;
@@ -49,17 +49,19 @@ export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
           deepFreeze(copy);
         } else {
           const type = node.type;
+          freezeSelf(copy, type);
           const assigned = node.assignedMap;
           if (assigned !== undefined && assigned.size > 0) {
             assigned.forEach((isAssigned, key) => {
               if (!isAssigned) return;
               if (type === DraftType.Map) {
-                if (key !== copy && isFreezable(key)) deepFreeze(key);
+                if (isFreezable(key)) deepFreeze(key);
                 const value = copy.get(key);
-                if (value !== copy && isFreezable(value)) deepFreeze(value);
+                if (isFreezable(value)) deepFreeze(value);
               } else if (type === DraftType.Set) {
-                if (key !== copy && copy.has(key) && isFreezable(key)) {
-                  deepFreeze(key);
+                const item = setItemValue(node, key);
+                if (copy.has(item) && isFreezable(item)) {
+                  deepFreeze(item);
                 }
               } else if (
                 type === DraftType.Array
@@ -67,11 +69,10 @@ export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
                   : typeof key === 'string' && propIsEnum.call(copy, key)
               ) {
                 const value = copy[key];
-                if (value !== copy && isFreezable(value)) deepFreeze(value);
+                if (isFreezable(value)) deepFreeze(value);
               }
             });
           }
-          freezeSelf(copy, type);
         }
       }
     }
