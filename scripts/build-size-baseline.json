@@ -1,8 +1,8 @@
 {
   "reference": {
-    "revision": "1a8e0829c39a904ae5e07386fba31f402818332b",
-    "description": "Simplified finalizeDraft auto-freeze guard, replaced finalizeRange recursion with LIFO operated-draft collection, and unified deepFreeze and freezeDraftCopies with single-parameter production recursion. Compared with the prior baseline (b99378e2), production artifacts shrink by 501 raw bytes, 109–114 gzip bytes and 83–99 Brotli bytes (and consumer ESM bundles shrink by 128–140 gzip bytes).",
-    "node": "v24.16.0",
+    "revision": "756a7e17b85387610516998931c1765c05d3be7b",
+    "description": "Checked Set membership before freezability when freezing the assigned items of a Set draft. Compared with the prior baseline (1a8e0829), raw sizes are unchanged, gzip sizes move by -3 to +1 bytes and Brotli sizes by -43 to +28 bytes.",
+    "node": "v24.22.0",
     "commands": [
       "pnpm install --frozen-lockfile",
       "pnpm build"
@@ -17,17 +17,17 @@
     "artifact/mutative.cjs.production.min.js": {
       "raw": 31485,
       "gzip": 10464,
-      "brotli": 9568
+      "brotli": 9577
     },
     "artifact/mutative.umd.production.min.js": {
       "raw": 31643,
       "gzip": 10521,
-      "brotli": 9628
+      "brotli": 9625
     },
     "artifact/mutative.esm.production.min.mjs": {
       "raw": 31457,
       "gzip": 10477,
-      "brotli": 9603
+      "brotli": 9597
     },
     "artifact/mutative.cjs.development.js": {
       "raw": 81036,
@@ -42,42 +42,42 @@
     "artifact/mutative.esm.js": {
       "raw": 83135,
       "gzip": 19812,
-      "brotli": 17170
+      "brotli": 17156
     },
     "artifact/mutative.esm.mjs": {
       "raw": 83136,
-      "gzip": 19814,
-      "brotli": 17151
+      "gzip": 19813,
+      "brotli": 17171
     },
     "consumer/import/create": {
       "raw": 28096,
-      "gzip": 9757,
-      "brotli": 8958
+      "gzip": 9758,
+      "brotli": 8967
     },
     "consumer/import/patches": {
       "raw": 30668,
-      "gzip": 10569,
-      "brotli": 9719
+      "gzip": 10570,
+      "brotli": 9734
     },
     "consumer/import/all": {
       "raw": 31454,
-      "gzip": 10829,
-      "brotli": 9949
+      "gzip": 10830,
+      "brotli": 9951
     },
     "consumer/require/create": {
       "raw": 30998,
-      "gzip": 10880,
-      "brotli": 10009
+      "gzip": 10878,
+      "brotli": 10037
     },
     "consumer/require/patches": {
       "raw": 31066,
-      "gzip": 10919,
-      "brotli": 10061
+      "gzip": 10916,
+      "brotli": 10055
     },
     "consumer/require/all": {
       "raw": 30963,
-      "gzip": 10859,
-      "brotli": 10016
+      "gzip": 10857,
+      "brotli": 9973
     }
   }
 }
