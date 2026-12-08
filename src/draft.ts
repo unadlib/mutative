@@ -513,17 +513,11 @@ export function finalizeDraft<T>(
   if (proxyDraft) {
     revokeProxy(finalities);
   }
-  if (options.enableAutoFreeze && (!proxyDraft || finalities.canAutoFreeze)) {
-    if (__DEV__) {
+  if (finalities.canAutoFreeze) {
+    if (__DEV__ || hasReturnedValue || !proxyDraft?.operated) {
       deepFreeze(state);
-    } else if (!hasReturnedValue && proxyDraft?.operated) {
+    } else {
       freezeDraftCopies(finalities.draft);
-    } else if (
-      typeof state === 'object' &&
-      state !== null &&
-      !Object.isFrozen(state)
-    ) {
-      deepFreeze(state);
     }
   }
   if (proxyDraft) {
