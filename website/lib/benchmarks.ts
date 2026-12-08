@@ -18,17 +18,17 @@ export const benchmarkRun = {
  */
 export const speedups = {
   /** Both libraries freezing or not, and both generating patches or not. */
-  matched: { factor: 2.5, faster: 465, within: 72, slower: 87, cases: 624 },
+  matched: { factor: 3.5, faster: 593, within: 31, slower: 0, cases: 624 },
   /** Mutative without auto-freeze, and Immer with it, both without patches. */
-  defaults: { factor: 3.7, faster: 146, within: 6, slower: 7, cases: 159 },
+  defaults: { factor: 4.1, faster: 152, within: 2, slower: 5, cases: 159 },
 };
 
 /** Rounded geometric means from the performance page's large-array table. */
 export const arraySpeedups = [
-  { freeze: false, patches: false, all: [6.5, 8.3], moves: [153, 355] },
-  { freeze: false, patches: true, all: [3.3, 3.7], moves: [5.9, 7.1] },
-  { freeze: true, patches: false, all: [2.7, 2.7], moves: [23, 29] },
-  { freeze: true, patches: true, all: [2.0, 1.9], moves: [5.4, 6.2] },
+  { freeze: false, patches: false, all: [7.1, 8.8], moves: [175, 351] },
+  { freeze: false, patches: true, all: [3.5, 3.9], moves: [6.0, 6.6] },
+  { freeze: true, patches: false, all: [5.8, 6.7], moves: [217, 391] },
+  { freeze: true, patches: true, all: [2.8, 2.8], moves: [6.4, 7.1] },
 ] as const;
 
 /** Selected rows of the performance page's patches-on, freeze-off table, in µs. */
@@ -36,30 +36,30 @@ export const patchWorkloads = [
   {
     name: 'Push a row and insert a property',
     rows: '10,000',
-    mutative: 67.0,
-    immer: 381,
-    mutativeV1: 218,
+    mutative: 61.5,
+    immer: 357,
+    mutativeV1: 203,
   },
   {
     name: 'Remove the first row with shift',
     rows: '10,000',
-    mutative: 1115,
-    immer: 9445,
-    mutativeV1: 278908,
+    mutative: 1013,
+    immer: 8128,
+    mutativeV1: 264441,
   },
   {
     name: 'Update every row',
     rows: '10,000',
-    mutative: 9097,
-    immer: 17821,
-    mutativeV1: 21224,
+    mutative: 8629,
+    immer: 19438,
+    mutativeV1: 22323,
   },
   {
     name: 'Update one of 10,000 records',
     rows: '10,000',
-    mutative: 1251,
-    immer: 2202,
-    mutativeV1: 1237,
+    mutative: 1198,
+    immer: 2138,
+    mutativeV1: 1189,
   },
 ] as const;
 
@@ -89,32 +89,32 @@ export const chartWorkloads: ChartWorkload[] = [
     name: '200 RTK Query-style updates',
     rows: '—',
     detail: '100 pending and 100 resolved requests',
-    mutative: '1,075',
-    immer: '1,099',
-    immerAutoFreeze: '1,401',
+    mutative: '947',
+    immer: '1,068',
+    immerAutoFreeze: '1,339',
   },
   {
     name: 'Update one field of a small object',
     rows: '—',
     detail: 'A tiny plain object',
-    mutative: '0.53',
-    immer: '0.58',
-    immerAutoFreeze: '0.84',
+    mutative: '0.43',
+    immer: '0.57',
+    immerAutoFreeze: '0.82',
   },
   {
     name: 'Add a number to a Set',
     rows: '10,000',
     detail: 'A Set of 10,000 numbers',
-    mutative: '38.9',
-    immer: '955',
-    immerAutoFreeze: '1,014',
+    mutative: '35.0',
+    immer: '921',
+    immerAutoFreeze: '973',
   },
   {
     name: 'Remove the first row',
     rows: '10,000',
     detail: 'An array of 10,000 rows, with shift()',
-    mutative: '7.74',
-    immer: '6,864',
-    immerAutoFreeze: '7,528',
+    mutative: '6.96',
+    immer: '6,010',
+    immerAutoFreeze: '6,715',
   },
 ];
