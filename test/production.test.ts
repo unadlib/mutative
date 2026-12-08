@@ -516,3 +516,26 @@ test('production auto-freeze short-circuits multi-step cycles back to a frozen c
   expect(next.a.back).toBe(next);
   expect(Object.isFrozen(next.untouched)).toBe(false);
 });
+
+test('production auto-freeze handles frozen array length and index updates without walking untouched items', () => {
+  const { create } = mutative;
+  const untouched = { untouched: true };
+  const base = Object.freeze({
+    list: Object.freeze([untouched, Object.freeze({ id: 2 })]),
+  });
+  const next = create(
+    base,
+    (draft: any) => {
+      draft.list[1] = { id: 20, nested: { ok: true } };
+      draft.list.length = 3;
+      draft.list[2] = { id: 30 };
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(next)).toBe(true);
+  expect(Object.isFrozen(next.list)).toBe(true);
+  expect(Object.isFrozen(next.list[0])).toBe(false);
+  expect(Object.isFrozen(next.list[1])).toBe(true);
+  expect(Object.isFrozen((next.list[1] as any).nested)).toBe(true);
+  expect(Object.isFrozen(next.list[2])).toBe(true);
+});

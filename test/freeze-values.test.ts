@@ -77,3 +77,75 @@ test('auto-freeze leaves functions as they are', () => {
   expect(frozenRoot).toBe(rootFn);
   expect(Object.isFrozen(rootFn)).toBe(false);
 });
+
+test('auto-freeze recovers circular reference state after throwing and across re-entrant freezes', () => {
+  expect(() =>
+    create(
+      { nested: {} as any },
+      (draft) => {
+        draft.nested.self = draft.nested;
+      },
+      { enableAutoFreeze: true }
+    )
+  ).toThrow('Forbids circular reference: ~/nested');
+
+  // Subsequent auto-freeze calls must start with a clean cycle stack.
+  const clean = create(
+    { a: { b: 1 } },
+    (draft) => {
+      draft.a.b = 2;
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(clean)).toBe(true);
+  expect(Object.isFrozen(clean.a)).toBe(true);
+
+  // Re-entrant auto-freeze inside a getter keeps outer cycle tracking intact.
+  const innerResult: any[] = [];
+  const outer = create(
+    { a: null as any },
+    (draft) => {
+      draft.a = {
+        get trigger() {
+          const inner = create(
+            { x: { y: 1 } },
+            (innerDraft) => {
+              innerDraft.x.y = 2;
+            },
+            { enableAutoFreeze: true }
+          );
+          innerResult.push(inner);
+          return { ok: true };
+        },
+      };
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(outer)).toBe(true);
+  expect(Object.isFrozen(outer.a)).toBe(true);
+  expect(Object.isFrozen(innerResult[0])).toBe(true);
+  expect(Object.isFrozen(innerResult[0].x)).toBe(true);
+
+  expect(() =>
+    create(
+      { a: null as any },
+      (draft) => {
+        const holder: any = {
+          get trigger() {
+            create(
+              { z: 1 },
+              (d) => {
+                d.z = 2;
+              },
+              { enableAutoFreeze: true }
+            );
+            return 1;
+          },
+        };
+        holder.self = holder;
+        draft.a = holder;
+      },
+      { enableAutoFreeze: true }
+    )
+  ).toThrow('Forbids circular reference: ~/a');
+});
