@@ -1,4 +1,4 @@
-import { DraftType, FinalizeCallback, ProxyDraft } from '../interface';
+import { DraftType, ProxyDraft } from '../interface';
 import { getType, isDraft, setItemValue } from './draft';
 import { die, ErrorCode } from '../error';
 
@@ -29,50 +29,49 @@ function freezeSelf(target: any, type: DraftType) {
 }
 
 /**
- * Production auto-freeze: freeze each modified draft copy bottom-up. When a
- * draft's original was already frozen, only values assigned into the copy can
- * be unfrozen, so unchanged siblings and untouched elements are never walked.
+ * Production auto-freeze: freeze each modified draft copy in bottom-up order.
+ * When a draft's original was already frozen, only values assigned into the
+ * copy can be unfrozen, so unchanged siblings and untouched elements are never
+ * walked.
  */
-export function freezeDraftCopies(drafts: (ProxyDraft | FinalizeCallback)[]) {
-  for (let i = drafts.length - 1; i >= 0; i -= 1) {
+export function freezeDraftCopies(drafts: ProxyDraft[]) {
+  for (let i = 0; i < drafts.length; i += 1) {
     const node = drafts[i];
-    if (typeof node !== 'function' && node.operated) {
-      const copy = node.copy;
-      if (
-        typeof copy === 'object' &&
-        copy !== null &&
-        !Object.isFrozen(copy) &&
-        !isDraft(copy) &&
-        !ArrayBuffer.isView(copy)
-      ) {
-        if (!Object.isFrozen(node.original)) {
-          deepFreeze(copy);
-        } else {
-          const type = node.type;
-          freezeSelf(copy, type);
-          const assigned = node.assignedMap;
-          if (assigned !== undefined && assigned.size > 0) {
-            assigned.forEach((isAssigned, key) => {
-              if (!isAssigned) return;
-              if (type === DraftType.Map) {
-                if (isFreezable(key)) deepFreeze(key);
-                const value = copy.get(key);
-                if (isFreezable(value)) deepFreeze(value);
-              } else if (type === DraftType.Set) {
-                const item = setItemValue(node, key);
-                if (copy.has(item) && isFreezable(item)) {
-                  deepFreeze(item);
-                }
-              } else if (
-                type === DraftType.Array
-                  ? key !== 'length'
-                  : typeof key === 'string' && propIsEnum.call(copy, key)
-              ) {
-                const value = copy[key];
-                if (isFreezable(value)) deepFreeze(value);
+    const copy = node.copy;
+    if (
+      typeof copy === 'object' &&
+      copy !== null &&
+      !Object.isFrozen(copy) &&
+      !isDraft(copy) &&
+      !ArrayBuffer.isView(copy)
+    ) {
+      if (!Object.isFrozen(node.original)) {
+        deepFreeze(copy);
+      } else {
+        const type = node.type;
+        freezeSelf(copy, type);
+        const assigned = node.assignedMap!;
+        if (assigned.size > 0) {
+          assigned.forEach((isAssigned, key) => {
+            if (!isAssigned) return;
+            if (type === DraftType.Map) {
+              if (isFreezable(key)) deepFreeze(key);
+              const value = copy.get(key);
+              if (isFreezable(value)) deepFreeze(value);
+            } else if (type === DraftType.Set) {
+              const item = setItemValue(node, key);
+              if (copy.has(item) && isFreezable(item)) {
+                deepFreeze(item);
               }
-            });
-          }
+            } else if (
+              type === DraftType.Array
+                ? key !== 'length'
+                : typeof key === 'string' && propIsEnum.call(copy, key)
+            ) {
+              const value = copy[key];
+              if (isFreezable(value)) deepFreeze(value);
+            }
+          });
         }
       }
     }

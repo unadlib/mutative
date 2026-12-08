@@ -1,11 +1,9 @@
 import {
   DraftType,
-  FinalizeCallback,
   Finalities,
   ProxyDraft,
   Options,
   Operation,
-  Patches,
 } from './interface';
 import { dataTypes, PROXY_DRAFT } from './constant';
 import { mapMethods } from './map';
@@ -462,30 +460,6 @@ function warnUnchangedDrafts(finalities: Finalities) {
   }
 }
 
-// A getter that finalization calls can draft more values; finalizing each
-// newly appended range before continuing keeps LIFO order while preserving the
-// list for production auto-freeze.
-function finalizeRange(
-  list: (ProxyDraft | FinalizeCallback)[],
-  start: number,
-  end: number,
-  patches?: Patches,
-  inversePatches?: Patches
-) {
-  for (let index = end - 1; index >= start; index -= 1) {
-    const entry = list[index];
-    const len = list.length;
-    if (typeof entry === 'function') {
-      entry(patches, inversePatches);
-    } else {
-      finalizeNode(entry, generatePatches, patches, inversePatches);
-    }
-    if (list.length > len) {
-      finalizeRange(list, len, list.length, patches, inversePatches);
-    }
-  }
-}
-
 export function finalizeDraft<T>(
   result: T,
   proxyDraft: ProxyDraft | null,
@@ -499,9 +473,19 @@ export function finalizeDraft<T>(
   }
   const original = proxyDraft?.original ?? result;
   const { patches, inversePatches } = finalities;
+  let toFreeze: ProxyDraft[] | undefined;
   if (proxyDraft?.operated && !hasReturnedValue) {
     const list = finalities.draft;
-    finalizeRange(list, 0, list.length, patches, inversePatches);
+    if (!__DEV__ && finalities.canAutoFreeze) toFreeze = [];
+    while (list.length > 0) {
+      const entry = list.pop()!;
+      if (typeof entry === 'function') {
+        entry(patches, inversePatches);
+      } else {
+        finalizeNode(entry, generatePatches, patches, inversePatches);
+        if (toFreeze && entry.operated) toFreeze.push(entry);
+      }
+    }
   }
   const state = hasReturnedValue
     ? returnedValue
@@ -514,14 +498,11 @@ export function finalizeDraft<T>(
     revokeProxy(finalities);
   }
   if (finalities.canAutoFreeze) {
-    if (__DEV__ || hasReturnedValue || !proxyDraft?.operated) {
-      deepFreeze(state);
+    if (toFreeze) {
+      freezeDraftCopies(toFreeze);
     } else {
-      freezeDraftCopies(finalities.draft);
+      deepFreeze(state);
     }
-  }
-  if (proxyDraft) {
-    finalities.draft.length = 0;
   }
   if (!options.enablePatches) {
     return state;
