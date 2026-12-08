@@ -36,7 +36,7 @@ With matched settings and Immer's array-method plugin off, Mutative was 2.5x fas
 <details>
 <summary><strong>Selected results</strong></summary>
 
-The [benchmark suite](./perf-testing/README.md) times 101 workloads: Immer's own performance tests, array methods, sparse arrays, reads, Map and Set values, object records, class instances, a deep path, patch application, returned values, and searches. Its last full run measured all 101 of them, including the sparse-array and fresh-return workloads added after the previous batch. It compares Mutative with Immer 11.2.14 without its array-method plugin and with reducers written by hand, after checking every result against those reducers. With matched settings, both libraries freeze or both do not, and both generate patches or both do not. With each library's defaults, Mutative without auto-freeze and Immer with it, Mutative was faster in 146 of 159 cases. The other 7 include the 3 `return-replace` sizes, where Immer skips the returned state it froze earlier, and four small freeze-on cells that Immer 11.2.14 now wins; the Mutative recipe avoids the search with [`rawReturn()`](https://mutative.js.org/docs/api-reference/rawreturn#performance-compared-with-immer), which took 0.28 µs.
+The [benchmark suite](./perf-testing/README.md) times 101 workloads: Immer's own performance tests, array methods, sparse arrays, reads, Map and Set values, object records, class instances, a deep path, patch application, returned values, and searches. Its last full run measured all 101 of them, including the sparse-array and fresh-return workloads added after the previous batch. It compares Mutative with Immer 11.2.14 without its array-method plugin and with reducers written by hand, after checking every result against those reducers. With matched settings, both libraries freeze or both do not, and both generate patches or both do not. With each library's defaults, Mutative without auto-freeze and Immer with it, Mutative was faster in 146 of 159 cases and within 5% in 6. The 7 slower cases are the 3 `return-replace` sizes, where Immer skips the returned state it froze earlier, and four small freeze-on cells that Immer 11.2.14 now wins; the Mutative recipe avoids the search with [`rawReturn()`](https://mutative.js.org/docs/api-reference/rawreturn#performance-compared-with-immer), which took 0.28 µs.
 
 Times are microseconds per update, medians of three runs on an Apple M1 Max with Node.js 24.16.0, each library in a process of its own; lower is better. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze; the second Immer column shows Immer's default.
 
@@ -60,7 +60,7 @@ Times are microseconds per update, medians of three runs on an Apple M1 Max with
 | Return a new state                 | 10,000 |    2,700 |  3,504 |               0.70 |         0.02 |
 | Return it with rawReturn()         | 10,000 |     0.28 |  3,474 |               0.69 |         0.02 |
 
-Each library ran each workload in a process of its own; in an earlier shared-process control every library ran slower, by different amounts. The search removes the first row with `shift()`, then finds the last row in a snapshot of the array and updates it. Immer has no `rawReturn()` and returns the same plain value in the last two rows; with auto-freeze, Mutative skips a returned state that is already frozen, as Immer does, taking 0.56 µs. Immer was faster in 87 of the 624 matched cases: 76 with auto-freeze on, where its new per-draft freezing wins small updates such as `add` and `update`, and 11 with auto-freeze off, each by 5-21% in no-op, add, sparse, fill, nested-push and Set-read cells.
+Each library ran each workload in a process of its own; in an earlier shared-process control every library ran slower, by different amounts. The search removes the first row with `shift()`, then finds the last row in a snapshot of the array and updates it. Immer has no `rawReturn()` and returns the same plain value in the last two rows; with auto-freeze, Mutative skips a returned state that is already frozen, as Immer does, taking 0.56 µs. Immer was faster in 87 of the 624 matched cases: 76 with auto-freeze on, where its new per-draft freezing wins small updates such as `add` and `update`, and 11 with auto-freeze off, each by 5-21% in no-op, add, sparse, fill, nested-push and Set-read cells. These results measured `main` at `d14b6f1`. Since then, Mutative's production builds freeze each changed draft copy and skip the parts that are already frozen, as Immer does.
 
 Run `pnpm benchmark:immer` to measure the suite; the [benchmark guide](./perf-testing/README.md) describes its options.
 
@@ -109,12 +109,12 @@ Immer's optional `enableArrayMethods()` plugin also runs array methods on the dr
 <details>
 <summary><strong>Bundle size compared with Immer</strong></summary>
 
-Mutative ships patches, `Map`/`Set` support and native array methods built in; Immer provides them as opt-in plugins. The following Brotli sizes were measured with esbuild 0.28.2 from the ESM entry that bundlers resolve for each library (Immer 11.2.14 `dist/immer.mjs`; Mutative 2.0.2 on `main` at `d14b6f1`), with `process.env.NODE_ENV` defined as `production`, bundled for the browser with `--minify --target=es2018 --format=esm`. The first row imports `create`, `apply`, `current` and `original` for Mutative, and `produce`, `applyPatches`, `current` and `original` with Immer's `enablePatches`, `enableMapSet` and `enableArrayMethods`. The second imports only `create` or `produce`.
+Mutative ships patches, `Map`/`Set` support and native array methods built in; Immer provides them as opt-in plugins. The following Brotli sizes were measured with esbuild 0.28.2 from the ESM entry that bundlers resolve for each library (Immer 11.2.14 `dist/immer.mjs`; Mutative 2.0.2 on `main` at `756a7e1`), with `process.env.NODE_ENV` defined as `production`, bundled for the browser with `--minify --target=es2018 --format=esm`. The first row imports `create`, `apply`, `current` and `original` for Mutative, and `produce`, `applyPatches`, `current` and `original` with Immer's `enablePatches`, `enableMapSet` and `enableArrayMethods`. The second imports only `create` or `produce`.
 
 | Bundle                                      |  Immer | Mutative |
 | ------------------------------------------- | -----: | -------: |
-| With patches, `Map`/`Set` and array methods | 6.8 kB |   9.4 kB |
-| `produce` / `create` only                   | 4.1 kB |   8.7 kB |
+| With patches, `Map`/`Set` and array methods | 6.8 kB |   9.7 kB |
+| `produce` / `create` only                   | 4.1 kB |   9.0 kB |
 
 Mutative's `create` includes patches, `Map`/`Set` support and the native array methods even when a recipe does not use them: they are part of `create`, not separate imports, so bundlers cannot drop them. The difference buys the draft fast paths and the native array methods measured in the [performance summary](./perf-testing/reports/SUMMARY.md), which also records the artifact sizes of each measured source. See the [array methods FAQ](#faqs) for the supported fast paths and their contract, and the [Immer regression cases](./test/immer-array-methods.md) for the behavior of its array-method plugin.
 
@@ -165,7 +165,7 @@ CDN
 
 The package's other ESM files read `process.env.NODE_ENV`, which bundlers and Node.js provide; a browser without a bundler needs the production file above.
 
-Mutative has no dependencies. A production bundle of `create` alone is about 8.7 kB after Brotli compression, and one of `create`, `apply`, `current` and `original` about 9.4 kB, including patches, `Map` and `Set` support and native array methods, which need no plugins.
+Mutative has no dependencies. A production bundle of `create` alone is about 9.0 kB after Brotli compression, and one of `create`, `apply`, `current` and `original` about 9.7 kB, including patches, `Map` and `Set` support and native array methods, which need no plugins.
 
 ## Usage
 

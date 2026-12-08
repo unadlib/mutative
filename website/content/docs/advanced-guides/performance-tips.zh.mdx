@@ -28,7 +28,7 @@ expect(state.list[9_999].done).toBe(true);
 
 ## 用 `rawReturn()` 返回新状态 [#return-new-states-with-rawreturn]
 
-Mutative 会遍历更新函数返回值中的每个对象以搜索草稿：返回一个含 10,000 行的新状态耗时 2,700 µs。如果返回值不含草稿（例如从头构建的状态），可用 [`rawReturn()`](/zh/docs/api-reference/rawreturn) 包裹，耗时仅 0.28 µs。返回之前的状态是各自默认配置下 Immer 优于 Mutative 的工作负载，因为 Immer 冻结状态，并跳过返回值中的冻结对象。详见[与 Immer 的性能对比](/zh/docs/api-reference/rawreturn#performance-compared-with-immer)。
+Mutative 会遍历更新函数返回值中的每个对象以搜索草稿：返回一个含 10,000 行的新状态耗时 2,700 µs。如果返回值不含草稿（例如从头构建的状态），可用 [`rawReturn()`](/zh/docs/api-reference/rawreturn) 包裹，耗时仅 0.28 µs。返回之前的状态是各自默认配置下 Immer 领先 Mutative 最多的工作负载，因为 Immer 冻结状态，并跳过返回值中的冻结对象。详见[与 Immer 的性能对比](/zh/docs/api-reference/rawreturn#performance-compared-with-immer)。
 
 ## 使用数组方法移动元素 [#let-array-methods-move-elements]
 
