@@ -92,6 +92,24 @@ test('auto-freeze passes over primitives in Maps, Sets, and arrays', () => {
   // Frozen results reject the mutators their types already omit.
   expect(() => (state.map as any).set(3, 'c')).toThrow(minified(11));
   expect(() => (state.set as any).add(3)).toThrow(minified(11));
+
+  // Once the base state is frozen, only the values assigned into each copy are
+  // visited, and primitives among them are passed over as well.
+  const next = create(
+    state,
+    (draft) => {
+      draft.map.set(3, 'c');
+      draft.set.add(3);
+      draft.list.push(4);
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(next.map.get(3)).toBe('c');
+  expect([...next.set]).toStrictEqual([1, 2, 3]);
+  expect(next.list).toStrictEqual([1, 'b', 3, 4]);
+  expect(Object.isFrozen(next.map)).toBe(true);
+  expect(Object.isFrozen(next.set)).toBe(true);
+  expect(Object.isFrozen(next.list)).toBe(true);
 });
 
 test('auto-freeze leaves typed arrays and functions as they are', () => {

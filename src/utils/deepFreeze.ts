@@ -85,8 +85,10 @@ function freezeChecked(target: any, node?: ProxyDraft) {
           deepFreeze(key);
           deepFreeze(target.get(key));
         } else if (type === DraftType.Set) {
+          // Membership comes first, so an item that the copy no longer holds
+          // is never inspected.
           const item = setItemValue(node, key);
-          if (canFreeze(item) && target.has(item)) freezeChecked(item);
+          if (target.has(item) && canFreeze(item)) freezeChecked(item);
         } else if (
           type === DraftType.Array ||
           (typeof key === 'string' && propIsEnum.call(target, key))
