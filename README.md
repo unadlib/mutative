@@ -504,7 +504,7 @@ expect(isDraftable(baseState.list)).toBeTruthy();
 
 ### `rawReturn()`
 
-For return values that do not contain any drafts, you can use `rawReturn()` to wrap this return value to improve performance: `create()` then returns it as it is, without searching it for drafts. `rawReturn(undefined)` also makes `undefined` the next state.
+For ordinary updates, change the draft directly. When replacing the whole state with a value that contains no drafts, wrap it in `rawReturn()` so `create()` can skip the draft search. `rawReturn(undefined)` makes `undefined` the next state. See the [whole-state replacement benchmarks](./perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings).
 
 Mutative searches the value a recipe returns for drafts, so that drafts mixed into it are replaced. With auto-freeze enabled, production builds do not search frozen objects or the values they hold, so returning an earlier, frozen state, or state built from one, costs little even without `rawReturn()`. Development builds still search them and throw when they find a draft there, so never put a draft in a frozen object or in a value it holds.
 

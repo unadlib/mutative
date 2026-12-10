@@ -59,7 +59,7 @@ With auto-freeze, production builds also skip frozen objects when they search a 
 
 ## Cost and recommendation
 
-Freezing visits every object that is not frozen yet, so it costs time on every update, most of all for states that change wide objects or large arrays. In the [benchmark](/docs/getting-started/performance), Immer, which freezes by default, took longer with auto-freeze than without it in most of the selected workloads, and Mutative's defaults leave it off.
+Freezing adds work when an update copies a wide object, copies a large array, or assigns new objects. The [production benchmarks](/docs/getting-started/performance) pre-freeze the base state and payloads for freeze-on measurements, as in a series of updates to already frozen data. They also report matched settings and each library's defaults. Immer auto-freezes by default and Mutative leaves it off. See the [fresh replacement measurements](/docs/api-reference/rawreturn#performance-compared-with-immer) for the cost of freezing newly created data.
 
 <Callout type="idea">
 Enable auto-freeze in development to catch accidental changes to the state, and leave it off in production for speed: `makeCreator({ enableAutoFreeze: process.env.NODE_ENV !== 'production' })`. Keep it on in production if other code relies on a frozen state.

@@ -59,7 +59,7 @@ expect(() => {
 
 ## 成本与建议 [#cost-and-recommendation]
 
-冻结需要访问所有尚未冻结的对象，每次更新都有开销，宽对象和大数组尤其明显。在[基准测试](/zh/docs/getting-started/performance)所选的大多数工作负载中，默认冻结的 Immer 开启自动冻结时比关闭时更慢；Mutative 默认关闭此功能。
+复制宽对象或大数组、赋入新对象时，冻结会增加更新开销。[生产基准](/zh/docs/getting-started/performance)在开启自动冻结的测量中预先冻结基础状态和载荷，模拟对已冻结数据的持续更新。基准分别报告相同配置和各自默认配置的结果。Immer 默认开启自动冻结，Mutative 默认关闭。新建数据的冻结成本见[整体替换状态的测量](/zh/docs/api-reference/rawreturn#performance-compared-with-immer)。
 
 <Callout type="idea">
 建议在开发环境开启自动冻结以发现意外修改，在生产环境关闭以提高性能：`makeCreator({ enableAutoFreeze: process.env.NODE_ENV !== 'production' })`。如果其他代码依赖冻结状态，则应在生产环境保留。
