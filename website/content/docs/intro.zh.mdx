@@ -3,7 +3,7 @@ title: 简介
 description: Mutative 是一个高效的 JavaScript 不可变更新库。使用普通 JavaScript 修改草稿，即可得到下一个不可变状态。
 ---
 
-**Mutative** 是一个高效的 JavaScript 不可变更新库。更新函数（recipe）使用普通 JavaScript 修改状态的草稿，Mutative 据此生成下一个状态，只复制发生变化的部分。在 [101 项基准工作负载](/zh/docs/getting-started/performance)中，相同配置下其性能约为未开启数组方法插件的 Immer 的 3.5 倍，各自默认配置下约为 4.1 倍。
+**Mutative** 是一个高效的 JavaScript 不可变更新库。更新函数（recipe）使用普通 JavaScript 修改状态的草稿，Mutative 据此生成下一个状态，只复制发生变化的部分。在[选定的生产基准](/zh/docs/getting-started/performance)中，相同配置下性能约为 Immer 的 3.6 倍，各自默认配置下约为 5.3 倍，均为耗时比的几何平均值。
 
 ## 什么是 Mutative？ [#what-is-mutative]
 
@@ -49,7 +49,7 @@ expect(state.list[2].done).toBe(false);
 ## 功能与优势 [#features-and-benefits]
 
 - **用可变写法完成不可变更新**：通过修改草稿，对对象、数组、Map 和 Set 进行不可变更新。
-- **高性能**：各自默认配置下，性能约为 Immer 的 4.1 倍；在已测量的宽对象及大数组插入场景中，也快于手写展开语法。
+- **高性能**：[生产基准](/zh/docs/getting-started/performance)覆盖小型更新、大数组、Map 和 Set、宽对象及补丁。
 - **可选的状态冻结**：默认不冻结不可变数据，需要时可开启[自动冻结](/zh/docs/advanced-guides/auto-freeze)。
 - **支持 JSON Patch**：[补丁](/zh/docs/advanced-guides/patches)使用 JSON Patch 的 `add`、`remove` 和 `replace` 操作。设置 `pathAsArray: false` 和 `arrayLengthAssignment: false` 后，对象和数组的补丁就是 JSON Patch 操作。
 - **自定义浅拷贝**：通过[标记](/zh/docs/advanced-guides/mark)为类实例等数据创建草稿，需要时还可提供自定义浅拷贝函数。

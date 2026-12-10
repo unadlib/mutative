@@ -74,7 +74,7 @@ The original array file of the exploratory `check-immer` branch has 15 recipes. 
 
 Comparator and predicate callbacks are read-only in the new fixtures. The plugin documents that callbacks receive raw values. The report's remaining failures do not depend on mutating callback arguments, cyclic input, duplicate output references, or other unsupported graph shapes.
 
-Upgrading from Immer 11.1.18 to 11.2.14 changes the expected failures in this suite from 234 to 96. The five historical assertions in `immer-non-support.test.ts` that were updated for 11.1.18 remain valid; the 11.2.14 upgrade adds the Set, `current()` and symbol-key fixes above and the object-keyed Map patch regression. The performance figures on the comparison page come from the [benchmark suite](../perf-testing/README.md), which measures Immer 11.2.14 without this plugin; its [summary](../perf-testing/reports/SUMMARY.md) also reports a run with the plugin enabled.
+Upgrading from Immer 11.1.18 to 11.2.14 changes the expected failures in this suite from 234 to 96. The five historical assertions in `immer-non-support.test.ts` that were updated for 11.1.18 remain valid; the 11.2.14 upgrade adds the Set, `current()` and symbol-key fixes above and the object-keyed Map patch regression. The [selected production comparison](../perf-testing/reports/SUMMARY.md#selected-production-comparison) measures Immer 11.2.14 with the plugin off. The [plugin measurements](../perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) use read-only callbacks.
 
 Local validation on Node.js 24.16.0:
 
