@@ -2,7 +2,7 @@
 
 Measurements from 2026-12-08 UTC of Mutative 2.0.2: the source of `main` at [`94028be`](https://github.com/unadlib/mutative/commit/94028bed6ba3c93b9dba95909ce7d6208461dcc0), with the benchmark harness of the same commit. This batch measures all 101 scenarios against **Immer 11.2.14**, the pinned npm Mutative 1.3.0, and a hand-written reducer. It replaces the 2026-12-06 and 2026-12-07 batch, which measured `main` at `d14b6f1` against Immer 11.2.14 and which the [history](#history) summarizes. Immer is pinned to 11.2.14 and Mitata to 1.0.34. The main comparison runs Immer without its array-method plugin; a separate dataset below enables `enableArrayMethods`.
 
-Compared with `d14b6f1`, Mutative is 1.45 times faster overall on geometric mean across all 630 cells, 1.84 times faster with auto-freeze on, and 1.13 times faster with auto-freeze off. Production builds now freeze modified draft copies selectively bottom-up without walking unchanged frozen siblings, fast-path frozen class instances in `strictCopy`, cache large dense frozen arrays in `copyLockedArray`, use lazy Sets and indexed loops in `handleValue`/`forEach`, streamline synchronous `create()`, and use O(1) dispatch tables for Map and Set drafts. Every one of the 87 cells where Immer 11.2.14 led in the previous batch now favors Mutative or is within 5%.
+Across the [81 selected production workloads](#selected-production-comparison), the geometric mean of Immer time over Mutative time is **3.62×** with matched settings and **5.33×** with each library's defaults. The corresponding medians are **1.98×** and **1.88×**.
 
 ## Scope and method
 
@@ -17,7 +17,41 @@ Apple M1 Max, 64 GiB RAM, darwin/arm64 (kernel 27.0.0), Node 24.16.0, V8 13.6.23
 
 Each timing cell is one scenario, size, and mode. A time of Mutative below 95% of the comparator's counts as faster, above 105% as slower, and otherwise as within 5%. Geometric means are comparator time over Mutative time, so values above 1 favor Mutative. Scenario counts are not an application-weighted score.
 
-## Results
+## Selected production comparison
+
+Both libraries run production builds, with Immer's array-method plugin off. This comparison focuses on ordinary updates, reads, and patch application. The selection omits sorting, recipes that locate an item through `find` or `findIndex`, and whole-state replacements. Sorting and searching have their own workload results, and the cost of replacing state depends on how the replacement was built and frozen and whether it contains drafts.
+
+| Recipes omitted | Scenario names |
+| --- | --- |
+| Sorting | `sortById-reverse`, `array-sort-primitive`, `array-sort-shallow`, `array-sort-nested` |
+| Searching and updates that search | `read-missing`, `remove-high`, `remove-high-reuse`, `search-draft`, `search-current`, `search-current-shifted`, `update`, `update-high`, `update-multiple`, `update-reuse`, `update-high-reuse`, `mixed-sequence` |
+| Whole-state replacement | `return-replace`, `return-replace-raw`, `return-fresh`, `return-fresh-raw` |
+
+To reproduce these aggregates, use the three main isolated reports under [Reproduce](#reproduce). Take the per-library `medianMeanNs` from their `summary` entries and omit the scenario names above. For matched settings, pair entries at the same size, freeze mode, and patch mode. For defaults, pair freeze-off Mutative with freeze-on Immer at the same size, with patches off. Count only pairs that have a time for both libraries. Compute the geometric mean and median of the individual Immer/Mutative time ratios. The selection includes `return-filter`, whose output comes from the draft.
+
+| Settings | Faster / within 5% / slower | Geometric mean | Median |
+| --- | ---: | ---: | ---: |
+| Matched, all modes | 475 / 21 / 0 of 496 | 3.62× | 1.98× |
+| Matched, freeze off, patches off | 118 / 11 / 0 of 129 | 4.65× | 1.74× |
+| Matched, freeze off, patches on | 116 / 4 / 0 of 120 | 2.72× | 2.31× |
+| Matched, freeze on, patches off | 123 / 4 / 0 of 127 | 4.83× | 1.68× |
+| Matched, freeze on, patches on | 118 / 2 / 0 of 120 | 2.73× | 2.50× |
+| Each library's defaults | 123 / 2 / 2 of 127 | 5.33× | 1.88× |
+
+With each library's defaults, Immer auto-freezes and Mutative leaves auto-freeze off. Both leave patches off. As in the full suite, inputs and payloads for freeze-on runs are pre-frozen. Mutative was slower on `array-push-nested` and `array-fill-nested` at 100 rows, by 0.98 and 0.90 µs respectively. Of the matched cases, the largest slowdown within the 5% band was 2.6% on `array-fill-shallow`.
+
+At 100 rows, Mutative was faster in 304 of 312 matched cases, with a geometric mean of 3.12×. At 1,000 and 10,000 rows combined, it was faster in 171 of 184, with a geometric mean of 4.68×. All remaining cases stayed within 5%. Omitting `return-filter` as well leaves 484 matched cases, with a median of 2.05× and a geometric mean of 3.74×.
+
+| Auto-freeze | Patches | Selected, 1,000 rows | Selected, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
+| --- | --- | ---: | ---: | ---: | ---: |
+| off | off | 6.6× | 7.7× | 175× | 351× |
+| off | on | 2.9× | 2.9× | 6.0× | 6.6× |
+| on | off | 6.9× | 8.0× | 217× | 391× |
+| on | on | 2.9× | 2.9× | 6.4× | 7.1× |
+
+These are geometric means, with 24 selected scenarios measured at each of the two larger sizes. The moves are the five scenarios listed under [Large arrays](#large-arrays). Large gains on moves raise the geometric mean above the median.
+
+## Full benchmark results
 
 ### Against Immer and Mutative 1.3.0
 
@@ -51,7 +85,7 @@ Against Immer by workload group, faster / within 5% / slower and geometric mean:
 | Returned values | 20 / 0 / 0, 3.67 | 9 / 3 / 0, 5.21 | 10 / 2 / 0, 7.85 |
 | Searches | 12 / 0 / 0, 2.81 | 12 / 0 / 0, 4.15 | 12 / 0 / 0, 4.59 |
 
-Immer was not faster in any of the 624 matched cells; 31 cells are within 5% (27 of those 31 still have a slightly lower median time in Mutative, including `sortById-reverse`, `map-update` at 1,000 rows, `array-sort-shallow`, and `read-missing` at 1,000 rows). Freeze-on small updates that Immer won in the previous batch now favor Mutative: `add` took 1.21 µs against 1.55 µs, `update` 1.53 µs against 1.90 µs, `update-reuse` 24.2 µs against 29.7 µs, `rtkq-sequence` 1,147 µs against 1,339 µs, `concat` 4.05 µs against 4.47 µs, and `class-update` 1.55 µs against 1.86 µs at 100 rows and 3.00 µs against 3.50 µs at 10,000 rows. The 8 cells slower than Mutative 1.3.0 are `class-wide-update` with freeze off at all three sizes and both patch modes (5–13%, where `strictCopy` checks prototype shadowing per property), `sparse-fill-slots` with freeze on (68.4 µs against 46.9 µs, where Mutative 2.0.2 restores sparse holes after copying), and `return-filter` at 10,000 rows without freeze or patches (2,726 µs against 2,552 µs). With each library's defaults, Mutative is slower in 5 cells: `return-replace` at all three sizes, where Immer skips the state it froze earlier (0.67–0.68 µs against 13.5 µs, 132 µs and 1.32 ms), and two small freeze-on cells where Immer skips searching pre-frozen inserted items (`array-push-nested` 2.53 against 1.56 µs and `array-fill-nested` 2.74 against 1.84 µs).
+Mutative was within 5% of Immer in 31 of the 624 matched cells, with a slightly lower median time in 27 of those cells. It was more than 5% faster in the other 593. Freeze-on small updates that Immer won in the previous batch now favor Mutative. `add` took 1.21 µs against 1.55 µs, `update` 1.53 µs against 1.90 µs, `update-reuse` 24.2 µs against 29.7 µs, `rtkq-sequence` 1,147 µs against 1,339 µs, `concat` 4.05 µs against 4.47 µs, and `class-update` 1.55 µs against 1.86 µs at 100 rows and 3.00 µs against 3.50 µs at 10,000 rows. The 8 cells slower than Mutative 1.3.0 are `class-wide-update` with freeze off at all three sizes and both patch modes (5–13%, where `strictCopy` checks prototype shadowing per property), `sparse-fill-slots` with freeze on (68.4 µs against 46.9 µs, where Mutative 2.0.2 restores sparse holes after copying), and `return-filter` at 10,000 rows without freeze or patches (2,726 µs against 2,552 µs). The full defaults comparison adds three slower `return-replace` cells to the two slower cells in the production selection. Immer skips the replacement state it froze earlier, taking 0.67–0.68 µs against 13.5 µs, 132 µs and 1.32 ms.
 
 ### Replacement returns with `rawReturn()` and default freeze settings
 
@@ -326,6 +360,8 @@ The plugin datasets rerun the array-related scenarios with Immer's array-method 
 Mutative is faster in 200 of the 328 plugin cells, within 5% in 35 and slower in 93. Most of the 93 cells where the plugin wins are scenarios where it hands raw base elements to a callback or comparator, which Mutative never does: `find` in `read-missing` (18 times at 10,000 rows), `findIndex` in `remove-high`, `remove-high-reuse` and `search-draft` (up to 21 times), `filter` in `filter` and `return-filter`, and sorts of objects in `sortById-reverse`, `array-sort-shallow` and `array-sort-nested`. With patches off, the plugin also removes the proxy cost of each moved element on `shift`, `unshift`, `splice` and `reverse` (though with auto-freeze on, `array-splice-insert-nested` at 10,000 rows is 13 times faster in Mutative: 18.5 µs against 241 µs). With patches on, Mutative is faster on `array-reverse-nested` (1.20–1.25x), `array-reverse-primitive` (1.38–1.40x), `array-splice-insert-nested` (1.31–1.73x), `push` (1.54–2.08x) and `pop` (2.04–2.26x), and within 4% on `shift`.
 
 ### Changes since the previous batch
+
+Production builds now freeze modified draft copies selectively bottom-up, fast-path frozen class instances in `strictCopy`, cache large dense frozen arrays in `copyLockedArray`, use lazy Sets and indexed loops in `handleValue` and `forEach`, streamline synchronous `create()`, and use O(1) dispatch tables for Map and Set drafts.
 
 Only Mutative changed: `d14b6f1` became `94028be`, while Immer 11.2.14, pinned Mutative 1.3.0 and the hand-written reducer are unchanged. Across the same 630 cells, Mutative is 1.45 times faster overall on geometric mean, 1.84 times faster with auto-freeze on and 1.13 times faster with it off; the three unchanged comparators drifted 3.6–5.3% faster across the overnight run. The count of matched cells slower than Immer fell from 87 to 0, the matched geometric mean rose from 2.49 to 3.47, the default-setting geometric mean rose from 3.70 to 4.12 (slower cells down from 7 to 5), and the separate 328-cell plugin dataset flipped from 0.78 to 1.13 in Mutative's favor. The largest Mutative gains are freeze-on updates (`class-update` at 10,000 rows 3.00 µs from 179 µs, `array-shift-nested` at 10,000 rows 7.10 µs from 213 µs, `add` 1.21 µs from 16.1 µs, `update` 1.53 µs from 14.0 µs, `update-reuse` 24.2 µs from 171 µs, `rtkq-sequence` 1,147 µs from 5,230 µs, `class-wide-update` at 1,000 rows 117 µs from 429 µs) and returned-value searches (`return-replace` at 10,000 rows 1,315 µs from 2,700 µs and `return-fresh` 1,558 µs from 3,035 µs).
 

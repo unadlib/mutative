@@ -6,6 +6,8 @@ It compares a **candidate production Mutative build**, the **exactly pinned Muta
 
 The [performance summary](./reports/SUMMARY.md) records the current full batch of `main` across all 101 scenarios, its limitations, source and artifact identities, and reproduction commands. The [archive index](./reports/README.md) links the complete original JSON and Markdown reports for the 2026-09-30 baseline and 2026-10-01 candidate, including timing, memory, object-order controls, and CI budgets; later batches follow the same retention policy. Generated reports stay in the ignored `perf-testing/results/` directory; only the summary and archive index are committed under `reports/`.
 
+The [selected production comparison](./reports/SUMMARY.md#selected-production-comparison) uses 81 scenarios from that batch for the headline comparison with Immer. It omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. It reports matched freeze and patch settings, plus each library's defaults, with Immer's array-method plugin off in both comparisons. The summary lists the exact scenario names and how to aggregate the saved runs. The full batch also supplies the detailed results for sorting, searching, whole-state replacement, and other measured scenarios.
+
 ## Run
 
 Use the repository's Node 22+ development toolchain. From the repository root:
