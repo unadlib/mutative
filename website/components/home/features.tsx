@@ -32,7 +32,7 @@ const features: {
   {
     icon: Zap,
     title: 'High performance',
-    description: `About ${speedups.defaults.factor}x faster than Immer out of the box, and faster than hand-written spreads for objects with thousands of keys.`,
+    description: `${speedups.defaults.factor}x the speed of Immer on geometric mean in the selected production benchmarks with each library’s defaults.`,
     href: '/docs/getting-started/performance',
   },
   {
@@ -105,7 +105,7 @@ export function Features({ locale = 'en' }: { locale?: Locale }) {
               <h3 className="mt-5 font-semibold">{t(title)}</h3>
               <p className="mt-2 text-sm text-fd-muted-foreground">
                 {locale === 'zh' && title === 'High performance'
-                  ? `默认配置下性能约为 Immer 的 ${speedups.defaults.factor} 倍；在含数千个键的对象上，也快于手写展开语法。`
+                  ? `在选定的生产基准中，各自默认配置下性能约为 Immer 的 ${speedups.defaults.factor} 倍（几何平均值）。`
                   : t(description)}
               </p>
             </Link>

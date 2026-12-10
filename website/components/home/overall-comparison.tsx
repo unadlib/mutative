@@ -6,12 +6,17 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { series, type SeriesKey } from './benchmark-series';
 
-// The time of the same updates relative to Mutative's: Immer with the same
-// settings, and Immer with its default auto-freeze against Mutative without.
+// Mutative's time is the 1x baseline for both production comparisons.
 const factors: Record<SeriesKey, number> = {
   mutative: 1,
   immer: speedups.matched.factor,
   immerAutoFreeze: speedups.defaults.factor,
+};
+
+const labels: Record<SeriesKey, string> = {
+  mutative: 'Mutative',
+  immer: 'Immer (matched)',
+  immerAutoFreeze: 'Immer (defaults)',
 };
 
 const slowest = Math.max(...Object.values(factors));
@@ -31,13 +36,13 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
   return (
     <figure className="mt-8 w-full max-w-[640px] rounded-2xl border bg-fd-card/90 p-5 text-left shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className="text-sm font-medium">{t('Time for the same updates')}</p>
+        <p className="text-sm font-medium">{t('Relative time in production')}</p>
         <p className="text-xs text-fd-muted-foreground">
           {t('Shorter is better')}
         </p>
       </div>
       <ul className="mt-3">
-        {series.map(({ key, label, color }) => {
+        {series.map(({ key, color }) => {
           const ratio = factors[key] / slowest;
           const timing = {
             '--race-duration': `${(duration * ratio).toFixed(3)}s`,
@@ -46,10 +51,10 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
           return (
             <li
               key={key}
-              className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2 sm:grid-cols-[8.75rem_minmax(0,1fr)]"
+              className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-2 sm:grid-cols-[8.75rem_minmax(0,1fr)]"
             >
               <span className="whitespace-nowrap text-xs text-fd-muted-foreground sm:text-sm">
-                {t(label)}
+                {t(labels[key])}
               </span>
               <div className="flex h-7 items-center" style={timing}>
                 <div
@@ -77,8 +82,8 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
       </ul>
       <figcaption className="mt-3 text-xs text-fd-muted-foreground">
         {locale === 'zh'
-          ? `基于 ${benchmarkRun.workloads} 项工作负载的几何平均值，分别比较相同配置和各自默认配置（仅 Immer 冻结）。相同配置的 ${speedups.matched.cases} 个测量案例中，Mutative 在 ${speedups.matched.faster} 个案例中更快。`
-          : `Geometric means over ${benchmarkRun.workloads} workloads, with the same settings for both libraries, and with each library's defaults, where only Immer freezes. Mutative was faster in ${speedups.matched.faster} of ${speedups.matched.cases} measured cases.`}{' '}
+          ? `从 ${benchmarkRun.selectedWorkloads} 项生产基准取对应配置的测量案例计算几何平均值。Immer 的数组方法插件关闭。各自默认配置下仅 Immer 自动冻结，双方均关闭补丁。`
+          : `Geometric means from ${benchmarkRun.selectedWorkloads} selected production workloads, with Immer’s array-method plugin off. With each library’s defaults, only Immer auto-freezes and both leave patches off.`}{' '}
         <Link
           href={localePath('/docs/getting-started/performance', locale)}
           className="inline-flex items-center gap-1 font-medium text-fd-foreground underline decoration-fd-primary underline-offset-4 transition-opacity hover:opacity-80"

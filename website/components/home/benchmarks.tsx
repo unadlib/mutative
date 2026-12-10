@@ -19,8 +19,8 @@ const stats = [
     detail: `Faster in ${speedups.defaults.faster} of ${speedups.defaults.cases} measured cases`,
   },
   {
-    value: `${benchmarkRun.workloads}`,
-    label: 'Benchmarked workloads',
+    value: `${benchmarkRun.selectedWorkloads}`,
+    label: 'Selected production workloads',
     detail: 'Every result checked against hand-written reducers',
   },
 ];
@@ -69,8 +69,8 @@ export function Benchmarks({ locale = 'en' }: { locale?: Locale }) {
         </div>
         <p className="mt-8 text-center text-sm text-fd-muted-foreground">
           {locale === 'zh'
-            ? `卡片中的倍数为全部 ${benchmarkRun.workloads} 项工作负载中，Immer 耗时与 Mutative 耗时之比的几何平均值。`
-            : `The factors of the cards are geometric means of Immer's time over Mutative's across all ${benchmarkRun.workloads} workloads.`}{' '}
+            ? '倍数为选定生产基准中 Immer 耗时与 Mutative 耗时之比的几何平均值。Immer 的数组方法插件关闭。'
+            : 'The factors are geometric means of Immer time over Mutative time in the selected production benchmarks. Immer’s array-method plugin is off.'}{' '}
           <Link
             href={localePath('/docs/getting-started/performance', locale)}
             className="inline-flex items-center gap-1 font-medium text-fd-foreground underline decoration-fd-primary underline-offset-4 transition-opacity hover:opacity-80"

@@ -304,8 +304,8 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
 
       <figcaption className="mt-8 text-sm text-fd-muted-foreground">
         {locale === 'zh'
-          ? `在 ${benchmarkRun.machine}、Node.js ${benchmarkRun.node}、Immer ${benchmarkRun.immer} 上独立进程运行三次的中位数，均关闭补丁。条形表示各场景中相对于 Mutative 的单次更新耗时，表格以微秒列出耗时。Mutative 和第一条 Immer 关闭自动冻结，第二条 Immer 使用默认配置。多数场景中，只复制变化部分的手写 reducer 仍然更快。`
-          : `Medians of three runs on an ${benchmarkRun.machine} with Node.js ${benchmarkRun.node} and Immer ${benchmarkRun.immer}, each library in a process of its own, without patches. Each bar is a library's time per update relative to Mutative's in its workload, and the table lists the times in microseconds. Mutative and the first Immer bar run without auto-freeze; the second Immer bar shows Immer's default. Hand-written reducers that copy only what they change are faster still in most workloads.`}
+          ? `生产构建在 ${benchmarkRun.machine}、Node.js ${benchmarkRun.node} 上独立运行三次，取中位数。双方均关闭补丁，Immer ${benchmarkRun.immer} 关闭数组方法插件。条形显示相对耗时，表格以微秒列出耗时。第二条 Immer 使用默认的自动冻结设置，其余关闭自动冻结。`
+          : `Medians of three isolated production runs on an ${benchmarkRun.machine} with Node.js ${benchmarkRun.node}. Both libraries leave patches off. Immer ${benchmarkRun.immer} runs with its array-method plugin off. Bars show relative time and the table shows microseconds. Only the second Immer bar uses auto-freeze.`}
       </figcaption>
     </figure>
   );

@@ -53,7 +53,7 @@ const zh: Record<string, string> = {
     '相同配置下相对于 Immer 的性能倍数',
   "Faster than Immer with each library's defaults":
     '各自默认配置下相对于 Immer 的性能倍数',
-  'Benchmarked workloads': '基准工作负载',
+  'Selected production workloads': '选定的生产基准工作负载',
   'Every result checked against hand-written reducers':
     '每项结果均与手写 reducer 核对',
   Fast: '高效',
@@ -135,7 +135,9 @@ const zh: Record<string, string> = {
     '高效的 JavaScript 不可变更新库。像修改普通数据一样修改草稿，即可得到下一个不可变状态。',
   Copied: '已复制',
   'Copy the install command': '复制安装命令',
-  'Time for the same updates': '完成相同更新的耗时',
+  'Relative time in production': '生产构建的相对耗时',
+  'Immer (matched)': 'Immer（相同配置）',
+  'Immer (defaults)': 'Immer（默认配置）',
   Docs: '文档',
   Introduction: '简介',
   'Getting Started': '快速入门',
@@ -150,24 +152,26 @@ const zh: Record<string, string> = {
   'Matched settings': '相同配置',
   'Same auto-freeze and patch settings': '自动冻结与补丁设置一致',
   'Each library’s defaults': '各自默认配置',
-  'Only Immer auto-freezes; patches off': '仅 Immer 自动冻结，均关闭补丁',
+  'Only Immer auto-freezes. Both leave patches off.':
+    '仅 Immer 开启自动冻结，双方均关闭补丁。',
   'Mutative faster': 'Mutative 更快',
   'Within 5%': '差距在 5% 以内',
   'Immer faster': 'Immer 更快',
   'The overall comparison': '整体性能对比',
-  'Each card covers a different set of measured cases. Faster means more than 5% less time; the factors are geometric means, not a speedup guaranteed for every workload.':
-    '两张卡片分别覆盖不同的测量案例。“更快”指耗时减少超过 5%；倍数为几何平均值，不保证每项工作负载都有同样的提升。',
+  'Ratios divide Immer time by Mutative time. Each card uses the cases measured for its settings. The middle band covers time differences of up to 5%.':
+    '倍数为 Immer 耗时除以 Mutative 耗时。每张卡片使用对应配置下的测量案例。中间区间表示耗时差距在 5% 以内。',
   'faster on geometric mean': '几何平均加速比',
+  'Median case': '案例中位数',
   'cases favor Mutative': '个案例中 Mutative 更快',
   'How the gap changes with array size': '性能差距如何随数组规模变化',
   'Immer / Mutative time · higher is better for Mutative':
     'Immer 耗时 / Mutative 耗时 · 越高越有利于 Mutative',
   'Array workload group': '数组工作负载分组',
-  'All workloads': '全部场景',
+  'Selected workloads': '选定场景',
   'Element moves': '元素移动',
-  'Both libraries use the same settings. The vertical axis is logarithmic; 1× means equal time. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.':
-    '两库配置相同。纵轴为对数刻度，1× 表示耗时相同。元素移动包括 shift、unshift、splice 插入和 reverse。未开启 Immer 数组方法插件。',
-  'All large-array workloads': '全部大数组场景',
+  'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.':
+    '两库配置相同。纵轴为对数刻度。元素移动包括 shift、unshift、splice 插入和 reverse。未开启 Immer 数组方法插件。',
+  '24 selected workloads at each size': '每种规模选定 24 项工作负载',
   'Only workloads that move elements': '仅移动元素的场景',
   'Log scale': '对数刻度',
   Freeze: '冻结',

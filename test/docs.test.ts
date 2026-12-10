@@ -185,31 +185,43 @@ describe('website/lib/benchmarks.ts', () => {
     const scope = section(summary, '## Scope and method');
     expect(scope).toContain(`${benchmarkRun.machine},`);
     expect(scope).toContain(`Node ${benchmarkRun.node},`);
-    expect(scope).toContain(`${benchmarkRun.workloads} scenarios at 100 rows`);
     expect(summary).toContain(`Immer is pinned to ${benchmarkRun.immer} `);
-    // The last column of the results holds all cells: faster / within 5% /
-    // slower of all, and the geometric mean.
-    const results = section(summary, '### Against Immer and Mutative 1.3.0');
-    for (const [comparator, speedup] of [
-      [`Immer ${benchmarkRun.immer}`, speedups.matched],
-      [`Immer ${benchmarkRun.immer} with its defaults`, speedups.defaults],
+    expect(summary).toContain(
+      `${benchmarkRun.selectedWorkloads} selected production workloads`
+    );
+    const results = section(summary, '## Selected production comparison');
+    for (const [settings, speedup] of [
+      ['Matched, all modes', speedups.matched],
+      ["Each library's defaults", speedups.defaults],
     ] as const) {
       const row = results
         .split('\n')
-        .find((line) => line.startsWith(`| ${comparator} |`));
-      const [, faster, cases, mean] =
-        row?.match(/\| (\d+) \/ \d+ \/ \d+ of (\d+), ([\d.]+) \|$/) ?? [];
-      expect({
-        comparator,
-        faster,
-        cases,
-        factor: Number(mean).toFixed(1),
-      }).toEqual({
-        comparator,
-        faster: String(speedup.faster),
-        cases: String(speedup.cases),
-        factor: speedup.factor.toFixed(1),
-      });
+        .find((line) => line.startsWith(`| ${settings} |`));
+      expect(
+        row
+          ?.split('|')
+          .slice(2, 5)
+          .map((cell) => cell.trim()),
+        settings
+      ).toEqual([
+        `${speedup.faster} / ${speedup.within} / ${speedup.slower} of ${speedup.cases}`,
+        `${speedup.factor}×`,
+        `${speedup.median}×`,
+      ]);
+    }
+  });
+
+  test('charts the selected large-workload speedups', async () => {
+    const { arraySpeedups } = await import('../website/lib/benchmarks');
+    const results = section(summary, '## Selected production comparison');
+    for (const { freeze, patches, selected, moves } of arraySpeedups) {
+      const settings = `| ${freeze ? 'on' : 'off'} | ${patches ? 'on' : 'off'} |`;
+      const row = results.split('\n').find((line) => line.startsWith(settings));
+      const ratios = row
+        ?.split('|')
+        .slice(3, 7)
+        .map((cell) => Number(cell.trim().replace(/×$/, '')));
+      expect(ratios, settings).toEqual([...selected, ...moves]);
     }
   });
 

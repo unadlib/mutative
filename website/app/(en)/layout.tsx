@@ -13,7 +13,7 @@ export const metadata: Metadata = {
         'Mutative - A JavaScript library for efficient immutable updates',
       template: '%s | Mutative',
     },
-    description: `Efficient immutable updates, about ${speedups.matched.factor}x faster than Immer with matched settings and ${speedups.defaults.factor}x faster with each library's defaults.`,
+    description: `Immutable updates in JavaScript. Selected production benchmarks average ${speedups.matched.factor}x the speed of Immer with matched settings and ${speedups.defaults.factor}x with defaults on geometric mean.`,
   }),
 };
 

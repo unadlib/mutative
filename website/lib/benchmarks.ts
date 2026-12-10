@@ -9,26 +9,40 @@ export const benchmarkRun = {
   machine: 'Apple M1 Max',
   node: '24.16.0',
   immer: '11.2.14',
-  workloads: 101,
+  selectedWorkloads: 81,
 };
 
 /**
- * Geometric means of Immer's time over Mutative's, rounded to one decimal, and
- * the measured cases in which Mutative was faster.
+ * Geometric means, medians, and outcome counts for the selected production
+ * comparison in the performance summary.
  */
 export const speedups = {
   /** Both libraries freezing or not, and both generating patches or not. */
-  matched: { factor: 3.5, faster: 593, within: 31, slower: 0, cases: 624 },
+  matched: {
+    factor: 3.62,
+    median: 1.98,
+    faster: 475,
+    within: 21,
+    slower: 0,
+    cases: 496,
+  },
   /** Mutative without auto-freeze, and Immer with it, both without patches. */
-  defaults: { factor: 4.1, faster: 152, within: 2, slower: 5, cases: 159 },
+  defaults: {
+    factor: 5.33,
+    median: 1.88,
+    faster: 123,
+    within: 2,
+    slower: 2,
+    cases: 127,
+  },
 };
 
 /** Rounded geometric means from the performance page's large-array table. */
 export const arraySpeedups = [
-  { freeze: false, patches: false, all: [7.1, 8.8], moves: [175, 351] },
-  { freeze: false, patches: true, all: [3.5, 3.9], moves: [6.0, 6.6] },
-  { freeze: true, patches: false, all: [5.8, 6.7], moves: [217, 391] },
-  { freeze: true, patches: true, all: [2.8, 2.8], moves: [6.4, 7.1] },
+  { freeze: false, patches: false, selected: [6.6, 7.7], moves: [175, 351] },
+  { freeze: false, patches: true, selected: [2.9, 2.9], moves: [6.0, 6.6] },
+  { freeze: true, patches: false, selected: [6.9, 8.0], moves: [217, 391] },
+  { freeze: true, patches: true, selected: [2.9, 2.9], moves: [6.4, 7.1] },
 ] as const;
 
 /** Selected rows of the performance page's patches-on, freeze-off table, in µs. */

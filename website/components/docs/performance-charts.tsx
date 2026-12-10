@@ -99,7 +99,7 @@ export function PerformanceOverview() {
     },
     {
       label: t('Each library’s defaults'),
-      detail: t('Only Immer auto-freezes; patches off'),
+      detail: t('Only Immer auto-freezes. Both leave patches off.'),
       ...speedups.defaults,
     },
   ];
@@ -122,11 +122,11 @@ export function PerformanceOverview() {
       title={t('The overall comparison')}
       description={
         locale === 'zh'
-          ? `${benchmarkRun.workloads} 项工作负载 · Immer / Mutative 耗时比的几何平均值`
-          : `${benchmarkRun.workloads} workloads · geometric mean of Immer / Mutative time`
+          ? `${benchmarkRun.selectedWorkloads} 项选定的生产基准工作负载`
+          : `${benchmarkRun.selectedWorkloads} selected production workloads`
       }
       caption={t(
-        'Each card covers a different set of measured cases. Faster means more than 5% less time; the factors are geometric means, not a speedup guaranteed for every workload.'
+        'Ratios divide Immer time by Mutative time. Each card uses the cases measured for its settings. The middle band covers time differences of up to 5%.'
       )}
     >
       <div className="grid gap-6 sm:grid-cols-2">
@@ -143,6 +143,9 @@ export function PerformanceOverview() {
               <span className="text-xs text-fd-muted-foreground">
                 {t('faster on geometric mean')}
               </span>
+            </p>
+            <p className="mt-1 text-xs text-fd-muted-foreground">
+              {t('Median case')} {factor(comparison.median)}
             </p>
             <div
               aria-hidden
@@ -195,9 +198,9 @@ const modes = [
 export function ArrayScalingChart() {
   const locale = useI18n().locale === 'zh' ? 'zh' : 'en';
   const t = translator(locale);
-  const [view, setView] = useState<'all' | 'moves'>('all');
+  const [view, setView] = useState<'selected' | 'moves'>('selected');
   const id = useId();
-  const ticks = view === 'all' ? [1, 2, 5, 10, 20] : [1, 10, 100, 1000];
+  const ticks = view === 'selected' ? [1, 2, 5, 10, 20] : [1, 10, 100, 1000];
   const max = ticks[ticks.length - 1];
   const y = (value: number) =>
     210 - (Math.log10(value) / Math.log10(max)) * 184;
@@ -212,19 +215,19 @@ export function ArrayScalingChart() {
           value={view}
           onChange={setView}
           options={[
-            { value: 'all', label: t('All workloads') },
+            { value: 'selected', label: t('Selected workloads') },
             { value: 'moves', label: t('Element moves') },
           ]}
         />
       }
       caption={t(
-        'Both libraries use the same settings. The vertical axis is logarithmic; 1× means equal time. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
+            'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
       )}
     >
       <div className="flex items-center justify-between gap-3 text-xs text-fd-muted-foreground">
         <span>
-          {view === 'all'
-            ? t('All large-array workloads')
+          {view === 'selected'
+            ? t('24 selected workloads at each size')
             : t('Only workloads that move elements')}
         </span>
         <span className="shrink-0 rounded-full border px-2 py-0.5">
@@ -239,8 +242,8 @@ export function ArrayScalingChart() {
       >
         <title id={`${id}-title`}>
           {locale === 'zh'
-            ? `大数组性能倍数：${view === 'all' ? '全部场景' : '元素移动'}`
-            : `Large-array speedups: ${view === 'all' ? 'all workloads' : 'element moves'}`}
+            ? `大数组性能倍数（${view === 'selected' ? '选定场景' : '元素移动'}）`
+            : `Large-array speedups (${view === 'selected' ? 'selected workloads' : 'element moves'})`}
         </title>
         <desc id={`${id}-description`}>
           {arraySpeedups
