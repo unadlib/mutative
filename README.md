@@ -10,7 +10,7 @@
 
 **Mutative 2.0 is out.** Read the [release notes](https://github.com/unadlib/mutative/releases/tag/v2.0.0), the [announcement](https://mutative.js.org/blog/releases/2.0) and the [migration guide from v1 to v2](https://mutative.js.org/docs/advanced-guides/migration-v2).
 
-**Mutative** is a JavaScript library for efficient immutable updates. Across [81 selected production benchmarks](./perf-testing/reports/SUMMARY.md#selected-production-comparison), it was about 3.6x as fast as Immer with matched settings and 5.3x with each library's defaults, on geometric mean. [Documentation](https://mutative.js.org/)
+**Mutative** is a JavaScript library for efficient immutable updates ([documentation](https://mutative.js.org/)). Across [81 selected benchmark workloads](./perf-testing/reports/SUMMARY.md#selected-workloads), it was about 3.6x as fast as Immer with matched settings and 5.3x with each library's defaults, on geometric mean, and about 3.5x and 4.1x across all 101.
 
 In that benchmark the gap widened on large arrays, where Mutative moved elements up to 946x faster than Immer without its array-method plugin. When copying dominates, such as updating objects with thousands of keys, inserting at the front of a large array or adding an item to a large Set, Mutative is even faster than hand-written reducers.
 
@@ -29,14 +29,18 @@ Mutative also takes its options per call instead of from global configuration, d
 
 ## Performance
 
-The [selected production comparison](./perf-testing/reports/SUMMARY.md#selected-production-comparison) uses Mutative 2.0.2 built from `main` and Immer 11.2.14 with `enableArrayMethods()` off. The 81 workloads cover ordinary updates, reads, and patch application. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements.
+The [comparison on selected workloads](./perf-testing/reports/SUMMARY.md#selected-workloads) uses production builds of Mutative 2.0.2 from `main` and of Immer 11.2.14 with `enableArrayMethods()` off. Its 81 workloads cover updates, reads, and patch application. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. The last two rows aggregate all 101 workloads of the suite in the same way.
 
-| Settings | Faster / within 5% / slower | Geometric mean | Median |
-| --- | ---: | ---: | ---: |
-| Matched auto-freeze and patches | 475 / 21 / 0 of 496 | 3.62x | 1.98x |
-| Each library's defaults | 123 / 2 / 2 of 127 | 5.33x | 1.88x |
+| Workloads and settings                       | Faster / within 5% / slower | Geometric mean | Median |
+| -------------------------------------------- | --------------------------: | -------------: | -----: |
+| 81 selected, matched auto-freeze and patches |         475 / 21 / 0 of 496 |          3.62x |  1.98x |
+| 81 selected, each library's defaults         |          123 / 2 / 2 of 127 |          5.33x |  1.88x |
+| All 101, matched auto-freeze and patches     |         593 / 31 / 0 of 624 |          3.47x |  1.94x |
+| All 101, each library's defaults             |          152 / 2 / 5 of 159 |          4.12x |  1.86x |
 
-Both ratios are Immer time divided by Mutative time. Each measured case is one workload, size, and settings combination. With the defaults, Immer enables auto-freeze and Mutative leaves it off. Both leave patches off. Freeze-on measurements use pre-frozen inputs and payloads. Mutative took about 1 µs longer in the two slower default cases, `array-push-nested` and `array-fill-nested` at 100 rows.
+Both ratios are Immer time divided by Mutative time. Each measured case is one workload, size, and settings combination. With the defaults, Immer enables auto-freeze and Mutative leaves it off. Both leave patches off. Freeze-on measurements use pre-frozen inputs and payloads. In the two slower default cases of the selection, `array-push-nested` and `array-fill-nested` at 100 rows, Mutative took 1.6x and 1.5x Immer's time, about 1 µs more, since Immer skips searching the pre-frozen items that they insert.
+
+Immer led in two other areas. With each library's defaults, returning a state that Immer had frozen earlier (`return-replace`, which the selection omits) took Immer 0.67 µs at 10,000 rows and Mutative 1.32 ms, since Mutative searches the returned state for drafts; [`rawReturn()`](#rawreturn) skips that search and took 0.18 µs. With its optional `enableArrayMethods()` plugin, which the table leaves off, Immer was faster in 93 of 328 measured cases, mostly sorting, searching, filtering and other array methods: it sorted 100 rows in 6.45 µs against 87.6 µs and removed the first of 10,000 rows in 2.28 µs against 6.95 µs. Across those 328 cases, Mutative was 1.13x as fast on geometric mean.
 
 The [full results](./perf-testing/reports/SUMMARY.md#full-benchmark-results) cover all 101 workloads. They include separate measurements for [searching](./perf-testing/reports/SUMMARY.md#searches-of-changed-arrays), [replacing the state](./perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings), and [Immer with its array-method plugin](./perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods).
 
@@ -120,7 +124,7 @@ Mutative's `create` includes patches, `Map`/`Set` support and the native array m
 ## Features and Benefits
 
 - **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-- **High performance** - About 5.3x as fast as Immer on geometric mean with each library's defaults in the [selected production benchmarks](./perf-testing/reports/SUMMARY.md#selected-production-comparison).
+- **High performance** - About 5.3x as fast as Immer on geometric mean with each library's defaults across [81 selected benchmark workloads](./perf-testing/reports/SUMMARY.md#selected-workloads), and 4.1x across all 101.
 - **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](https://mutative.js.org/docs/advanced-guides/auto-freeze) when you want it.
 - **Support for JSON Patch** - [Patches](https://mutative.js.org/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
 - **Custom shallow copy** - [Marks](https://mutative.js.org/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.

@@ -11,7 +11,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { speedups } from '@/lib/benchmarks';
+import { allSpeedups, benchmarkRun, speedups } from '@/lib/benchmarks';
 import Link from 'next/link';
 import { SectionHeading } from './section-heading';
 
@@ -32,7 +32,7 @@ const features: {
   {
     icon: Zap,
     title: 'High performance',
-    description: `${speedups.defaults.factor}x the speed of Immer on geometric mean in the selected production benchmarks with each library’s defaults.`,
+    description: `${speedups.defaults.factor}x the speed of Immer on geometric mean with each library’s defaults across ${benchmarkRun.selectedWorkloads} selected benchmark workloads, and ${allSpeedups.defaults.factor}x across all ${benchmarkRun.workloads}.`,
     href: '/docs/getting-started/performance',
   },
   {
@@ -105,7 +105,7 @@ export function Features({ locale = 'en' }: { locale?: Locale }) {
               <h3 className="mt-5 font-semibold">{t(title)}</h3>
               <p className="mt-2 text-sm text-fd-muted-foreground">
                 {locale === 'zh' && title === 'High performance'
-                  ? `在选定的生产基准中，各自默认配置下性能约为 Immer 的 ${speedups.defaults.factor} 倍（几何平均值）。`
+                  ? `在 ${benchmarkRun.selectedWorkloads} 项选定基准工作负载中，各自默认配置下性能约为 Immer 的 ${speedups.defaults.factor} 倍，在全部 ${benchmarkRun.workloads} 项中约为 ${allSpeedups.defaults.factor} 倍（几何平均值）。`
                   : t(description)}
               </p>
             </Link>

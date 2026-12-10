@@ -76,9 +76,9 @@ Mutative 通过了适配到自身 API 的 Immer 测试套件。[差异测试](ht
 
 ## Mutative 与 Immer 的性能 [#mutative-vs-immer-performance]
 
-生产对比包含 81 项工作负载，Immer 11.2.14 的 `enableArrayMethods()` 关闭。所选场景排除了排序、使用 `find` 或 `findIndex` 的更新函数，以及整体替换状态。相同配置下，Mutative 在 496 个案例中的 475 个更快，其余 21 个差距在 5% 以内。Immer 耗时与 Mutative 耗时之比的几何平均值为 3.62 倍，中位数为 1.98 倍。各自默认配置下，仅 Immer 开启自动冻结，双方均关闭补丁。这两个数值分别为 5.33 倍和 1.88 倍，Mutative 在 127 个案例中有 123 个更快、2 个差距在 5% 以内、2 个更慢。
+选定工作负载的对比包含全部 101 项基准工作负载中的 81 项，Immer 11.2.14 的 `enableArrayMethods()` 关闭。所选场景排除了排序、使用 `find` 或 `findIndex` 的更新函数，以及整体替换状态。相同配置下，Mutative 在 496 个案例中的 475 个更快，其余 21 个差距在 5% 以内。Immer 耗时与 Mutative 耗时之比的几何平均值为 3.62 倍，中位数为 1.98 倍。各自默认配置下，仅 Immer 开启自动冻结，双方均关闭补丁。这两个数值分别为 5.33 倍和 1.88 倍，Mutative 在 127 个案例中有 123 个更快、2 个差距在 5% 以内、2 个更慢。在全部 101 项工作负载中，几何平均值分别为 3.47 倍和 4.12 倍。各自默认配置下，Mutative 在 `return-replace` 的三种规模中也更慢，该场景返回 Immer 之前冻结过的状态。
 
-[单独的插件基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods)只在筛选回调和排序比较器中读取参数。Immer 插件传入的是原始元素，并且可能从 `shift`、`pop` 和 `splice` 返回原始对象。上方审计复现了写入这些对象的结果，以及重排序后结果中留下已撤销草稿的情况。
+[单独的插件基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods)只在筛选回调和排序比较器中读取参数。其中开启插件的 Immer 在 328 个案例中有 93 个更快，Mutative 的几何平均性能为其 1.13 倍。Immer 插件传入的是原始元素，并且可能从 `shift`、`pop` 和 `splice` 返回原始对象。上方审计复现了写入这些对象的结果，以及重排序后结果中留下已撤销草稿的情况。
 
 Immer 11.0.0 在 [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183) 中移植了 Mutative 的最终处理回调机制，替代递归遍历草稿树。本次测量使用的 Immer 11.2.14 已包含该改进。
 

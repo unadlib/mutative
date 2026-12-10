@@ -1,6 +1,6 @@
 import { translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
-import { benchmarkRun, speedups } from '@/lib/benchmarks';
+import { allSpeedups, benchmarkRun, speedups } from '@/lib/benchmarks';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { BenchmarkChart } from './benchmark-chart';
@@ -20,7 +20,7 @@ const stats = [
   },
   {
     value: `${benchmarkRun.selectedWorkloads}`,
-    label: 'Selected production workloads',
+    label: 'Selected benchmark workloads',
     detail: 'Every result checked against hand-written reducers',
   },
 ];
@@ -69,8 +69,8 @@ export function Benchmarks({ locale = 'en' }: { locale?: Locale }) {
         </div>
         <p className="mt-8 text-center text-sm text-fd-muted-foreground">
           {locale === 'zh'
-            ? '倍数为选定生产基准中 Immer 耗时与 Mutative 耗时之比的几何平均值。Immer 的数组方法插件关闭。'
-            : 'The factors are geometric means of Immer time over Mutative time in the selected production benchmarks. Immer’s array-method plugin is off.'}{' '}
+            ? `倍数为 ${benchmarkRun.selectedWorkloads} 项选定工作负载中 Immer 耗时与 Mutative 耗时之比的几何平均值，Immer 的数组方法插件关闭。在全部 ${benchmarkRun.workloads} 项工作负载中，两者分别为 ${allSpeedups.matched.factor} 倍和 ${allSpeedups.defaults.factor} 倍。`
+            : `The factors are geometric means of Immer time over Mutative time across ${benchmarkRun.selectedWorkloads} selected workloads, with Immer’s array-method plugin off. Across all ${benchmarkRun.workloads} workloads, they are ${allSpeedups.matched.factor}x and ${allSpeedups.defaults.factor}x.`}{' '}
           <Link
             href={localePath('/docs/getting-started/performance', locale)}
             className="inline-flex items-center gap-1 font-medium text-fd-foreground underline decoration-fd-primary underline-offset-4 transition-opacity hover:opacity-80"

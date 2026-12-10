@@ -9,12 +9,13 @@ export const benchmarkRun = {
   machine: 'Apple M1 Max',
   node: '24.16.0',
   immer: '11.2.14',
+  workloads: 101,
   selectedWorkloads: 81,
 };
 
 /**
- * Geometric means, medians, and outcome counts for the selected production
- * comparison in the performance summary.
+ * Geometric means, medians, and outcome counts for the selected workloads of
+ * the performance summary.
  */
 export const speedups = {
   /** Both libraries freezing or not, and both generating patches or not. */
@@ -34,6 +35,26 @@ export const speedups = {
     within: 2,
     slower: 2,
     cases: 127,
+  },
+};
+
+/** The same figures over all workloads of the suite, omitting none. */
+export const allSpeedups = {
+  matched: {
+    factor: 3.47,
+    median: 1.94,
+    faster: 593,
+    within: 31,
+    slower: 0,
+    cases: 624,
+  },
+  defaults: {
+    factor: 4.12,
+    median: 1.86,
+    faster: 152,
+    within: 2,
+    slower: 5,
+    cases: 159,
   },
 };
 

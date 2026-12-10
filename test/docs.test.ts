@@ -180,19 +180,23 @@ describe('website/lib/benchmarks.ts', () => {
   const summary = read('perf-testing/reports/SUMMARY.md');
 
   test('holds the run and the speedups of the performance summary', async () => {
-    const { benchmarkRun, speedups } =
+    const { allSpeedups, benchmarkRun, speedups } =
       await import('../website/lib/benchmarks');
     const scope = section(summary, '## Scope and method');
     expect(scope).toContain(`${benchmarkRun.machine},`);
     expect(scope).toContain(`Node ${benchmarkRun.node},`);
+    expect(scope).toContain(`${benchmarkRun.workloads} scenarios at 100 rows`);
     expect(summary).toContain(`Immer is pinned to ${benchmarkRun.immer} `);
     expect(summary).toContain(
-      `${benchmarkRun.selectedWorkloads} selected production workloads`
+      `${benchmarkRun.selectedWorkloads} selected workloads`
     );
-    const results = section(summary, '## Selected production comparison');
+    const results = section(summary, '## Selected workloads');
+    const all = `All ${benchmarkRun.workloads} workloads`;
     for (const [settings, speedup] of [
       ['Matched, all modes', speedups.matched],
       ["Each library's defaults", speedups.defaults],
+      [`${all}, matched, all modes`, allSpeedups.matched],
+      [`${all}, each library's defaults`, allSpeedups.defaults],
     ] as const) {
       const row = results
         .split('\n')
@@ -213,7 +217,7 @@ describe('website/lib/benchmarks.ts', () => {
 
   test('charts the selected large-workload speedups', async () => {
     const { arraySpeedups } = await import('../website/lib/benchmarks');
-    const results = section(summary, '## Selected production comparison');
+    const results = section(summary, '## Selected workloads');
     for (const { freeze, patches, selected, moves } of arraySpeedups) {
       const settings = `| ${freeze ? 'on' : 'off'} | ${patches ? 'on' : 'off'} |`;
       const row = results.split('\n').find((line) => line.startsWith(settings));

@@ -53,7 +53,7 @@ const zh: Record<string, string> = {
     '相同配置下相对于 Immer 的性能倍数',
   "Faster than Immer with each library's defaults":
     '各自默认配置下相对于 Immer 的性能倍数',
-  'Selected production workloads': '选定的生产基准工作负载',
+  'Selected benchmark workloads': '选定的基准工作负载',
   'Every result checked against hand-written reducers':
     '每项结果均与手写 reducer 核对',
   Fast: '高效',
@@ -135,7 +135,7 @@ const zh: Record<string, string> = {
     '高效的 JavaScript 不可变更新库。像修改普通数据一样修改草稿，即可得到下一个不可变状态。',
   Copied: '已复制',
   'Copy the install command': '复制安装命令',
-  'Relative time in production': '生产构建的相对耗时',
+  'Relative time on selected workloads': '选定工作负载的相对耗时',
   'Immer (matched)': 'Immer（相同配置）',
   'Immer (defaults)': 'Immer（默认配置）',
   Docs: '文档',
@@ -171,7 +171,8 @@ const zh: Record<string, string> = {
   'Element moves': '元素移动',
   'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.':
     '两库配置相同。纵轴为对数刻度。元素移动包括 shift、unshift、splice 插入和 reverse。未开启 Immer 数组方法插件。',
-  '24 selected workloads at each size': '每种规模选定 24 项工作负载',
+  'Selected workloads at 1,000 and 10,000 rows':
+    '1,000 行和 10,000 行的选定工作负载',
   'Only workloads that move elements': '仅移动元素的场景',
   'Log scale': '对数刻度',
   Freeze: '冻结',

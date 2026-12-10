@@ -1,6 +1,6 @@
 ---
 title: Performance
-description: Compare Mutative and Immer across 81 selected production workloads and see how to reproduce the benchmarks.
+description: Compare Mutative and Immer across 81 selected benchmark workloads and all 101, and see how to reproduce the benchmarks.
 ---
 
 import {
@@ -9,15 +9,17 @@ import {
   PerformanceOverview,
 } from '@/components/docs/performance-charts';
 
-In the selected production benchmarks, Mutative was about **3.6x** as fast as Immer with matched settings and **5.3x** with each library's defaults, on geometric mean.
+Across 81 selected benchmark workloads, Mutative was about **3.6x** as fast as Immer with matched settings and **5.3x** with each library's defaults, on geometric mean. Across all 101 workloads, it was about 3.5x and 4.1x.
 
 ## Benchmark suite
 
-The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) measures 101 workloads and checks every timed case against a hand-written reducer. The [selected production comparison](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-production-comparison) uses 81 workloads from that suite. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. See the [full results](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results) for those workloads and the separate plugin measurements.
+The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) measures 101 workloads and checks every timed case against a hand-written reducer. The [comparison on selected workloads](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads) uses 81 of them. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. See the [full results](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results) for those workloads and the separate plugin measurements.
 
 ## Mutative vs Immer
 
-Both libraries run production builds, with Immer 11.2.14's `enableArrayMethods()` off. Freeze-on measurements use pre-frozen inputs and payloads. With each library's defaults, Mutative took about 1 µs longer in two cases, `array-push-nested` and `array-fill-nested` at 100 rows.
+Both libraries run production builds, with Immer 11.2.14's `enableArrayMethods()` off. Freeze-on measurements use pre-frozen inputs and payloads. With each library's defaults, Mutative took 1.6x and 1.5x Immer's time, about 1 µs more, in two selected cases, `array-push-nested` and `array-fill-nested` at 100 rows, since Immer skips searching the pre-frozen items that they insert.
+
+Across all 101 workloads, Mutative was 3.47x as fast as Immer with matched settings, faster in 593 of 624 cases and slower in none, and 4.12x with each library's defaults, slower in 5 of 159 cases. The three other slower cases are the sizes of `return-replace`, which returns a state that Immer had frozen earlier: at 10,000 rows, Immer took 0.67 µs, while Mutative searched the state for drafts in 1.32 ms. [`rawReturn()`](/docs/api-reference/rawreturn#performance-compared-with-immer) skips that search and took 0.18 µs.
 
 <PerformanceOverview />
 
@@ -75,7 +77,9 @@ Times below are microseconds per workload with patches on and auto-freeze off.
 
 ## Immer's array-method plugin [#immer-array-methods-plugin]
 
-Immer's optional `enableArrayMethods()` plugin passes original elements to predicates and comparators. The plugin can also return original objects from `shift`, `pop`, and `splice`. Mutating one of those objects can change the previous state or throw if it is frozen. The recipes in the [plugin benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) only read callback arguments. The [correctness audit](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) shows how writes behave.
+Immer's optional `enableArrayMethods()` plugin passes original elements to predicates and comparators, and runs array methods on the draft's copy. In a separate dataset of 328 cases, Immer with the plugin was faster in 93, mostly sorting, searching, filtering and other array methods: it sorted 100 rows in 6.45 µs against 87.6 µs and removed the first of 10,000 rows in 2.28 µs against 6.95 µs. Across those 328 cases, Mutative was 1.13x as fast on geometric mean.
+
+The plugin can also return original objects from `shift`, `pop`, and `splice`. Mutating one of those objects can change the previous state or throw if it is frozen. The recipes in the [plugin benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) only read callback arguments. The [correctness audit](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) shows how writes behave.
 
 ## Mutative vs hand-written reducers
 

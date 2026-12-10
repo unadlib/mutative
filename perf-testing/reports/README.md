@@ -1,6 +1,6 @@
 # Performance evidence and archives
 
-The [current performance summary](./SUMMARY.md) records the December 8 cross-library measurements of `main` at `94028be` (package version 2.0.2) against Immer 11.2.14. It opens with the [selected production comparison](./SUMMARY.md#selected-production-comparison), followed by the [full benchmark results](./SUMMARY.md#full-benchmark-results).
+The [current performance summary](./SUMMARY.md) records the December 8 cross-library measurements of `main` at `94028be` (package version 2.0.2) against Immer 11.2.14. It opens with the [comparison on selected workloads](./SUMMARY.md#selected-workloads), followed by the [full benchmark results](./SUMMARY.md#full-benchmark-results).
 
 The [history](./SUMMARY.md#history) summarizes earlier batches, including the December 6 and 7 batch of `d14b6f1` against Immer 11.2.14, the December 6 batch against Immer 11.1.18, the October 12 batch of Mutative 2.0.0, the October 9 and 10 batch with the cells that PR #200 measured again, the October 6 and 7 batch with the cells that PRs #195, #196 and #198 measured again or added, and the October 5 base/head matrix of PR #184, whose paired CI measurements are uploaded by the [PR checks](https://github.com/unadlib/mutative/pull/184/checks). Benchmark source, tests, pinned versions, [`budgets.json`](../budgets.json), and the [build-size baseline](../../scripts/build-size-baseline.json) remain versioned. Historical measurements are not inputs to CI: the performance jobs measure their actual base/head checkouts and upload their own results.
 

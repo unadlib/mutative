@@ -122,8 +122,8 @@ export function PerformanceOverview() {
       title={t('The overall comparison')}
       description={
         locale === 'zh'
-          ? `${benchmarkRun.selectedWorkloads} 项选定的生产基准工作负载`
-          : `${benchmarkRun.selectedWorkloads} selected production workloads`
+          ? `${benchmarkRun.selectedWorkloads} 项选定工作负载`
+          : `${benchmarkRun.selectedWorkloads} selected workloads`
       }
       caption={t(
         'Ratios divide Immer time by Mutative time. Each card uses the cases measured for its settings. The middle band covers time differences of up to 5%.'
@@ -221,13 +221,13 @@ export function ArrayScalingChart() {
         />
       }
       caption={t(
-            'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
+        'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
       )}
     >
       <div className="flex items-center justify-between gap-3 text-xs text-fd-muted-foreground">
         <span>
           {view === 'selected'
-            ? t('24 selected workloads at each size')
+            ? t('Selected workloads at 1,000 and 10,000 rows')
             : t('Only workloads that move elements')}
         </span>
         <span className="shrink-0 rounded-full border px-2 py-0.5">
