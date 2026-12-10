@@ -10,7 +10,7 @@
 
 **Mutative 2.0 is out.** Read the [release notes](https://github.com/unadlib/mutative/releases/tag/v2.0.0), the [announcement](https://mutative.js.org/blog/releases/2.0) and the [migration guide from v1 to v2](https://mutative.js.org/docs/advanced-guides/migration-v2).
 
-**Mutative** - A JavaScript library for efficient immutable updates ([documentation](https://mutative.js.org/)). In the [benchmark](./perf-testing/reports/SUMMARY.md), it was about 3.5x faster than Immer with the same settings and 4.1x faster with each library's defaults across 101 workloads.
+**Mutative** is a JavaScript library for efficient immutable updates. Across [81 selected production benchmarks](./perf-testing/reports/SUMMARY.md#selected-production-comparison), it was about 3.6x as fast as Immer with matched settings and 5.3x with each library's defaults, on geometric mean. [Documentation](https://mutative.js.org/)
 
 In that benchmark the gap widened on large arrays, where Mutative moved elements up to 946x faster than Immer without its array-method plugin. When copying dominates, such as updating objects with thousands of keys, inserting at the front of a large array or adding an item to a large Set, Mutative is even faster than hand-written reducers.
 
@@ -29,21 +29,25 @@ Mutative also takes its options per call instead of from global configuration, d
 
 ## Performance
 
-> Mutative passed all of Immer's test cases.
+The [selected production comparison](./perf-testing/reports/SUMMARY.md#selected-production-comparison) uses Mutative 2.0.2 built from `main` and Immer 11.2.14 with `enableArrayMethods()` off. The 81 workloads cover ordinary updates, reads, and patch application. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements.
 
-With matched settings and Immer's array-method plugin off, Mutative was 3.5x faster than Immer 11.2.14, and 4.1x faster with each library's defaults, on geometric mean across 101 benchmarked workloads, faster in 593 of 624 measured cases and slower in none. The gap grows on large arrays, where Mutative moves elements natively: removing the first of 10,000 rows took 6.96 µs, against 6,010 µs. The [performance summary](./perf-testing/reports/SUMMARY.md) has the complete results, the method, and their limits.
+| Settings | Faster / within 5% / slower | Geometric mean | Median |
+| --- | ---: | ---: | ---: |
+| Matched auto-freeze and patches | 475 / 21 / 0 of 496 | 3.62x | 1.98x |
+| Each library's defaults | 123 / 2 / 2 of 127 | 5.33x | 1.88x |
+
+Both ratios are Immer time divided by Mutative time. Each measured case is one workload, size, and settings combination. With the defaults, Immer enables auto-freeze and Mutative leaves it off. Both leave patches off. Freeze-on measurements use pre-frozen inputs and payloads. Mutative took about 1 µs longer in the two slower default cases, `array-push-nested` and `array-fill-nested` at 100 rows.
+
+The [full results](./perf-testing/reports/SUMMARY.md#full-benchmark-results) cover all 101 workloads. They include separate measurements for [searching](./perf-testing/reports/SUMMARY.md#searches-of-changed-arrays), [replacing the state](./perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings), and [Immer with its array-method plugin](./perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods).
 
 <details>
 <summary><strong>Selected results</strong></summary>
 
-The [benchmark suite](./perf-testing/README.md) times 101 workloads: Immer's own performance tests, array methods, sparse arrays, reads, Map and Set values, object records, class instances, a deep path, patch application, returned values, and searches. Its last full run measured all 101 of them against Immer 11.2.14 without its array-method plugin and against reducers written by hand, after checking every result against those reducers. With matched settings, both libraries freeze or both do not, and both generate patches or both do not. With each library's defaults, Mutative without auto-freeze and Immer with it, Mutative was faster in 152 of 159 cases and within 5% in 2. The 5 slower cases are the 3 `return-replace` sizes, where Immer skips the returned state it froze earlier, and two small freeze-on cells (`array-push-nested` and `array-fill-nested`) where Immer skips searching pre-frozen inserted items; the Mutative recipe avoids the `return-replace` search with [`rawReturn()`](https://mutative.js.org/docs/api-reference/rawreturn#performance-compared-with-immer), which took 0.18 µs.
-
-Times are microseconds per update, medians of three runs on an Apple M1 Max with Node.js 24.16.0, each library in a process of its own; lower is better. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze; the second Immer column shows Immer's default.
+The [benchmark suite](./perf-testing/README.md) checks each result against a hand-written reducer. Times below are microseconds per workload, using the median of three independent-process runs on an Apple M1 Max with Node.js 24.16.0. Patches are off. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze. The second Immer column uses its default auto-freeze.
 
 | Workload                           |   Rows | Mutative |  Immer | Immer, auto-freeze | Hand-written |
 | ---------------------------------- | -----: | -------: | -----: | -----------------: | -----------: |
 | Update one field of a small object |      — |     0.43 |   0.57 |               0.82 |         0.02 |
-| Update an array item found by ID   |    100 |     1.02 |   1.37 |               1.90 |         0.38 |
 | 200 RTK Query-style updates        |      — |      947 |  1,068 |              1,339 |          351 |
 | Read every row by index            | 10,000 |    5,601 | 10,356 |             10,403 |         48.9 |
 | Remove the first row               | 10,000 |     6.96 |  6,010 |              6,715 |         1.40 |
@@ -55,12 +59,7 @@ Times are microseconds per update, medians of three runs on an Apple M1 Max with
 | Update a class instance            | 10,000 |     2.62 |   2.92 |               3.50 |         1.43 |
 | Update a value ten levels deep     |      — |     3.45 |   4.06 |               5.37 |         0.76 |
 | Apply patches to 10% of rows       | 10,000 |      743 |  1,030 |              1,279 |            — |
-| Search `current()` after `shift()` | 10,000 |      254 |  8,853 |              9,062 |         65.0 |
-| Return draft.filter()              | 10,000 |    2,726 |  2,694 |              2,898 |         78.5 |
-| Return a new state                 | 10,000 |    1,315 |  3,345 |               0.67 |         0.02 |
-| Return it with rawReturn()         | 10,000 |     0.18 |  3,337 |               0.68 |         0.02 |
-
-Each library ran each workload in a process of its own; in an earlier shared-process control every library ran slower, by different amounts. The search removes the first row with `shift()`, then finds the last row in a snapshot of the array and updates it. Immer has no `rawReturn()` and returns the same plain value in the last two rows; with auto-freeze, Mutative skips a returned state that is already frozen, as Immer does, taking 0.37 µs. Across all 624 matched cases, Mutative was faster in 593, within 5% in 31 and slower in none.
+| Return `draft.filter()`            | 10,000 |    2,726 |  2,694 |              2,898 |         78.5 |
 
 Run `pnpm benchmark:immer` to measure the suite; the [benchmark guide](./perf-testing/README.md) describes its options.
 
@@ -69,40 +68,38 @@ Run `pnpm benchmark:immer` to measure the suite; the [benchmark guide](./perf-te
 <details>
 <summary><strong>Large arrays</strong></summary>
 
-At 1,000 and 10,000 rows the gap grows. Against Immer without its array-method plugin, Mutative was faster in 217 of 232 cases at these sizes and slower in none, 4.8x on geometric mean, and faster in every case that moves elements:
+Among the selected workloads at 1,000 and 10,000 rows, Mutative was faster in 171 of 184 matched cases and within 5% in the other 13, with a geometric mean of 4.68x. It was faster in every case that moves elements.
 
-| Auto-freeze | Patches | All workloads, 1,000 rows | All workloads, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
-| ----------- | ------- | ------------------------: | -------------------------: | ----------------: | -----------------: |
-| off         | off     |                      7.1x |                       8.8x |              175x |               351x |
-| off         | on      |                      3.5x |                       3.9x |              6.0x |               6.6x |
-| on          | off     |                      5.8x |                       6.7x |              217x |               391x |
-| on          | on      |                      2.8x |                       2.8x |              6.4x |               7.1x |
+| Auto-freeze | Patches | Selected, 1,000 rows | Selected, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
+| ----------- | ------- | -------------------: | --------------------: | ----------------: | -----------------: |
+| off         | off     |                 6.6x |                  7.7x |              175x |               351x |
+| off         | on      |                 2.9x |                  2.9x |              6.0x |               6.6x |
+| on          | off     |                 6.9x |                  8.0x |              217x |               391x |
+| on          | on      |                 2.9x |                  2.9x |              6.4x |               7.1x |
 
-Each value is the geometric mean of Immer's time over Mutative's; moves are `shift`, `unshift`, `splice` insertion, and `reverse`. Mutative moves elements natively on its copy, while Immer moves each one through its draft proxy: removing the first of 10,000 rows took 6.96 µs against 6,010 µs (864x) without auto-freeze, and 7.10 µs against 6,715 µs (946x) with auto-freeze on. With patches, both libraries emit one patch per moved index, which bounds the gain to 4-8.4x. The [performance summary](./perf-testing/reports/SUMMARY.md) breaks these results down by scenario.
+The table shows geometric means for the selected workloads at each size and for the subset that moves elements with `shift`, `unshift`, `splice` insertion, or `reverse`. Mutative moves elements natively on its copy. Immer without the plugin moves each element through its draft proxy. Removing the first of 10,000 rows took 6.96 µs against 6,010 µs (864x) without auto-freeze and 7.10 µs against 6,715 µs (946x) with auto-freeze. With patches, both libraries emit one patch per moved index, and the gains measured 4–8.4x. See the [scenario breakdown](./perf-testing/reports/SUMMARY.md#large-arrays).
 
 </details>
 
 <details>
 <summary><strong>With patches</strong></summary>
 
-With patches on and auto-freeze off, Mutative was faster than Immer in 145 of 152 cases, within 5% in the other 7 and slower in none, 2.9x on geometric mean, and faster than Mutative 1.3.0 in 137, within 5% in 12 and slower in 3 (`class-wide-update`), 4.9x. In the 75 array-related cases measured it was faster than Immer in 71 and within 5% in 4 (0 slower): 3.4x Immer and 12x Mutative 1.3.0 on geometric mean. Patches cost little when an update changes a few paths: pushing a row and inserting a property at 10,000 rows took 61.5 µs with patches against 61.2 µs without. Moving elements emits one patch per moved index in every library, so removing the first of 10,000 rows produces 10,000 forward and 10,000 inverse patches.
+With patches on and auto-freeze off, Mutative was faster than Immer in 116 of 120 selected cases and within 5% in the other four, with a geometric mean of 2.72x. Pushing a row and inserting a property at 10,000 rows took 61.5 µs with patches and 61.2 µs without. Moving elements emits one patch per moved index in each library, so removing the first of 10,000 rows produces 10,000 forward and 10,000 inverse patches.
 
-Times are microseconds per update with patches on and auto-freeze off:
+Times below are microseconds per workload with patches on and auto-freeze off.
 
 | Workload                           |   Rows | Mutative |  Immer | Mutative 1.3.0 |
 | ---------------------------------- | -----: | -------: | -----: | -------------: |
 | Push a row and insert a property   | 10,000 |     61.5 |    357 |            203 |
-| Update an array item found by ID   |    100 |     1.37 |   2.79 |           3.31 |
 | 200 RTK Query-style updates        |      — |    1,092 |  1,398 |          2,114 |
 | Remove the first row with `splice` |    100 |     10.7 |   66.9 |          2,951 |
 | Insert a row in the middle         |    100 |     7.50 |   38.3 |          1,193 |
-| Sort rows                          |    100 |      102 |    108 |          2,456 |
 | Remove the first row with `shift`  | 10,000 |    1,013 |  8,128 |        264,441 |
 | Reverse the rows                   | 10,000 |    1,025 |  7,536 |        272,072 |
 | Update every row                   | 10,000 |    8,629 | 19,438 |         22,323 |
 | Update one of 10,000 records       | 10,000 |    1,198 |  2,138 |          1,189 |
 
-Immer's optional `enableArrayMethods()` plugin also runs array methods on the draft's copy. Across the separate 328-cell plugin dataset, Mutative is faster in 200 cells, within 5% in 35 and slower in 93, 1.13x Immer + plugin on geometric mean (1.06x at 100 rows, 1.22x at 1,000 and 1.31x at 10,000). Without patches the plugin still moves a first row of 10,000 in 2.28 µs against Mutative's 6.95 µs and sorts 100 rows in 6.45 µs against 87.6 µs (by passing raw base objects to comparators); with patches on, Mutative is faster on `reverse`, `splice`, `push` and `pop` and within 4% on `shift`. These comparisons nevertheless leave the plugin off because in Immer 11.2.14 it still breaks guarantees that Immer otherwise keeps: `shift`, `pop` and `splice` return raw base objects, so editing a removed object changes the previous state or throws for a frozen base; a wrapper holding a moved draft can still leave a revoked draft after reordering; and a Map entry keyed by an object cannot be patched. The 11.2.14 release fixed the patch-ordering and reordering failures that the previous audit recorded: all 4,913 three-step operation sequences now replay with the plugin, and [the audit](./test/immer-array-methods.md) lists the six recipes that still fail. The [performance summary](./perf-testing/reports/SUMMARY.md) reports the plugin dataset separately.
+Immer's optional `enableArrayMethods()` plugin passes original elements to callbacks and comparators. In Immer 11.2.14, `shift`, `pop`, and `splice` can also return original objects, so modifying a removed object can change the previous state or throw if it is frozen. See the [plugin benchmarks](./perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) and [correctness audit](./test/immer-array-methods.md).
 
 </details>
 
@@ -123,7 +120,7 @@ Mutative's `create` includes patches, `Map`/`Set` support and the native array m
 ## Features and Benefits
 
 - **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-- **High performance** - About 4.1x faster than Immer with each library's defaults, and faster than hand-written spreads in measured wide-object and large-array insertion workloads.
+- **High performance** - About 5.3x as fast as Immer on geometric mean with each library's defaults in the [selected production benchmarks](./perf-testing/reports/SUMMARY.md#selected-production-comparison).
 - **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](https://mutative.js.org/docs/advanced-guides/auto-freeze) when you want it.
 - **Support for JSON Patch** - [Patches](https://mutative.js.org/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
 - **Custom shallow copy** - [Marks](https://mutative.js.org/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.
