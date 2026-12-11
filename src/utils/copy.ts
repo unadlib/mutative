@@ -120,33 +120,17 @@ const arrayValues = Array.prototype[Symbol.iterator];
 const arrayIterator = Object.getPrototypeOf(arrayValues.call([]));
 const arrayIteratorNext = arrayIterator.next;
 
-// Frozen large plain arrays confirmed to hold no holes and no own
-// `Symbol.iterator`; neither their elements nor their length can change.
-// Small arrays scan faster than WeakSet bookkeeping, so only arrays above the
-// threshold are cached.
-const knownDenseFrozen = new WeakSet<any[]>();
-const DENSE_CACHE_MIN_LENGTH = 256;
-
 /**
  * `concat` leaves V8's fast path for frozen, sealed and non-extensible arrays
  * and takes about ten times as long as a spread there. A spread copies a
  * plain array the same way when none of the iterators it calls has been
  * replaced, and any holes it turned into `undefined` are restored from the
- * original. Large frozen arrays verified to hold no `undefined` or holes are
- * cached so later copies skip the scan.
+ * original.
  */
 function copyLockedArray(original: any[]) {
   if (
     Array.prototype[Symbol.iterator] !== arrayValues ||
-    arrayIterator.next !== arrayIteratorNext
-  ) {
-    return concatCopy(original);
-  }
-  const cacheable = original.length > DENSE_CACHE_MIN_LENGTH;
-  if (cacheable && knownDenseFrozen.has(original)) {
-    return [...original];
-  }
-  if (
+    arrayIterator.next !== arrayIteratorNext ||
     !isPlainArray(original) ||
     Object.prototype.hasOwnProperty.call(original, Symbol.iterator)
   ) {
@@ -154,12 +138,7 @@ function copyLockedArray(original: any[]) {
   }
   const copy = [...original];
   const firstUndefined = copy.indexOf(undefined);
-  if (firstUndefined === -1) {
-    if (cacheable && Object.isFrozen(original)) {
-      knownDenseFrozen.add(original);
-    }
-    return copy;
-  }
+  if (firstUndefined === -1) return copy;
   for (let index = firstUndefined; index < original.length; index += 1) {
     if (copy[index] === undefined && !(index in original)) {
       delete copy[index];

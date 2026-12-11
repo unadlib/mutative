@@ -161,7 +161,7 @@ test('auto-frozen arrays are copied from state to state', () => {
   expect(Object.isFrozen(state.list)).toBe(true);
 });
 
-test('non-extensible arrays are not cached as dense across later deletes', () => {
+test('a non-extensible array keeps the holes of later deletes in its copies', () => {
   const list: (number | undefined)[] = Object.preventExtensions([1, 2, 3]);
   const first = create(
     { list },
