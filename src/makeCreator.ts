@@ -393,23 +393,10 @@ export const makeCreator: MakeCreator = (arg) => {
     } catch (error) {
       failProducer(finalities, error);
     }
-    if (result === undefined || (rootProxyDraft !== null && result === draft)) {
-      try {
-        return finalizeDraft(draft, rootProxyDraft, finalities, _options);
-      } catch (error) {
-        return failProducer(finalities, error);
-      } finally {
-        releaseArrayMethods(finalities.revoke);
-      }
-    }
     try {
       // Classifying a returned Proxy, or reading/calling an overridden then,
       // can throw before a Promise has registered the failure handler.
-      if (
-        typeof result === 'object' &&
-        result !== null &&
-        result instanceof Promise
-      ) {
+      if (result instanceof Promise) {
         return result.then(
           (value) =>
             finalizeReturnValue(

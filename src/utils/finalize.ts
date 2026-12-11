@@ -239,8 +239,7 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         copy &&
         target.finalities.revoke.length > 1 &&
         target.assignedMap!.get(key) &&
-        (isMapLike ? copy.get(key) : copy[key]) === value &&
-        !Object.isFrozen(value)
+        (isMapLike ? copy.get(key) : copy[key]) === value
       ) {
         handleValue(value, target.finalities, target.options);
       }
