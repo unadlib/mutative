@@ -9,7 +9,7 @@ import {
   ProxyDraft,
   Result,
 } from './interface';
-import { createDraft, createFinalities, finalizeDraft } from './draftify';
+import { createDraft, finalizeDraft } from './draft';
 import { releaseArrayMethods } from './array';
 import {
   getProxyDraft,
@@ -223,6 +223,20 @@ function normalizeOptions(options: any): Options<any, any> {
     mark: normalizeMark(options.mark),
     strict: options.strict ?? false,
     enablePatches: options.enablePatches ?? false,
+  };
+}
+
+function createFinalities(options: Options<any, any>): Finalities {
+  const enablePatches = !!options.enablePatches;
+  return {
+    draft: [],
+    revoke: [],
+    handledSet: undefined,
+    patches: enablePatches ? [] : undefined,
+    inversePatches: enablePatches ? [] : undefined,
+    scoped: true,
+    mutated: false,
+    canAutoFreeze: !!options.enableAutoFreeze,
   };
 }
 
