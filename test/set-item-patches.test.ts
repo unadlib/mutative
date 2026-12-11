@@ -214,20 +214,20 @@ describe('items of a Set that added or removed items', () => {
   });
 
   test('forwarding Proxy wrapping a Set still generates patches without [[SetData]]', () => {
-    const target = new Set([1]);
-    const proxy = new Proxy(target, {
-      get(t, prop) {
-        const value = Reflect.get(t, prop, t);
-        return typeof value === 'function' ? value.bind(t) : value;
-      },
-    });
+    const forward = <T extends object>(target: T) =>
+      new Proxy(target, {
+        get(t, prop) {
+          const value = Reflect.get(t, prop, t);
+          return typeof value === 'function' ? value.bind(t) : value;
+        },
+      });
     // Simulate Node 20 where Set.prototype.difference is absent so shallowCopy
-    // uses `original.values()` and generateSetPatches exercises iterateSet().
+    // uses `original.values()` and patches read the proxy with iterateSet().
     const desc = Object.getOwnPropertyDescriptor(Set.prototype, 'difference');
     if (desc) delete (Set.prototype as any).difference;
     try {
       const [state, patches, inversePatches] = create(
-        { items: proxy },
+        { items: forward(new Set([1])) },
         (draft) => {
           draft.items.add(2);
         },
@@ -239,6 +239,18 @@ describe('items of a Set that added or removed items', () => {
       ]);
       expect(inversePatches).toStrictEqual([
         { op: 'remove', path: ['items', 1], value: 2 },
+      ]);
+      // The path of a changed item counts its position in the proxied Set.
+      const [edited, editPatches] = create(
+        { items: forward(new Set([{ value: 1 }])) },
+        (draft) => {
+          for (const item of draft.items) item.value = 2;
+        },
+        { enablePatches: true }
+      );
+      expect([...edited.items]).toStrictEqual([{ value: 2 }]);
+      expect(editPatches).toStrictEqual([
+        { op: 'replace', path: ['items', 0, 'value'], value: 2 },
       ]);
     } finally {
       if (desc) Reflect.defineProperty(Set.prototype, 'difference', desc);

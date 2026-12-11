@@ -250,6 +250,7 @@ test('an object that holds a draft keeps the patches below the draft when it is 
     a: { c: { x: number } };
     x: unknown;
     y: unknown;
+    z: unknown;
     list: unknown[];
   };
   const recipes: ((draft: Base) => void)[] = [
@@ -269,9 +270,23 @@ test('an object that holds a draft keeps the patches below the draft when it is 
       draft.list.push(entry);
       draft.x = entry;
     },
+    (draft) => {
+      const entry = { ref: draft.a };
+      draft.x = entry;
+      draft.y = entry;
+      // Finalized before the entry, this object starts the record of handled
+      // values.
+      draft.z = { nested: {} };
+    },
   ];
   for (const recipe of recipes) {
-    const base: Base = { a: { c: { x: 1 } }, x: null, y: null, list: [] };
+    const base: Base = {
+      a: { c: { x: 1 } },
+      x: null,
+      y: null,
+      z: null,
+      list: [],
+    };
     const [state, patches, inversePatches] = create(
       base,
       (draft) => {

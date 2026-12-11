@@ -557,3 +557,27 @@ test('production auto-freeze handles frozen array length and index updates witho
   expect(Object.isFrozen((next.list[1] as any).nested)).toBe(true);
   expect(Object.isFrozen(next.list[2])).toBe(true);
 });
+
+test('production auto-freeze freezes a value returned after a mark copied a value on read', () => {
+  const { create } = mutative;
+  class Box {
+    constructor(public value: number) {}
+  }
+  const next = create(
+    { box: new Box(1) } as any,
+    (draft: any) => {
+      // A mark that returns a copy function copies the value when it is
+      // read, which marks the root draft operated without changing the
+      // state, so the recipe may still return a new value.
+      expect(draft.box.value).toBe(1);
+      return { fresh: { nested: 1 } };
+    },
+    {
+      enableAutoFreeze: true,
+      mark: ((value: any) =>
+        value instanceof Box ? () => new Box(value.value) : undefined) as any,
+    }
+  );
+  expect(Object.isFrozen(next)).toBe(true);
+  expect(Object.isFrozen(next.fresh)).toBe(true);
+});
