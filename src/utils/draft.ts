@@ -1,3 +1,4 @@
+import { hasOwn } from './proto';
 import { DraftType, Finalities, Mark, ProxyDraft } from '../interface';
 import { dataTypes, PROXY_DRAFT } from '../constant';
 
@@ -173,7 +174,7 @@ export function get(target: any, key: PropertyKey) {
   // A deleted key can now expose an inherited getter.
   return target instanceof Map
     ? target.get(key)
-    : Object.prototype.hasOwnProperty.call(target, key)
+    : hasOwn.call(target, key)
       ? target[key]
       : undefined;
 }

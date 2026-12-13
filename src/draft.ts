@@ -18,6 +18,7 @@ import {
 } from './array';
 import { internal } from './internal';
 import {
+  hasOwn,
   deepFreeze,
   ensureShallowCopy,
   freezeDraftCopies,
@@ -39,30 +40,10 @@ import { checkReadable } from './unsafe';
 import { generatePatches } from './patch';
 import { die, ErrorCode } from './error';
 
-// Array indices are canonical uint32 strings below 2^32 - 1, which a scan
-// finds without allocating for keys of up to nine digits. The set trap also
-// accepts '-0' and '+0', as it has since #36, although they name properties.
-// Other keys, symbols among them, are no indices.
+// The set trap also accepts '-0' and '+0', as it has since #36.
 function isArrayIndexKey(key: string | number | symbol) {
-  if (typeof key === 'string' && key.length < 10) {
-    let index = 0;
-    while (index < key.length) {
-      const code = key.charCodeAt(index);
-      if (code < 48 || code > 57) break;
-      index += 1;
-    }
-    if (
-      index > 0 &&
-      index === key.length &&
-      (index === 1 || key.charCodeAt(0) !== 48)
-    ) {
-      return true;
-    }
-  }
   return key === '-0' || key === '+0' || typeof arrayDraftKey(key) === 'number';
 }
-
-const hasOwn = Object.prototype.hasOwnProperty;
 
 function getTrap(target: ProxyDraft, key: string | number | symbol) {
   if (key === PROXY_DRAFT) return target;

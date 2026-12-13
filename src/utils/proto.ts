@@ -1,7 +1,7 @@
+export const hasOwn = Object.prototype.hasOwnProperty;
+
 export function has(target: object, key: PropertyKey) {
-  return target instanceof Map
-    ? target.has(key)
-    : Object.prototype.hasOwnProperty.call(target, key);
+  return target instanceof Map ? target.has(key) : hasOwn.call(target, key);
 }
 
 export function getDescriptor(target: object, key: PropertyKey) {
@@ -23,8 +23,8 @@ export function getDescriptor(target: object, key: PropertyKey) {
  */
 export function isPlainArray(array: any[]) {
   return (
-    !Object.prototype.hasOwnProperty.call(array, 'constructor') &&
-    !Object.prototype.hasOwnProperty.call(array, Symbol.isConcatSpreadable) &&
+    !hasOwn.call(array, 'constructor') &&
+    !hasOwn.call(array, Symbol.isConcatSpreadable) &&
     Object.getPrototypeOf(array) === Array.prototype
   );
 }

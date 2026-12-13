@@ -2,6 +2,7 @@ import type { ProxyDraft } from './interface';
 import { PROXY_DRAFT } from './constant';
 import { internal } from './internal';
 import {
+  hasOwn,
   ensureShallowCopy,
   getProxyDraft,
   isObject,
@@ -16,7 +17,6 @@ import { checksReads } from './unsafe';
 
 const arrayProto = Array.prototype;
 const arrayIncludes = arrayProto.includes;
-const hasOwn = Object.prototype.hasOwnProperty;
 
 // Receivers are recognized by identity only, so a borrowed method never reads
 // a property of an object that is not one of these drafts. The array whose

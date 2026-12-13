@@ -1,5 +1,6 @@
 import { DraftType, Operation, Patches, ProxyDraft } from './interface';
 import {
+  hasOwn,
   checkPathKey,
   escapePath,
   get,
@@ -21,8 +22,6 @@ function cloneIfNeeded<T>(target: T): T {
   if (!proxyDraft) return target;
   return proxyDraft.operated ? current(target as any) : proxyDraft.original;
 }
-
-const hasOwn = Object.prototype.hasOwnProperty;
 
 // In Node.js 24, checking an index takes about 7 ns, or 30 ns in a
 // dictionary-mode array, and enumerating an own key about 150 ns. A suffix is

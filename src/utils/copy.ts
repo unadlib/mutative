@@ -8,7 +8,7 @@ import {
   isDraftable,
   iterateSet,
 } from './draft';
-import { isPlainArray } from './proto';
+import { hasOwn, isPlainArray } from './proto';
 import { die, ErrorCode } from '../error';
 
 function strictCopy(target: any) {
@@ -120,7 +120,7 @@ function copyLockedArray(original: any[]) {
     Array.prototype[Symbol.iterator] !== arrayValues ||
     arrayIterator.next !== arrayIteratorNext ||
     !isPlainArray(original) ||
-    Object.prototype.hasOwnProperty.call(original, Symbol.iterator)
+    hasOwn.call(original, Symbol.iterator)
   ) {
     return concatCopy(original);
   }
