@@ -56,7 +56,7 @@ Mutative v2 保留 v1 API。以下列出自 v1.3.0 以来可能影响现有代�
 - Set 子类草稿像 Map 一样修改子类实例副本，子类的 `add`、`has`、`delete` 和 `clear` 在更新期间生效，迭代顺序也与 Set 一致。v1 将变化元素放在独立映射中，到更新结束重建 Set 时才经过这些方法。与 v1 已要求 Map 子类 `set` 的行为一样，Set 子类 `add` 必须保存收到的原值：若复制草稿或包含草稿的对象，会在最终状态中留下读取即抛错的草稿。
 - 对被 `delete`、`shift`、`unshift` 或缩短数组的 `splice` 删除的键赋 `undefined`，会重新添加该键；v1 留下空洞或保持缩短后的长度。
 - 删除当前草稿不拥有的数组索引不产生变化，与 JavaScript 一致。v1 删除原数组中已缺失的索引可能创建 `undefined` 元素，越界时还会扩展长度。此项也修复 v2.0.0 的回归：删除本次更新中已移除的索引会再次扩展数组，而 v1 会保留缩短后的数组（[#212](https://github.com/unadlib/mutative/issues/212)）。
-- 对自有数据属性赋值时，即使原型有同名 setter，也会设置该属性，与 JavaScript 一致。v1 会通过草稿调用 setter，对 `JSON.parse()` 产生的自有 `__proto__` 赋值还会抛错。标为 `immutable` 的类实例通过赋值复制自有属性，因此 setter 现在会在副本上触发，而非通过草稿触发，见[复制已标记的实例](/zh/docs/advanced-guides/mark#copying-marked-instances)。
+- 对自有数据属性赋值时，即使原型有同名 setter，也会设置该属性，与 JavaScript 一致。v1 会通过草稿调用 setter，对 `JSON.parse()` 产生的自有 `__proto__` 赋值还会抛错。复制标为 `immutable` 的类实例也会保留遮蔽原型属性的自有字段，避免触发原型上的 setter。详见[复制已标记的实例](/zh/docs/advanced-guides/mark#copying-marked-instances)。
 - `mark` 返回 `mutable` 时，重新读取更新函数赋入或移入的值（包括 `current()`）会得到实际赋入值；v1 返回原值。
 - 状态含带草稿的普通 Set 时，`current()` 返回快照，v1 会抛错。
 - `current()` 会快照更新函数赋入且被标记为可创建草稿的对象（如类实例）及其内部草稿。v1 原样返回对象，后续草稿修改会泄漏到快照。

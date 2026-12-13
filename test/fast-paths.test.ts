@@ -374,6 +374,62 @@ describe('draft fast paths keep the original semantics', () => {
     expect(apply(state, inverse)).toStrictEqual(base);
   });
 
+  test.each([false, true])(
+    'copying marked own fields bypasses inherited setters and read-only properties (frozen %s)',
+    (frozen) => {
+      let reads = 0;
+      class Model {
+        set name(_value: string) {
+          throw new Error('setter called');
+        }
+        get id() {
+          throw new Error('prototype getter called');
+        }
+        count = 0;
+      }
+      const base = new Model();
+      for (const key of ['name', 'id', '__proto__']) {
+        Object.defineProperty(base, key, {
+          value: key,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+      }
+      Object.defineProperty(base, 'hidden', {
+        get() {
+          return ++reads;
+        },
+      });
+      if (frozen) Object.freeze(base);
+      const next = create(
+        base,
+        (draft) => {
+          draft.name = 'Ada';
+          draft.count++;
+        },
+        {
+          mark: (value, { immutable }) =>
+            value instanceof Model ? immutable : undefined,
+        }
+      );
+      expect(next).toBeInstanceOf(Model);
+      expect(next.name).toBe('Ada');
+      expect(base.name).toBe('name');
+      expect(next.id).toBe('id');
+      expect(Object.getOwnPropertyDescriptor(next, '__proto__')?.value).toBe(
+        '__proto__'
+      );
+      expect(Object.getOwnPropertyDescriptor(next, 'hidden')).toEqual({
+        value: 1,
+        writable: true,
+        configurable: true,
+        enumerable: false,
+      });
+      expect(reads).toBe(1);
+    }
+  );
+
   test('frozen and wide marked instances keep descriptors, prototype setters and symbols', () => {
     let setterCalls = 0;
     const sym = Symbol('tag');

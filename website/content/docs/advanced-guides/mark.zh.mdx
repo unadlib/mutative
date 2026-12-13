@@ -100,4 +100,4 @@ expect(baseState.updatedAt.getUTCFullYear()).toBe(2020);
 
 ## 复制已标记的实例 [#copying-marked-instances]
 
-Mutative 复制被 `mark` 标为 `immutable` 的实例时，会保留其全部自有属性（包括不可枚举属性），并将自有访问器读取为值，类似 Immer 的 `setUseStrictShallowCopy('class_only')`。为了加快复制，可枚举、可写、可配置的自有属性通过赋值复制，而非定义属性，类似 Immer 的默认复制方式。因此，如果自有属性遮蔽了类上的 setter（例如子类字段覆盖基类访问器），复制时会触发副本上的 setter，可能修改副本与基础状态共享的对象；若遮蔽的是无 setter 的 getter 或只读属性，复制会抛错。请将这类值保存在类访问器中，或改用其他键。
+复制被 `mark` 标为 `immutable` 的实例时，Mutative 保留原型及全部自有属性，包括 symbol 键和不可枚举属性。自有访问器的值会成为副本的数据属性。对于遮蔽原型上同名 setter 或只读属性的自有字段，Mutative 会直接定义该字段，避免在复制时触发原型上的 setter。
