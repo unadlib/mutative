@@ -14,7 +14,9 @@ import { releaseArrayMethods } from './array';
 import {
   getProxyDraft,
   isDraft,
+  isObject,
   isDraftable,
+  isMarkedMutable,
   isEqual,
   revokeProxy,
 } from './utils';
@@ -265,12 +267,12 @@ function finalizeReturnValue(
       if (rawReturnValue) {
         // In strict mode, drafts in the value, the value itself included,
         // are replaced before it is read.
-        if (options.strict && typeof value === 'object' && value !== null) {
-          handleReturnValue(proxyDraft ?? undefined, value, true);
+        if (options.strict && isObject(value)) {
+          handleReturnValue(proxyDraft, value, true);
         }
         returned = rawReturnValue[0];
-      } else if (typeof value === 'object' && value !== null) {
-        handleReturnValue(proxyDraft ?? undefined, value);
+      } else if (isObject(value)) {
+        handleReturnValue(proxyDraft, value);
       }
     } else {
       if (
@@ -371,13 +373,12 @@ export const makeCreator: MakeCreator = (arg) => {
     const state = draftBase ? current(base) : base;
     const draftable = isDraftable(state, _options);
     if (!draftable) {
-      if (!hasMutate || (typeof state === 'object' && state !== null)) {
+      if (!hasMutate || isObject(state)) {
         die(ErrorCode.InvalidBaseState);
       }
     }
     const finalities = createFinalities(_options);
-    const isMutable =
-      !draftable || _options.mark?.(state, dataTypes) === dataTypes.mutable;
+    const isMutable = !draftable || isMarkedMutable(_options, state);
     const draft = isMutable
       ? state
       : createDraft(state, null, undefined, finalities, _options);

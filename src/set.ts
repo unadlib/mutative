@@ -1,5 +1,5 @@
 import { ProxyDraft } from './interface';
-import { dataTypes, iteratorPrototype, iteratorSymbol } from './constant';
+import { iteratorPrototype, iteratorSymbol } from './constant';
 import { internal } from './internal';
 import {
   assertDraftActive,
@@ -7,6 +7,7 @@ import {
   getProxyDraft,
   getSetMap,
   isDraftable,
+  isMarkedMutable,
   iterateSet,
   latest,
   markChanged,
@@ -34,8 +35,7 @@ const getNextIterator =
     const key = result.value as any;
     let value = setItemValue(target, key);
     const currentDraft = getProxyDraft(value);
-    const mutable =
-      target.options.mark?.(value, dataTypes) === dataTypes.mutable;
+    const mutable = isMarkedMutable(target.options, value);
     if (target.options.strict) {
       checkReadable(key, target.options, mutable);
     }

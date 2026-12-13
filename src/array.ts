@@ -4,6 +4,7 @@ import { internal } from './internal';
 import {
   ensureShallowCopy,
   getProxyDraft,
+  isObject,
   isDraftable,
   isEqual,
   isPlainArray,
@@ -65,9 +66,7 @@ export function releaseArrayMethods(revoke: unknown[]) {
 }
 
 function canExecute(value: any) {
-  return (
-    (typeof value === 'object' && value !== null) || typeof value === 'function'
-  );
+  return isObject(value) || typeof value === 'function';
 }
 
 /**
@@ -99,7 +98,7 @@ function relativeIndex(value: any, length: number, fallback: number) {
 
 // The native-method bookkeeping of an array draft, created on first use.
 function arrayState(target: ProxyDraft) {
-  return (target.arrayState ??= {
+  return (target.arrayState ||= {
     relocated: false,
     diffStart: 0,
     diffEnd: 0,
@@ -221,7 +220,7 @@ export function arrayDraftKey(key: string | number | symbol) {
 function childAt(target: ProxyDraft, index: number) {
   return target.child !== null && target.childKey === String(index)
     ? target.child
-    : target.children?.drafts[index];
+    : target.children && target.children.drafts[index];
 }
 
 // Bookkeeping for a value placed at `index` natively, like the set trap does:
@@ -234,7 +233,7 @@ function registerAssigned(target: ProxyDraft, index: number, value: any) {
   const original = target.original;
   if (hasOwn.call(original, index) && isEqual(value, original[index])) return;
   target.assignedMap!.set(key, true);
-  if (typeof value === 'object' && value !== null) {
+  if (isObject(value)) {
     markFinalization(target, key, value);
   }
 }
@@ -371,7 +370,7 @@ function relocate(
 // draft assigned from another path, is exposed as it is.
 function removalKey(target: ProxyDraft, index: number) {
   const value = latest(target)[index];
-  if (typeof value !== 'object' || value === null) return -1;
+  if (!isObject(value)) return -1;
   if (childAt(target, index) === value) return value;
   return isDraftable(value, target.options)
     ? baseIndex(target, value, index)
@@ -442,8 +441,7 @@ function isBaseElement(target: ProxyDraft, value: object, index: number) {
  */
 export function isMovedElement(target: ProxyDraft, value: any, index: any) {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isObject(value) &&
     value !== target.original[index] &&
     baseIndex(target, value, index) !== -1
   );
@@ -469,7 +467,7 @@ function search(method: 'indexOf' | 'lastIndexOf' | 'includes') {
     if (source.length === 0) return method === 'includes' ? false : -1;
     if (canExecute(args[1])) return original.apply(self, args);
     const value = args[0];
-    if (typeof value !== 'object' || value === null) {
+    if (!isObject(value)) {
       return nativeSearch.apply(source, args);
     }
     let index: number =
@@ -570,8 +568,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
           const item = args[index + 2];
           if (!isEqual(item, value)) {
             if (
-              typeof value !== 'object' ||
-              value === null ||
+              !isObject(value) ||
               (hasOwn.call(source, at) && isBaseElement(target, value, at))
             ) {
               same = false;

@@ -25,7 +25,9 @@ import {
   getProxyDraft,
   getType,
   isEqual,
+  isObject,
   isDraftable,
+  isMarkedMutable,
   latest,
   markChanged,
   revokeProxy,
@@ -102,17 +104,15 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
     // mode reads them only in `unsafe()`, unless a getter returned a draft.
     if (
       options.strict &&
-      typeof value === 'object' &&
-      value !== null &&
-      ((own && !safeGetProxyDraft(value)) ||
-        (options.mark && options.mark(value, dataTypes) === dataTypes.mutable))
+      isObject(value) &&
+      ((own && !safeGetProxyDraft(value)) || isMarkedMutable(options, value))
     ) {
       checkReadable(value, options, true);
     }
     return value;
   }
   const value = source[key];
-  if (typeof value !== 'object' || value === null) {
+  if (!isObject(value)) {
     return value;
   }
   let markResult: any;
@@ -176,7 +176,7 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
       target.childKey = key;
     } else if (type === DraftType.Array) {
       // Keep one index per slot, even when a replaced row is drafted again.
-      const registry = (target.children ??= { indices: [], drafts: [] });
+      const registry = (target.children ||= { indices: [], drafts: [] });
       const index = childKey as number;
       if (
         index >= registry.drafts.length ||
@@ -186,7 +186,7 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
       }
       registry.drafts[index] = draft;
     } else {
-      (target.children ??= new Map()).set(key, draft);
+      (target.children ||= new Map()).set(key, draft);
     }
   }
   // !case: support for custom shallow copy function
@@ -220,7 +220,7 @@ function setTrap(
   // chain only needs to be searched for keys the source does not own.
   if (!hasOwn.call(source, key)) {
     const desc = getDescriptor(source, key);
-    if (desc?.set) {
+    if (desc && desc.set) {
       // !case: cover the case of setter
       desc.set.call(target.proxy, value);
       return true;
@@ -234,12 +234,11 @@ function setTrap(
     // the draft. The key holds its original value again unless the draft
     // was moved here from another key, in which case it is an assignment.
     target.copy![key] = value;
-    target.assignedMap = target.assignedMap ?? new Map();
     if (hasOwn.call(original, key) && isEqual(value, original[key])) {
-      target.assignedMap.delete(key);
+      if (target.assignedMap) target.assignedMap.delete(key);
     } else {
       markChanged(target);
-      target.assignedMap.set(key, true);
+      target.assignedMap!.set(key, true);
       markFinalization(target, key, value);
     }
     return true;
@@ -257,11 +256,7 @@ function setTrap(
   ensureShallowCopy(target);
   markChanged(target);
   const arrayState = target.arrayState;
-  if (
-    arrayState !== null &&
-    ((typeof value === 'object' && value !== null) ||
-      typeof value === 'function')
-  ) {
+  if (arrayState !== null && (isObject(value) || typeof value === 'function')) {
     arrayState.inert = null;
   }
   if (hasOwn.call(original, key) && isEqual(value, original[key])) {
@@ -355,9 +350,8 @@ function deletePropertyTrap(target: ProxyDraft, key: string | symbol) {
     ensureShallowCopy(target);
     markChanged(target);
     target.assignedMap!.set(key, false);
-  } else {
-    target.assignedMap = target.assignedMap ?? new Map();
-    // The original non-existent key has been deleted
+  } else if (target.assignedMap) {
+    // Deleting an added key cancels its assignment.
     target.assignedMap.delete(key);
   }
   if (target.copy) delete target.copy[key];

@@ -26,7 +26,7 @@ import { die, ErrorCode } from './error';
 // Only development builds read `containsDraft`, so production builds keep no
 // state for the warnings.
 export function handleReturnValue(
-  rootDraft: ProxyDraft<any> | undefined,
+  rootDraft: ProxyDraft | null,
   value: object,
   useRawReturn?: boolean
 ) {

@@ -1,5 +1,5 @@
 import type { ProxyDraft } from './interface';
-import { dataTypes, iteratorPrototype, iteratorSymbol } from './constant';
+import { iteratorPrototype, iteratorSymbol } from './constant';
 import { internal } from './internal';
 import { checkReadable } from './unsafe';
 import {
@@ -7,6 +7,7 @@ import {
   ensureShallowCopy,
   getProxyDraft,
   isDraftable,
+  isMarkedMutable,
   isEqual,
   latest,
   markChanged,
@@ -20,7 +21,7 @@ import {
 // function for every entry.
 function getEntry(target: ProxyDraft, key: any) {
   const value = latest(target).get(key);
-  const mutable = target.options.mark?.(value, dataTypes) === dataTypes.mutable;
+  const mutable = isMarkedMutable(target.options, value);
   if (target.options.strict) {
     checkReadable(value, target.options, mutable);
   }

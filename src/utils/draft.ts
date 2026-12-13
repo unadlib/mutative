@@ -1,8 +1,16 @@
 import { DraftType, Finalities, Mark, ProxyDraft } from '../interface';
 import { dataTypes, PROXY_DRAFT } from '../constant';
 
+export function isMarkedMutable(options: ProxyDraft['options'], value: any) {
+  return !!options.mark && options.mark(value, dataTypes) === dataTypes.mutable;
+}
+
+export function isObject(value: unknown): value is object {
+  return typeof value === 'object' && value !== null;
+}
+
 export function latest<T = any>(proxyDraft: ProxyDraft): T {
-  return proxyDraft.copy ?? proxyDraft.original;
+  return proxyDraft.copy || proxyDraft.original;
 }
 
 // The drafts of a Set draft's items and the objects it added; see `src/set.ts`.
@@ -40,9 +48,10 @@ export function isDraft(target: any) {
   return !!getProxyDraft(target);
 }
 
-export function getProxyDraft<T extends any>(value: T): ProxyDraft | null {
-  if (typeof value !== 'object') return null;
-  return (value as { [PROXY_DRAFT]: any })?.[PROXY_DRAFT];
+export function getProxyDraft(value: unknown): ProxyDraft | null {
+  return isObject(value)
+    ? (value as { [PROXY_DRAFT]: ProxyDraft })[PROXY_DRAFT]
+    : null;
 }
 
 // Like `getProxyDraft`, but returns null for a revoked draft or a Proxy that
@@ -63,7 +72,10 @@ export function assertDraftActive(target: ProxyDraft) {
 
 export function getValue<T extends object>(value: T): T {
   const proxyDraft = getProxyDraft(value);
-  if (!proxyDraft) return value;
+  return proxyDraft ? finalValue(proxyDraft) : value;
+}
+
+export function finalValue(proxyDraft: ProxyDraft) {
   // A copy also exists once a child has merely been read; an unchanged draft
   // still stands for its original, as every other finalization path decides.
   return proxyDraft.operated ? proxyDraft.copy! : proxyDraft.original;
@@ -73,14 +85,15 @@ export function getValue<T extends object>(value: T): T {
  * Check if a value is draftable
  */
 export function isDraftable(value: any, options?: { mark?: Mark<any, any> }) {
-  if (!value || typeof value !== 'object') return false;
+  if (!isObject(value)) return false;
   let markResult: any;
   return (
     Object.getPrototypeOf(value) === Object.prototype ||
     Array.isArray(value) ||
     value instanceof Map ||
     value instanceof Set ||
-    (!!options?.mark &&
+    (!!options &&
+      !!options.mark &&
       ((markResult = options.mark(value, dataTypes)) === dataTypes.immutable ||
         typeof markResult === 'function'))
   );
@@ -156,25 +169,24 @@ export function getType(target: any) {
 }
 
 export function get(target: any, key: PropertyKey) {
-  return getType(target) === DraftType.Map ? target.get(key) : target[key];
+  // Finalization and patch generation only read entries of the container.
+  // A deleted key can now expose an inherited getter.
+  return target instanceof Map
+    ? target.get(key)
+    : Object.prototype.hasOwnProperty.call(target, key)
+      ? target[key]
+      : undefined;
 }
 
 export function set(target: any, key: PropertyKey, value: any) {
-  const type = getType(target);
-  if (type === DraftType.Map) {
+  if (target instanceof Map) {
     target.set(key, value);
   } else {
     target[key] = value;
   }
 }
 
-export function isEqual(x: any, y: any) {
-  if (x === y) {
-    return x !== 0 || 1 / x === 1 / y;
-  } else {
-    return x !== x && y !== y;
-  }
-}
+export const isEqual = Object.is;
 
 // Revokes every draft of a producer without reading any of them.
 export function revokeProxy(finalities: Finalities) {

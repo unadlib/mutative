@@ -1,14 +1,26 @@
 import { DraftType, Finalities, Patches, ProxyDraft } from '../interface';
 import {
   getPath,
+  get,
   getProxyDraft,
   getValue,
+  finalValue,
   isDraft,
+  isObject,
   isDraftable,
   iterateSet,
   set,
 } from './draft';
 import { forEach } from './forEach';
+
+// Replace drafts in a Set without moving the updated items to the end.
+export function replaceSetItems(set: Set<any>, replacements: Map<any, any>) {
+  const items = Array.from(set);
+  set.clear();
+  items.forEach((item) =>
+    set.add(replacements.has(item) ? replacements.get(item) : item)
+  );
+}
 
 export function handleValue(
   target: any,
@@ -18,7 +30,7 @@ export function handleValue(
   if (
     isDraft(target) ||
     !isDraftable(target, options) ||
-    finalities.handledSet?.has(target) ||
+    (finalities.handledSet && finalities.handledSet.has(target)) ||
     Object.isFrozen(target)
   )
     return;
@@ -26,20 +38,18 @@ export function handleValue(
   let setMap: Map<any, any> | undefined;
   if (finalities.handledSet) finalities.handledSet.add(target);
   forEach(target, (key, value) => {
-    if (typeof value !== 'object' || value === null) return;
+    if (!isObject(value)) return;
     // Record the target once it holds an object, so that a value finalized
     // twice is not searched again after its drafts were replaced.
     if (!finalities.handledSet) finalities.handledSet = new Set([target]);
     const proxyDraft = getProxyDraft(value);
     if (proxyDraft) {
       // A draft where a child node has been changed, or assigned a value
-      const updatedValue =
-        proxyDraft.assignedMap?.size || proxyDraft.operated
-          ? proxyDraft.copy
-          : proxyDraft.original;
+      const updatedValue = finalValue(proxyDraft);
       // final update value
       if (isSet) {
-        (setMap ??= new Map()).set(key, updatedValue);
+        if (!setMap) setMap = new Map();
+        setMap.set(key, updatedValue);
       } else {
         set(target, key, updatedValue);
       }
@@ -47,15 +57,7 @@ export function handleValue(
       handleValue(value, finalities, options);
     }
   });
-  if (setMap) {
-    const setTarget = target as Set<any>;
-    const values = Array.from(setTarget);
-    setTarget.clear();
-    for (let index = 0; index < values.length; index += 1) {
-      const value = values[index];
-      setTarget.add(setMap.has(value) ? setMap.get(value) : value);
-    }
-  }
+  if (setMap) replaceSetItems(target, setMap);
 }
 
 export type GeneratePatches = (
@@ -111,7 +113,7 @@ export function finalizePatches(
   const shouldFinalize =
     target.operated &&
     ((target.arrayState !== null && target.arrayState.relocated) ||
-      (target.assignedMap !== undefined && target.assignedMap.size > 0)) &&
+      target.assignedMap!.size > 0) &&
     !target.finalized;
   if (shouldFinalize) {
     if (patches && inversePatches) {
@@ -145,18 +147,14 @@ export function finalizeNode(
     // if the parent is a Set draft, `setMap` is the real Set copies proxy mapping.
     const copy = parentType === DraftType.Set ? parent.setMap : parent.copy;
     const key = node.key!;
-    const isMapLike =
-      parentType === DraftType.Set || parentType === DraftType.Map;
-    const draft = isMapLike ? copy.get(key) : copy[key];
+    const draft = get(copy, key);
     // Fast path: the node is still at its own key. Otherwise another draft
     // may have been moved here, e.g. by `reverse()`, and its value is written
     // here instead.
     const proxyDraft = draft === node.proxy ? node : getProxyDraft(draft);
     if (proxyDraft) {
       // assign the updated value to the copy object
-      const updatedValue = proxyDraft.operated
-        ? proxyDraft.copy
-        : proxyDraft.original;
+      const updatedValue = finalValue(proxyDraft);
       // A draft generates its patches at its own node, after the nodes of its
       // child drafts, whose patches assume its original layout and so come
       // before its own. A draft found at another node's key generates them at
@@ -169,11 +167,7 @@ export function finalizeNode(
       else if (proxyDraft.finalities === node.finalities)
         finalizeSetValue(proxyDraft);
       // final update value
-      if (isMapLike) {
-        copy.set(key, updatedValue);
-      } else {
-        copy[key] = updatedValue;
-      }
+      set(copy, key, updatedValue);
     }
   } else {
     // !case: handle the root draft
@@ -195,28 +189,21 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
     if (!proxyDraft.callbacks) {
       proxyDraft.callbacks = [];
     }
-    const isMapLike = target.type >= DraftType.Map;
     proxyDraft.callbacks.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
-      if ((isMapLike ? copy.get(key) : copy[key]) === value) {
+      if (get(copy, key) === value) {
         // Drafts are finalized in reverse order of creation, so a target
         // created before this draft generates its patches after this callback
         // and they carry the value written here. A target created after it
         // has already generated its patches, which carry a snapshot of the
         // draft from `cloneIfNeeded()` in place of this value.
-        const updatedValue = proxyDraft.operated
-          ? proxyDraft.copy
-          : proxyDraft.original;
+        const updatedValue = finalValue(proxyDraft);
         // The drafts of a Set's own producer are done changing when it rebuilds
         // the Set; a draft of another producer may change after that.
         if (proxyDraft.finalities !== target.finalities)
           finalizeSetValue(target, true);
         // final update value
-        if (isMapLike) {
-          copy.set(key, updatedValue);
-        } else {
-          copy[key] = updatedValue;
-        }
+        set(copy, key, updatedValue);
       }
     });
     if (target.finalities.canAutoFreeze) {
@@ -226,20 +213,18 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
       }
     }
   } else if (
-    typeof value === 'object' &&
-    value !== null &&
+    isObject(value) &&
     !Object.isFrozen(value) &&
     isDraftable(value, target.options)
   ) {
     // !case: assign the non-draft value
-    const isMapLike = target.type >= DraftType.Map;
     target.finalities.draft.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
       if (
         copy &&
         target.finalities.revoke.length > 1 &&
         target.assignedMap!.get(key) &&
-        (isMapLike ? copy.get(key) : copy[key]) === value
+        get(copy, key) === value
       ) {
         handleValue(value, target.finalities, target.options);
       }
