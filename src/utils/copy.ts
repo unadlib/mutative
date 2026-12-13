@@ -213,16 +213,19 @@ function deepClone(target: any, options?: CloneOptions, inMarked = false): any {
   }
   // Keep the prototype of marked instances and the own enumerable keys
   // of plain objects, including symbols and a data property named __proto__.
-  const clone = (value: any) => deepClone(value, options, marked);
   if (plain) {
     const copy: Record<PropertyKey, any> = { ...target };
-    const visit = (key: PropertyKey) => {
-      if (isObject(copy[key])) copy[key] = clone(copy[key]);
-    };
-    Object.keys(copy).forEach(visit);
-    Object.getOwnPropertySymbols(copy).forEach(visit);
+    for (const key in copy) {
+      if (hasOwn.call(copy, key) && isObject(copy[key]))
+        copy[key] = deepClone(copy[key], options, marked);
+    }
+    for (const key of Object.getOwnPropertySymbols(copy)) {
+      if (isObject(copy[key]))
+        copy[key] = deepClone(copy[key], options, marked);
+    }
     return copy;
   }
+  const clone = (value: any) => deepClone(value, options, marked);
   if (type === DraftType.Array) return target.map(clone);
   if (type === DraftType.Map || type === DraftType.Set) {
     // Construct a subclass with its populated iterable, retaining Map keys.
