@@ -203,10 +203,9 @@ type CloneOptions = Options<any, any> & {
 
 function deepClone<T>(target: T, options?: CloneOptions, inMarked?: boolean): T;
 function deepClone(target: any, options?: CloneOptions, inMarked = false): any {
-  const plain =
-    isObject(target) && Object.getPrototypeOf(target) === Object.prototype;
-  if (!plain && !isDraftable(target, options)) return getValue(target);
-  const type = plain ? DraftType.Object : getType(target);
+  if (!isDraftable(target, options)) return getValue(target);
+  const type = getType(target);
+  const plain = Object.getPrototypeOf(target) === Object.prototype;
   const marked = inMarked || (!plain && type === DraftType.Object);
   if (marked && options) {
     const draft = options.draftKey(target);
@@ -214,15 +213,16 @@ function deepClone(target: any, options?: CloneOptions, inMarked = false): any {
   }
   // Keep the prototype of marked instances and the own enumerable keys
   // of plain objects, including symbols and a data property named __proto__.
+  const clone = (value: any) => deepClone(value, options, marked);
   if (plain) {
     const copy: Record<PropertyKey, any> = { ...target };
-    for (const key of Reflect.ownKeys(copy)) {
-      if (isObject(copy[key]))
-        copy[key] = deepClone(copy[key], options, marked);
-    }
+    const visit = (key: PropertyKey) => {
+      if (isObject(copy[key])) copy[key] = clone(copy[key]);
+    };
+    Object.keys(copy).forEach(visit);
+    Object.getOwnPropertySymbols(copy).forEach(visit);
     return copy;
   }
-  const clone = (value: any) => deepClone(value, options, marked);
   if (type === DraftType.Array) return target.map(clone);
   if (type === DraftType.Map || type === DraftType.Set) {
     // Construct a subclass with its populated iterable, retaining Map keys.
