@@ -62,9 +62,11 @@ function visitDev(target: any, subKey: any) {
   devKeys!.pop();
 }
 
-// A verified frozen input maps to true or, for a wide marked instance,
-// a template of its fields. The weak keys let old snapshots be collected.
-export const frozenData = new WeakMap<object, true | object>();
+// Data identifies a verified narrow record. CacheCopy marks a dense array
+// or a record whose width must be checked before copying it. Wide marked
+// instances may instead store a plain template. Keys are weak so that old
+// snapshots can be collected.
+export const frozenData = new WeakMap<object, FrozenData | object>();
 
 export function freezeChanges(
   state: any,
@@ -114,13 +116,13 @@ function freezeChecked(
     (node.frozenData ||
       (type >= DraftType.Map && Object.isFrozen(node.original)))
   ) {
-    // Remember roots, dense arrays, wide records and marked copies. Skip
-    // ordinary nested records so bulk edits avoid one insertion per row.
+    // A length change or an assignment past the end can expose a hole.
+    // Only remember copies whose data properties are still guaranteed.
     if (
       node.frozenData === FrozenData.CacheCopy &&
       (!node.arrayState || node.arrayState.dense !== false)
     ) {
-      frozenData.set(target, true);
+      frozenData.set(target, FrozenData.CacheCopy);
     }
     // Read the final positions of child drafts. An array operation can move
     // a child, and a later deletion can remove it from either container.

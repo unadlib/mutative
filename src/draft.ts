@@ -469,12 +469,14 @@ export function finalizeDraft<T>(
         );
         if (changes && entry.operated) {
           changes.push(entry);
-          // A move, assignment of another draft or detached patch key can
-          // leave a changed copy outside the final state.
+          // Reordering alone needs no second walk. A moved child registers
+          // a callback, and a removed one is no longer attached.
+          // A Set with no item map has no drafted or added objects to visit.
           if (
             !attached ||
-            entry.frozenData < FrozenData.Data ||
-            entry.arrayState ||
+            (entry.type === DraftType.Set
+              ? entry.setMap
+              : entry.frozenData < FrozenData.Data) ||
             entry.callbacks ||
             typeof entry.key === 'symbol' ||
             (!entry.parent && entry !== proxyDraft)

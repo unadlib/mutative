@@ -2,6 +2,7 @@ import type { ProxyDraft } from './interface';
 import { PROXY_DRAFT } from './constant';
 import { internal } from './internal';
 import {
+  frozenData,
   hasOwn,
   ensureShallowCopy,
   getProxyDraft,
@@ -117,9 +118,14 @@ function arrayState(target: ProxyDraft) {
 // hold `undefined` are checked index by index with `in`, the HasProperty check
 // of the native algorithms, which costs several times more per element once
 // many array shapes have passed through it. Elements that are `undefined` are
-// ordinary values and move natively.
+// ordinary values and move natively. A frozen array in `frozenData` already
+// passed the dense element checks. Copies that grew holes are never cached.
 function hasHoles(array: any[]) {
-  if (!arrayIncludes.call(array, undefined)) return false;
+  if (
+    (!__DEV__ && frozenData.has(array)) ||
+    !arrayIncludes.call(array, undefined)
+  )
+    return false;
   for (let index = 0; index < array.length; index += 1) {
     if (!(index in array)) return true;
   }

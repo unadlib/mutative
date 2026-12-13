@@ -578,6 +578,63 @@ test('repeated edits of wide frozen children keep additions and deletions local 
   expect(apply(second, inverse)).toEqual(first);
 });
 
+test('a frozen array can move around an edited row while its sibling Set changes', () => {
+  const { create } = mutative;
+  class Note {
+    detail = {};
+  }
+  const note = new Note();
+  const discarded = new Note();
+  // A shallow-frozen Set can hold a value that must never be inspected.
+  const opaque = new Proxy(
+    {},
+    {
+      isExtensible() {
+        throw new Error('inspected an unchanged item');
+      },
+    }
+  );
+  const options = { enableAutoFreeze: true };
+  const base = Object.freeze({
+    rows: Object.freeze([0, 1, 2].map((id) => Object.freeze({ id }))),
+    ids: Object.freeze(new Set([opaque, 0])),
+  });
+  const next = create(
+    base,
+    (draft: any) => {
+      draft.rows[1].note = note;
+      draft.rows.reverse();
+      draft.ids.delete(0);
+      draft.ids.add(2);
+    },
+    options
+  );
+  expect(next.rows.map((row) => row.id)).toEqual([2, 1, 0]);
+  expect(Object.isFrozen(next.rows[1])).toBe(true);
+  expect(Object.isFrozen(note.detail)).toBe(true);
+  expect(next.ids.has(opaque)).toBe(true);
+  expect(next.ids.has(2)).toBe(true);
+  expect(Object.isFrozen(next.ids)).toBe(true);
+  expect(() => (next.ids as Set<unknown>).add(3)).toThrow();
+  expect(base.ids.has(0)).toBe(true);
+  expect(base.ids.has(2)).toBe(false);
+
+  const last = create(
+    next,
+    (draft: any) => {
+      draft.rows[0].note = discarded;
+      draft.rows.shift();
+      draft.ids.delete(2);
+    },
+    options
+  );
+  expect(last.rows[0]).toBe(next.rows[1]);
+  expect(Object.isFrozen(discarded)).toBe(false);
+  expect(Object.isFrozen(discarded.detail)).toBe(false);
+  expect(last.ids.has(opaque)).toBe(true);
+  expect(last.ids.has(2)).toBe(false);
+});
+
 test('a frozen array can expose a new inherited getter through a hole', () => {
   const { create } = mutative;
   const options = { enableAutoFreeze: true };

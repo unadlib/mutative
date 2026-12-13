@@ -70,7 +70,8 @@ function copyObject(
   node?: ProxyDraft
 ) {
   if (!__DEV__ && node && node.finalities.canAutoFreeze) {
-    let data = frozenData.get(original);
+    const previous = frozenData.get(original);
+    let data = previous;
     if (!data && Object.isFrozen(original)) {
       const keys = Reflect.ownKeys(original);
       if (
@@ -80,26 +81,36 @@ function copyObject(
         })
       ) {
         data =
-          strict && keys.length > SPREAD_KEY_LIMIT ? { ...original } : true;
+          keys.length <= SPREAD_KEY_LIMIT
+            ? FrozenData.Data
+            : strict
+              ? { ...original }
+              : FrozenData.CacheCopy;
         frozenData.set(original, data);
       }
     }
     if (data) {
+      // Carry the check forward along a chain of edits. For a narrow
+      // record, skip caching each new branch of a reused input or each
+      // sibling in a bulk edit. The original stays verified either way.
       node.frozenData =
-        node.parent && !strict ? FrozenData.Data : FrozenData.CacheCopy;
-      if (data !== true)
+        data === FrozenData.Data &&
+        (previous || (node.parent && node.parent.children))
+          ? FrozenData.Data
+          : FrozenData.CacheCopy;
+      if (isObject(data))
         return Object.setPrototypeOf(
           { ...data },
           Object.getPrototypeOf(original)
         );
       if (strict)
         return { __proto__: Object.getPrototypeOf(original), ...original };
+      if (data === FrozenData.Data) return { ...original };
     }
   }
   if (strict) return strictCopy(original);
   const keys = Object.keys(original);
   if (keys.length <= SPREAD_KEY_LIMIT) return { ...original };
-  if (node && node.frozenData) node.frozenData = FrozenData.CacheCopy;
   // Fill the dictionary without a prototype, so inherited setters (including
   // __proto__) cannot intercept a key or create untracked child properties.
   const copy = Object.create(null);
@@ -162,7 +173,7 @@ function copyLockedArray(original: any[], node?: ProxyDraft) {
         if (!desc) dense = false;
       }
       if (i === original.length) {
-        if (dense) frozenData.set(original, true);
+        if (dense) frozenData.set(original, FrozenData.CacheCopy);
         node.frozenData = dense ? FrozenData.CacheCopy : FrozenData.Sparse;
       }
     }
