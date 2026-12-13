@@ -281,8 +281,9 @@ function markRange(target: ProxyDraft, from: number, to: number) {
  * index holds a hole, and an assigned value is handed out as it is.
  */
 export function resized(target: ProxyDraft, previous: number) {
-  const state = target.arrayState;
-  if (state !== null) state.dense = null;
+  // The new gap may expose inherited indices. Keep this draft off the
+  // dense fast paths, even if the recipe fills the gap later.
+  arrayState(target).dense = false;
   const end = Math.min(target.copy!.length, target.original.length);
   if (previous < end) markRange(target, previous, end);
 }

@@ -140,6 +140,7 @@ export function finalizeNode(
   inversePatches?: Patches
 ) {
   const parent = node.parent;
+  let attached = !parent;
   // A Set draft gives its items their final values before it generates its
   // patches, and also when it left its key: it then reaches its new place as
   // a value, through a callback or a value assigned there.
@@ -153,7 +154,8 @@ export function finalizeNode(
     // Fast path: the node is still at its own key. Otherwise another draft
     // may have been moved here, e.g. by `reverse()`, and its value is written
     // here instead.
-    const proxyDraft = draft === node.proxy ? node : getProxyDraft(draft);
+    attached = draft === node.proxy;
+    const proxyDraft = attached ? node : getProxyDraft(draft);
     if (proxyDraft) {
       // assign the updated value to the copy object
       const updatedValue = finalValue(proxyDraft);
@@ -182,6 +184,7 @@ export function finalizeNode(
       callbacks[index](patches, inversePatches);
     }
   }
+  return attached;
 }
 
 export function markFinalization(target: ProxyDraft, key: any, value: any) {

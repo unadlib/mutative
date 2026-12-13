@@ -1,4 +1,9 @@
-import { DraftType, type Options, type ProxyDraft } from '../interface';
+import {
+  DraftType,
+  FrozenData,
+  type Options,
+  type ProxyDraft,
+} from '../interface';
 import { dataTypes } from '../constant';
 import {
   getType,
@@ -8,6 +13,7 @@ import {
   isDraftable,
   iterateSet,
 } from './draft';
+import { frozenData } from './deepFreeze';
 import { hasOwn, isPlainArray } from './proto';
 import { die, ErrorCode } from '../error';
 
@@ -55,42 +61,49 @@ const propIsEnum = Object.prototype.propertyIsEnumerable;
  */
 const SPREAD_KEY_LIMIT = 128;
 
-function copyPlainObject(original: any) {
-  const keys = Object.keys(original);
-  if (keys.length <= SPREAD_KEY_LIMIT) {
-    // Own enumerable string and symbol keys, like the loop below.
-    return { ...original };
+// A frozen enumerable data property cannot become an accessor. Cache the
+// keys of wide inputs as well, so repeated edits need no second enumeration.
+
+function copyObject(original: any, strict: boolean, node?: ProxyDraft) {
+  let wide: PropertyKey[] | undefined;
+  if (!__DEV__ && node && node.finalities.canAutoFreeze) {
+    let data = frozenData.get(original);
+    if (!data && Object.isFrozen(original)) {
+      const keys = Reflect.ownKeys(original);
+      if (
+        keys.every((key) => {
+          const desc = Reflect.getOwnPropertyDescriptor(original, key)!;
+          return desc.enumerable && 'value' in desc;
+        })
+      ) {
+        data = keys.length > SPREAD_KEY_LIMIT ? keys : true;
+        frozenData.set(original, data);
+      }
+    }
+    if (data) {
+      node.frozenData = FrozenData.Data;
+      if (data !== true) wide = data;
+      else if (strict)
+        return { __proto__: Object.getPrototypeOf(original), ...original };
+    }
   }
-  const copy: Record<string | symbol, any> = {};
-  // Deleting a property that is not the last one switches the object to
-  // dictionary mode, so the wide copy inserts in constant time per key.
-  copy.a = 1;
-  copy.b = 1;
-  delete copy.a;
-  delete copy.b;
+  if (strict && !wide) return strictCopy(original);
+  const keys = wide || Object.keys(original);
+  if (keys.length <= SPREAD_KEY_LIMIT) return { ...original };
+  // Fill the dictionary without a prototype, so inherited setters (including
+  // __proto__) cannot intercept a key or create untracked child properties.
+  const copy = Object.create(null);
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index];
-    if (key === '__proto__') {
-      // An own `__proto__` key (e.g. from JSON.parse) must stay a data
-      // property instead of changing the copy's prototype.
-      Object.defineProperty(copy, key, {
-        value: original[key],
-        writable: true,
-        enumerable: true,
-        configurable: true,
-      });
-    } else {
-      copy[key] = original[key];
-    }
+    copy[key] = original[key];
   }
-  const symbols = Object.getOwnPropertySymbols(original);
-  for (let index = 0; index < symbols.length; index += 1) {
-    const key = symbols[index];
-    if (propIsEnum.call(original, key)) {
-      copy[key] = original[key];
+  if (!wide)
+    for (const key of Object.getOwnPropertySymbols(original)) {
+      if (propIsEnum.call(original, key)) {
+        copy[key] = original[key];
+      }
     }
-  }
-  return copy;
+  return Object.setPrototypeOf(copy, Object.getPrototypeOf(original));
 }
 
 // Copies an array with `concat`, which keeps holes and creates the copy
@@ -115,7 +128,7 @@ const arrayIteratorNext = arrayIterator.next;
  * replaced, and any holes it turned into `undefined` are restored from the
  * original.
  */
-function copyLockedArray(original: any[]) {
+function copyLockedArray(original: any[], node?: ProxyDraft) {
   if (
     Array.prototype[Symbol.iterator] !== arrayValues ||
     arrayIterator.next !== arrayIteratorNext ||
@@ -125,6 +138,26 @@ function copyLockedArray(original: any[]) {
     return concatCopy(original);
   }
   const copy = [...original];
+  if (!__DEV__ && node) {
+    if (frozenData.has(original)) {
+      node.frozenData = FrozenData.Data;
+      return copy;
+    }
+    if (Object.isFrozen(original)) {
+      let dense = true;
+      let i = 0;
+      for (; i < original.length; i++) {
+        const desc = Reflect.getOwnPropertyDescriptor(original, i);
+        // A getter or inherited element can yield a fresh value on each copy.
+        if (desc ? desc.get : i in original) break;
+        if (!desc) dense = false;
+      }
+      if (i === original.length) {
+        if (dense) frozenData.set(original, true);
+        node.frozenData = dense ? FrozenData.Data : FrozenData.Sparse;
+      }
+    }
+  }
   const firstUndefined = copy.indexOf(undefined);
   if (firstUndefined === -1) return copy;
   for (let index = firstUndefined; index < original.length; index += 1) {
@@ -140,13 +173,17 @@ export function copyCollection(target: any, iterable: Iterable<any>) {
   return new (Object.getPrototypeOf(target).constructor)(iterable);
 }
 
-export function shallowCopy(original: any, options?: Options<any, any>) {
+export function shallowCopy(
+  original: any,
+  options?: Options<any, any>,
+  node?: ProxyDraft
+) {
   let markResult: any;
   if (Array.isArray(original)) {
     // With auto-freeze, the arrays of a state are frozen; otherwise checking
     // for that would cost more than it saves.
     return options && options.enableAutoFreeze && !Object.isExtensible(original)
-      ? copyLockedArray(original)
+      ? copyLockedArray(original, node)
       : concatCopy(original);
   } else if (original instanceof Set) {
     if (Object.getPrototypeOf(original) !== Set.prototype) {
@@ -172,7 +209,7 @@ export function shallowCopy(original: any, options?: Options<any, any>) {
     markResult !== dataTypes.mutable
   ) {
     if (markResult === dataTypes.immutable) {
-      return strictCopy(original);
+      return copyObject(original, true, node);
     } else if (typeof markResult === 'function') {
       if (__DEV__ && (options.enablePatches || options.enableAutoFreeze)) {
         throw new Error(
@@ -186,7 +223,7 @@ export function shallowCopy(original: any, options?: Options<any, any>) {
     typeof original === 'object' &&
     Object.getPrototypeOf(original) === Object.prototype
   ) {
-    return copyPlainObject(original);
+    return copyObject(original, false, node);
   } else {
     die(ErrorCode.InvalidMark);
   }
@@ -194,7 +231,7 @@ export function shallowCopy(original: any, options?: Options<any, any>) {
 
 export function ensureShallowCopy(target: ProxyDraft) {
   if (target.copy) return;
-  target.copy = shallowCopy(target.original, target.options)!;
+  target.copy = shallowCopy(target.original, target.options, target)!;
 }
 
 type CloneOptions = Options<any, any> & {

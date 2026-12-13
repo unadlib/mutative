@@ -7,6 +7,14 @@ export const enum DraftType {
   Set,
 }
 
+// Whether a copy can reuse the freeze status of unchanged fields. Holes
+// can expose inherited values, so a sparse array must be checked again.
+export const enum FrozenData {
+  Unknown,
+  Data,
+  Sparse,
+}
+
 export const Operation = {
   Remove: 'remove',
   Replace: 'replace',
@@ -64,6 +72,7 @@ export interface Finalities {
 export interface ProxyDraft<T = any> {
   type: DraftType;
   operated: boolean;
+  frozenData: FrozenData;
   finalized: boolean;
   original: T;
   copy: T | null;

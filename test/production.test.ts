@@ -274,6 +274,355 @@ test('with auto-freeze, a frozen returned value is not searched', () => {
   expect(reads).toBe(2);
 });
 
+test.each([false, true])(
+  'auto-freeze ignores discarded copies (frozen base %s)',
+  (frozen) => {
+    const { create } = mutative;
+    const options = { enableAutoFreeze: true };
+    const base: any = {
+      box: { child: {} },
+      rows: [{}, {}],
+      map: new Map([['a', {}]]),
+      set: new Set([{}]),
+    };
+    if (frozen) create(base, () => {}, options);
+    const discarded = [new Map(), {}, {}, {}];
+    const kept = { value: {} };
+    const next = create(
+      base,
+      (draft: any) => {
+        draft.box.child.cache = discarded[0];
+        delete draft.box;
+        draft.rows[0].cache = discarded[1];
+        draft.rows[1].cache = kept;
+        draft.rows.shift();
+        draft.map.get('a').cache = discarded[2];
+        draft.map.delete('a');
+        const item = [...draft.set][0];
+        item.cache = discarded[3];
+        draft.set.delete(item);
+      },
+      options
+    );
+    expect(next.rows[0].cache).toBe(kept);
+    expect(Object.isFrozen(next.rows[0])).toBe(true);
+    expect(Object.isFrozen(kept.value)).toBe(true);
+    expect(discarded.map(Object.isFrozen)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  }
+);
+
+test('auto-freeze follows a modified draft moved out of a deleted branch', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  const base: any = create({ box: { item: {} } }, () => {}, options);
+  const retained = { nested: {} };
+  const next = create(
+    base,
+    (draft: any) => {
+      draft.box.item.added = retained;
+      draft.kept = { moved: draft.box.item };
+      delete draft.box;
+    },
+    options
+  );
+  expect(next.kept.moved.added).toBe(retained);
+  expect(Object.isFrozen(next.kept.moved)).toBe(true);
+  expect(Object.isFrozen(retained.nested)).toBe(true);
+});
+
+test('auto-freeze follows only surviving children of a wide frozen object', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  const key = Symbol('shadowed');
+  const base: any = { a: { n: 0 }, b: { n: 1 }, [key]: { n: 2 } };
+  for (let i = 0; i < 200; i++) base[i] = { n: i };
+  Object.freeze(base);
+  const first = create(
+    base,
+    (draft: any) => {
+      draft.a.n++;
+    },
+    options
+  );
+  const discarded = {};
+  const added = { nested: {} };
+  let calls = 0;
+  // An own field shadows the setter while copying. Deleting the field must
+  // not invoke the getter when finalizing the child or generating patches.
+  // eslint-disable-next-line no-extend-native
+  Object.defineProperty(Object.prototype, key, {
+    configurable: true,
+    get() {
+      calls++;
+    },
+    set() {
+      calls++;
+    },
+  });
+  try {
+    const [next, patches] = create(
+      first,
+      (draft: any) => {
+        draft.a.n++;
+        draft.b.n++;
+        draft[key].extra = discarded;
+        delete draft[key];
+        draft.added = added;
+      },
+      { ...options, enablePatches: true }
+    );
+    expect(calls).toBe(0);
+    expect(patches).toContainEqual({ op: 'remove', path: [key] });
+    expect(Object.getPrototypeOf(next)).toBe(Object.prototype);
+    expect(next.a.n).toBe(2);
+    expect(next.b.n).toBe(2);
+    expect(Object.isFrozen(next.a)).toBe(true);
+    expect(Object.isFrozen(next.b)).toBe(true);
+    expect(Object.isFrozen(added.nested)).toBe(true);
+    expect(Object.isFrozen(discarded)).toBe(false);
+    expect(Object.isFrozen(next[0])).toBe(false);
+  } finally {
+    Reflect.deleteProperty(Object.prototype, key);
+  }
+});
+
+test.each([0, 200])(
+  'auto-freeze freezes a getter value materialized by copying a frozen object with %i extra fields',
+  (width) => {
+    const { create } = mutative;
+    const options = { enableAutoFreeze: true };
+    let reads = 0;
+    const base = create(
+      {
+        ...Object.fromEntries(Array.from({ length: width }, (_, i) => [i, i])),
+        count: 0,
+        get config() {
+          reads++;
+          return { nested: {} };
+        },
+      },
+      () => {},
+      options
+    );
+    reads = 0;
+    const next = create(
+      base,
+      (draft) => {
+        draft.count++;
+      },
+      options
+    );
+    expect(next.config).toBe(next.config);
+    expect(reads).toBe(1);
+    expect(Object.isFrozen(next.config.nested)).toBe(true);
+  }
+);
+
+test('auto-freeze handles a fresh value copied from a frozen array index', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  let reads = 0;
+  const rows = [0, { nested: {} }];
+  Object.defineProperty(rows, 1, {
+    enumerable: true,
+    get() {
+      reads++;
+      return { nested: {} };
+    },
+  });
+  const base = create(rows, () => {}, options);
+  reads = 0;
+  const next = create(
+    base,
+    (draft) => {
+      draft[0] = 1;
+    },
+    options
+  );
+  expect(reads).toBe(1);
+  expect(Object.isFrozen((next[1] as { nested: object }).nested)).toBe(true);
+});
+
+test.each(['object', 'array'])(
+  'freezing a copied getter ignores untouched proxies in a frozen %s',
+  (kind) => {
+    const { create } = mutative;
+    const untouched = new Proxy(
+      {},
+      {
+        isExtensible() {
+          throw new Error('untouched sibling was inspected');
+        },
+      }
+    );
+    let reads = 0;
+    const base: any =
+      kind === 'array' ? [0, untouched] : { 0: 0, 1: untouched };
+    Object.defineProperty(base, 2, {
+      enumerable: true,
+      get() {
+        reads++;
+        return { nested: {} };
+      },
+    });
+    Object.freeze(base);
+    for (let i = 0; i < 2; i++) {
+      const next = create(
+        base,
+        (draft: any) => {
+          draft[0]++;
+        },
+        { enableAutoFreeze: true }
+      );
+      expect(next[0]).toBe(1);
+      expect(next[1]).toBe(untouched);
+      expect(Object.isFrozen(next[2].nested)).toBe(true);
+    }
+    expect(reads).toBe(2);
+  }
+);
+
+test.each([4, 200])(
+  'repeated edits of a frozen marked instance preserve its %i own fields and prototype',
+  (width) => {
+    const { create } = mutative;
+    const key = Symbol('value');
+    let writes = 0;
+    class Row {
+      [name: PropertyKey]: any;
+      set field0(_value: unknown) {
+        writes++;
+      }
+      total() {
+        return this.field0 + this.field1;
+      }
+    }
+    const base = new Row();
+    for (let i = 0; i < width; i++) {
+      Object.defineProperty(base, `field${i}`, { value: i, enumerable: true });
+    }
+    Object.defineProperty(base, '__proto__', {
+      value: 'own',
+      enumerable: true,
+    });
+    base[key] = { id: 42 };
+    Object.freeze(base);
+    let prev = base;
+    for (let i = 0; i < 3; i++) {
+      const source = i < 2 ? base : prev;
+      const next = create(
+        source,
+        (draft) => {
+          draft.field1++;
+          draft.extra = { nested: {} };
+        },
+        {
+          enableAutoFreeze: true,
+          mark: (value, types) =>
+            value instanceof Row ? types.immutable : undefined,
+        }
+      );
+      expect(Object.getPrototypeOf(next)).toBe(Row.prototype);
+      expect(Object.getOwnPropertyDescriptor(next, '__proto__')?.value).toBe(
+        'own'
+      );
+      expect(next[key]).toBe(base[key]);
+      expect(next.total()).toBe(source.total() + 1);
+      expect(Object.isFrozen(next.extra.nested)).toBe(true);
+      expect(writes).toBe(0);
+      prev = next;
+    }
+    expect(base.total()).toBe(1);
+  }
+);
+
+test('a frozen array can expose a new inherited getter through a hole', () => {
+  const { create } = mutative;
+  const options = { enableAutoFreeze: true };
+  const length = Array.prototype.length;
+  const index = length + 256;
+  const rows = create(
+    Object.freeze([0]),
+    (draft) => {
+      draft.length = index + 1;
+    },
+    options
+  );
+  // A previous edit must not qualify this sparse array as all data.
+  const edit = (draft: number[]) => {
+    draft[0]++;
+  };
+  create(rows, edit, options);
+  let reads = 0;
+  let item: any;
+  try {
+    // eslint-disable-next-line no-extend-native
+    Object.defineProperty(Array.prototype, index, {
+      configurable: true,
+      get() {
+        reads++;
+        return { nested: {} };
+      },
+    });
+    const next = create(rows, edit, options);
+    item = next[index];
+  } finally {
+    // Restoring the original length also removes the temporary getter.
+    // eslint-disable-next-line no-extend-native
+    Array.prototype.length = length;
+  }
+  expect(reads).toBe(1);
+  expect(Object.isFrozen(item.nested)).toBe(true);
+});
+
+test('auto-freeze visits moved, changed rows without freezing untouched values of a shallow-frozen array', () => {
+  const { create } = mutative;
+  const untouched = { n: 1 };
+  const discarded = {};
+  const first = {};
+  const second = {};
+  const base = Object.freeze([{}, untouched, {}, {}]);
+  const next = create(
+    base,
+    (draft: any) => {
+      draft[0].child = discarded;
+      draft[2].child = first;
+      draft[3].child = second;
+      draft.shift();
+      draft.reverse();
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(next[2]).toBe(untouched);
+  expect(Object.isFrozen(untouched)).toBe(false);
+  expect(Object.isFrozen(discarded)).toBe(false);
+  expect((next[0] as any).child).toBe(second);
+  expect((next[1] as any).child).toBe(first);
+  expect(Object.isFrozen(first)).toBe(true);
+  expect(Object.isFrozen(second)).toBe(true);
+});
+
+test('changing an entry of a shallow-frozen Map leaves its existing key untouched', () => {
+  const { create } = mutative;
+  const key = {};
+  const base = Object.freeze(new Map([[key, { n: 1 }]]));
+  const next = create(
+    base,
+    (draft) => {
+      draft.get(key)!.n++;
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(Object.isFrozen(key)).toBe(false);
+  expect(next.get(key)!.n).toBe(2);
+  expect(Object.isFrozen(next.get(key))).toBe(true);
+});
+
 test('selective production auto-freeze skips untouched frozen siblings and freezes all modified branches', () => {
   const { create } = mutative;
   const options = { enableAutoFreeze: true };

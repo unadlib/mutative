@@ -1,8 +1,9 @@
-import { DraftType, ProxyDraft } from '../interface';
-import { getType, isDraft, setItemValue } from './draft';
+import { DraftType, FrozenData, ProxyDraft } from '../interface';
+import { get, isObject, getType, isDraft, setItemValue } from './draft';
+
 import { die, ErrorCode } from '../error';
 
-const propIsEnum = Object.prototype.propertyIsEnumerable;
+type Copies = Map<object, ProxyDraft>;
 
 function throwFrozenError() {
   die(ErrorCode.CannotModifyFrozenObject);
@@ -13,8 +14,7 @@ function throwFrozenError() {
 // buffer) are left as they are.
 function canFreeze(value: any) {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isObject(value) &&
     !Object.isFrozen(value) &&
     !isDraft(value) &&
     !ArrayBuffer.isView(value)
@@ -28,7 +28,7 @@ let devKeys: any[] | undefined;
 // values it holds, so meeting it again while they are walked finds a circular
 // reference. Functions are left as they are, as production builds leave them.
 function visitDev(target: any, subKey: any) {
-  if (typeof target !== 'object' || target === null) return;
+  if (!isObject(target)) return;
   // A cycle is an object that holds itself through its values. The copy of a
   // changed draft is a different object from its original, so a copy that
   // holds its original, as `draft.prev = original(draft)` makes it, is no
@@ -62,7 +62,43 @@ function visitDev(target: any, subKey: any) {
   devKeys!.pop();
 }
 
-function freezeChecked(target: any, node?: ProxyDraft) {
+// Frozen data fields cannot become accessors. Reuse their status across
+// producers without retaining any snapshot.
+export const frozenData = new WeakMap<object, true | PropertyKey[]>();
+
+export function freezeChanges(
+  state: any,
+  changes: ProxyDraft[],
+  direct: boolean
+) {
+  if (direct) {
+    // Every modified child stayed at its key. Finalization gave us the
+    // children before their parents, so no index or second walk is needed.
+    for (const node of changes) freezeChecked(node.copy, undefined, node);
+    return;
+  }
+  const copies: Copies = new Map();
+  for (const node of changes) {
+    copies.set(node.copy, node);
+    // A Map or Set may hold a changed child without assigning it. Only
+    // update the assignment log after patch generation has finished.
+    const { parent, key } = node;
+    if (
+      parent &&
+      parent.type >= DraftType.Map &&
+      !parent.assignedMap!.has(key)
+    ) {
+      parent.assignedMap!.set(key, true);
+    }
+  }
+  deepFreeze(state, copies);
+}
+
+function freezeChecked(
+  target: any,
+  copies?: Copies,
+  node = !__DEV__ && copies && copies.get(target)
+) {
   const type = node ? node.type : getType(target);
   // Like other objects, a Map or Set is frozen before its contents, so that a
   // later freeze skips it and a circular reference ends the walk. Freezing
@@ -73,90 +109,79 @@ function freezeChecked(target: any, node?: ProxyDraft) {
     target.add = target.clear = target.delete = throwFrozenError;
   }
   Object.freeze(target);
-  // Production auto-freeze: when a draft's original was already frozen, only
-  // values assigned into the copy can be unfrozen, so unchanged siblings and
-  // untouched elements are never walked.
-  if (!__DEV__ && node && Object.isFrozen(node.original)) {
-    const assigned = node.assignedMap!;
-    if (assigned.size > 0) {
-      assigned.forEach((isAssigned, key) => {
-        if (!isAssigned) return;
+  if (
+    node &&
+    (node.frozenData ||
+      (type >= DraftType.Map && Object.isFrozen(node.original)))
+  ) {
+    // Keep the result and its dense arrays ready for the next edit. Avoid
+    // a weak collection insertion per row during a bulk update.
+    if (
+      (!node.parent || type === DraftType.Array) &&
+      node.frozenData === FrozenData.Data &&
+      (!node.arrayState || node.arrayState.dense !== false)
+    ) {
+      frozenData.set(target, true);
+    }
+    // Read the final positions of child drafts. An array operation can move
+    // a child, and a later deletion can remove it from either container.
+    const visit = (key: PropertyKey) => {
+      if (typeof key === 'symbol') return;
+      const value = get(target, key);
+      if (copies!.has(value)) deepFreeze(value, copies);
+    };
+    if (copies && node.child) visit(node.childKey);
+    const children = node.children;
+    if (copies && children) {
+      for (const key of children.indices || children.keys()) visit(key);
+    }
+    if (node.assignedMap!.size)
+      node.assignedMap!.forEach((assigned, key) => {
+        if (!assigned) return;
         if (type === DraftType.Map) {
-          deepFreeze(key);
-          deepFreeze(target.get(key));
+          if (!node.original.has(key)) deepFreeze(key, copies);
+          deepFreeze(target.get(key), copies);
         } else if (type === DraftType.Set) {
-          // Membership comes first, so an item that the copy no longer holds
-          // is never inspected.
           const item = setItemValue(node, key);
-          if (target.has(item) && canFreeze(item)) freezeChecked(item);
-        } else if (
-          type === DraftType.Array ||
-          (typeof key === 'string' && propIsEnum.call(target, key))
-        ) {
-          deepFreeze(target[key]);
+          if (target.has(item)) deepFreeze(item, copies);
+        } else if (typeof key === 'string') {
+          deepFreeze(get(target, key), copies);
         }
       });
-    }
     return;
   }
-  switch (type) {
-    case DraftType.Map:
-      for (const [key, value] of target) {
-        if (__DEV__) {
-          visitDev(key, key);
-          visitDev(value, key);
-        } else {
-          deepFreeze(key);
-          deepFreeze(value);
-        }
-      }
-      break;
-    case DraftType.Set:
-      for (const value of target) {
-        if (__DEV__) {
-          visitDev(value, value);
-        } else {
-          deepFreeze(value);
-        }
-      }
-      break;
-    case DraftType.Array:
-      for (let index = 0; index < target.length; index += 1) {
-        if (__DEV__) {
-          visitDev(target[index], index);
-        } else {
-          deepFreeze(target[index]);
-        }
-      }
-      break;
-    default: {
-      // ignore non-enumerable or symbol properties
-      const names = Object.keys(target);
-      for (let index = 0; index < names.length; index += 1) {
-        if (__DEV__) {
-          const name = names[index];
-          visitDev(target[name], name);
-        } else {
-          deepFreeze(target[names[index]]);
-        }
-      }
+  const frozen = node && Object.isFrozen(node.original);
+  const visit = (value: any, key: any) => {
+    if (__DEV__) visitDev(value, key);
+    // A getter can produce a fresh value when a frozen object is copied.
+    // Check the original descriptor first, without invoking the getter again
+    // or inspecting an untouched value through its proxy.
+    else if (
+      !frozen ||
+      (isObject(value) &&
+        Reflect.getOwnPropertyDescriptor(node.original, key)?.value !== value)
+    ) {
+      deepFreeze(value, copies);
     }
+  };
+  if (type === DraftType.Map) {
+    for (const [key, value] of target) {
+      visit(key, key);
+      visit(value, key);
+    }
+  } else if (type === DraftType.Set) {
+    for (const value of target) visit(value, value);
+  } else if (type === DraftType.Array) {
+    for (let index = 0; index < target.length; index++)
+      visit(target[index], index);
+  } else {
+    for (const key of Object.keys(target)) visit(target[key], key);
   }
 }
 
-/**
- * Production auto-freeze: freeze each modified draft copy in bottom-up order.
- */
-export function freezeDraftCopies(drafts: ProxyDraft[]) {
-  for (let i = 0; i < drafts.length; i += 1) {
-    const node = drafts[i];
-    if (canFreeze(node.copy)) freezeChecked(node.copy, node);
-  }
-}
-
-export function deepFreeze(target: any) {
+export function deepFreeze(target: any, copies?: Copies) {
+  if (!canFreeze(target)) return;
   if (__DEV__) {
-    if (!canFreeze(target)) return;
     const prevStack = devStack;
     const prevKeys = devKeys;
     devStack = [target];
@@ -167,7 +192,7 @@ export function deepFreeze(target: any) {
       devStack = prevStack;
       devKeys = prevKeys;
     }
-    return;
+  } else {
+    freezeChecked(target, copies);
   }
-  if (canFreeze(target)) freezeChecked(target);
 }

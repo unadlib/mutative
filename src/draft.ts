@@ -1,5 +1,6 @@
 import {
   DraftType,
+  FrozenData,
   Finalities,
   ProxyDraft,
   Options,
@@ -20,8 +21,8 @@ import { internal } from './internal';
 import {
   hasOwn,
   deepFreeze,
+  freezeChanges,
   ensureShallowCopy,
-  freezeDraftCopies,
   getDescriptor,
   getProxyDraft,
   getType,
@@ -35,6 +36,7 @@ import {
   revokeProxy,
   markFinalization,
   finalizeNode,
+  finalValue,
   safeGetProxyDraft,
 } from './utils';
 import { checkReadable } from './unsafe';
@@ -369,6 +371,7 @@ export function createDraft<T extends object>(
     type,
     finalized: false,
     operated: false,
+    frozenData: FrozenData.Unknown,
     parent: parentDraft,
     key,
     original,
@@ -443,65 +446,63 @@ export function finalizeDraft<T>(
   if (__DEV__ && proxyDraft?.options.strict && !unchangedDraftsWarned) {
     warnUnchangedDrafts(finalities);
   }
-  const original = proxyDraft?.original ?? result;
+  const original = proxyDraft ? proxyDraft.original : result;
   const { patches, inversePatches } = finalities;
-  let toFreeze: ProxyDraft[] | undefined;
-  if (proxyDraft?.operated && !hasReturnedValue) {
+  let changes: ProxyDraft[] | undefined;
+  let direct = true;
+  if (proxyDraft && proxyDraft.operated && !hasReturnedValue) {
     const list = finalities.draft;
-    if (!__DEV__ && finalities.canAutoFreeze) toFreeze = [];
+    if (!__DEV__ && finalities.canAutoFreeze) changes = [];
     while (list.length > 0) {
       const entry = list.pop()!;
       if (typeof entry === 'function') {
+        direct = false;
         entry(patches, inversePatches);
       } else {
-        finalizeNode(entry, generatePatches, patches, inversePatches);
-        if (toFreeze && entry.operated) toFreeze.push(entry);
+        const attached = finalizeNode(
+          entry,
+          generatePatches,
+          patches,
+          inversePatches
+        );
+        if (changes && entry.operated) {
+          changes.push(entry);
+          // A move, assignment of another draft or detached patch key can
+          // leave a changed copy outside the final state.
+          if (
+            !attached ||
+            entry.frozenData !== FrozenData.Data ||
+            entry.arrayState ||
+            entry.callbacks ||
+            typeof entry.key === 'symbol' ||
+            (!entry.parent && entry !== proxyDraft)
+          )
+            direct = false;
+        }
       }
     }
   }
   const state = hasReturnedValue
     ? returnedValue
     : proxyDraft
-      ? proxyDraft.operated
-        ? proxyDraft.copy
-        : proxyDraft.original
+      ? finalValue(proxyDraft)
       : result;
   if (proxyDraft) {
     revokeProxy(finalities);
   }
   if (finalities.canAutoFreeze) {
-    if (toFreeze) {
-      freezeDraftCopies(toFreeze);
-    } else {
-      deepFreeze(state);
-    }
+    if (changes) freezeChanges(state, changes, direct);
+    else deepFreeze(state);
   }
   if (!options.enablePatches) {
     return state;
   }
+  if (!hasReturnedValue) return [state, patches, inversePatches];
   const pathAsArray =
-    typeof options.enablePatches === 'object'
-      ? (options.enablePatches.pathAsArray ?? true)
-      : true;
-  return [
-    state,
-    patches && hasReturnedValue
-      ? [
-          {
-            op: Operation.Replace,
-            path: pathAsArray ? [] : '',
-            value: returnedValue,
-          },
-        ]
-      : patches,
-    inversePatches && hasReturnedValue
-      ? [
-          {
-            op: Operation.Replace,
-            path: pathAsArray ? [] : '',
-            value: original,
-          },
-        ]
-      : inversePatches,
+    typeof options.enablePatches !== 'object' ||
+    options.enablePatches.pathAsArray !== false;
+  const replacement = (value: unknown) => [
+    { op: Operation.Replace, path: pathAsArray ? [] : '', value },
   ];
+  return [state, replacement(state), replacement(original)];
 }
