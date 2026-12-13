@@ -2,6 +2,60 @@
 import { apply, create, current, isDraft } from '../src';
 
 describe('draft fast paths keep the original semantics', () => {
+  test('Map methods keep their receiver when extracted or passed as callbacks', () => {
+    const base = new Map([[1, 'one']]);
+    let read!: typeof base.get;
+    const [next, patches, inverse] = create(
+      base,
+      (draft) => {
+        const { get, has, set, entries } = draft;
+        read = get;
+        expect([1, 2].map(get)).toEqual(['one', undefined]);
+        expect([1, 2].filter(has)).toEqual([1]);
+        expect(set(2, 'two')).toBe(draft);
+        expect(Array.from(entries())).toEqual([
+          [1, 'one'],
+          [2, 'two'],
+        ]);
+        // The extracted method should see the copy created after extraction.
+        expect(get(2)).toBe('two');
+      },
+      { enablePatches: true, enableAutoFreeze: true }
+    );
+    expect(Array.from(base)).toEqual([[1, 'one']]);
+    expect(Array.from(next)).toEqual([
+      [1, 'one'],
+      [2, 'two'],
+    ]);
+    expect(Array.from(apply(base, patches))).toEqual(Array.from(next));
+    expect(Array.from(apply(next, inverse))).toEqual(Array.from(base));
+    expect(() => read(2)).toThrow(TypeError);
+  });
+
+  test('Set callbacks edit only the draft they came from and expire with it', () => {
+    const base = { a: new Set([0]), b: new Set([1]) };
+    let insert!: (value: number) => Set<number>;
+    const [next, patches, inverse] = create(
+      base,
+      (draft) => {
+        const { add, has, values } = draft.a;
+        insert = add;
+        [1, 2].forEach(add);
+        [1].forEach(draft.b.delete);
+        expect([1, 2, 3].filter(has)).toEqual([1, 2]);
+        expect(Array.from(values())).toEqual([0, 1, 2]);
+      },
+      { enablePatches: true }
+    );
+    expect(base.a).toEqual(new Set([0]));
+    expect(base.b).toEqual(new Set([1]));
+    expect(next.a).toEqual(new Set([0, 1, 2]));
+    expect(next.b).toEqual(new Set());
+    expect(apply(base, patches)).toEqual(next);
+    expect(apply(next, inverse)).toEqual(base);
+    expect(() => insert(3)).toThrow(TypeError);
+  });
+
   test('inherited push on a proxied array writes to the draft', () => {
     // Reactive arrays can return a method bound to their backing store.
     const values = new Proxy([1], {

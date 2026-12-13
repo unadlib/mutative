@@ -56,7 +56,9 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
   if (type >= DraftType.Map) {
     if (key === 'size') return source.size;
     const method = (type === DraftType.Map ? mapMethods : setMethods)[key];
-    if (method !== undefined) return method;
+    // Collection methods can be extracted as callbacks. Bind the draft so
+    // they follow its latest copy and stop working when it is revoked.
+    if (method !== undefined) return method.bind(target.proxy);
   }
 
   // Entries and items are no properties: a property of a Map or Set draft,
