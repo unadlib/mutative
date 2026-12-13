@@ -94,7 +94,10 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
       }
     }
     const own = type > DraftType.Array && hasOwn.call(source, key);
-    const value = Reflect.get(source, key, target.proxy);
+    // A source Proxy may bind an inherited method to its backing store.
+    // Resolve it on the prototype with the draft as the receiver.
+    const owner = own ? source : Object.getPrototypeOf(source);
+    const value = owner ? Reflect.get(owner, key, target.proxy) : undefined;
     // The objects in own properties of a Map or Set are not drafted, so strict
     // mode reads them only in `unsafe()`, unless a getter returned a draft.
     if (

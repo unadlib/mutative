@@ -2,6 +2,34 @@
 import { apply, create, current, isDraft } from '../src';
 
 describe('draft fast paths keep the original semantics', () => {
+  test('inherited push on a proxied array writes to the draft', () => {
+    // Reactive arrays can return a method bound to their backing store.
+    const values = new Proxy([1], {
+      get(target, key, receiver) {
+        return key === 'push'
+          ? target.push.bind(target)
+          : Reflect.get(target, key, receiver);
+      },
+    });
+    const base = { values };
+    const [next, patches, inverse] = create(
+      base,
+      (draft) => {
+        draft.values.push(2);
+      },
+      { enablePatches: true }
+    );
+    expect(values).toEqual([1]);
+    expect(next.values).not.toBe(values);
+    expect(next.values).toEqual([1, 2]);
+    expect(patches).toEqual([{ op: 'add', path: ['values', 1], value: 2 }]);
+    expect(inverse).toEqual([
+      { op: 'replace', path: ['values', 'length'], value: 1 },
+    ]);
+    expect(apply(base, patches)).toEqual(next);
+    expect(apply(next, inverse)).toEqual(base);
+  });
+
   test('current() snapshots a plain Set that contains drafts', () => {
     let snapshot: any;
     create({ a: { child: { x: 1 } } }, (draft: any) => {
