@@ -12,10 +12,12 @@ import {
   isBaseMapInstance,
   isBaseSetInstance,
   isDraft,
+  isObject,
   isDraftable,
   isEqual,
   iterateSet,
   latest,
+  replaceSetItems,
   set,
   setItemValue,
   shallowCopy,
@@ -35,22 +37,23 @@ export function handleReturnValue(
   // frozen objects, the returned value included, or the values they hold,
   // which spares searching state built from earlier states. Without it,
   // values are rarely frozen and checking would cost more than it saves.
-  const skipsFrozen = !!rootDraft?.options.enableAutoFreeze;
-  // An object that the value holds in several places is searched once for
-  // each path to it, so the searches can grow exponentially with the depth of
-  // the value. Past 32768 visits, the search records the objects it searched
-  // and skips them; values of fewer objects, such as a returned table of
-  // 10,000 rows, pay nothing for the record.
-  let searched: Set<object> | undefined;
-  let visits = 0;
+  const skipsFrozen = rootDraft && rootDraft.options.enableAutoFreeze;
+  // Only objects we descend from can multiply the number of paths to a
+  // shared subtree. A flat table needs one entry for the table, none per row.
+  const parents = new Set<object>();
   // `frozen` tells development builds that a skipped object holds `target`.
-  const replaceDrafts = (target: object, frozen?: boolean) => {
+  const replaceDrafts = (target: object, frozen = false) => {
+    // Development still searches frozen subtrees to report hidden drafts.
+    if (skipsFrozen && Object.isFrozen(target)) {
+      if (!__DEV__) return;
+      frozen = true;
+    }
     // The values of the drafts that a Set holds, which replace them once its
     // items are searched, so that the Set is rebuilt only once.
     let values: Map<any, any> | undefined;
-    if (searched) searched.add(target);
-    else if (++visits > 32768) searched = new Set([target]);
+    let lastChild: object | undefined;
     forEach(target, (key, item, source) => {
+      if (!isObject(item)) return;
       const proxyDraft = getProxyDraft(item);
       // just handle the draft which is created by the same rootDraft
       if (
@@ -72,35 +75,17 @@ export function handleReturnValue(
         } else {
           set(source, key, currentValue);
         }
-      } else if (
-        typeof item === 'object' &&
-        item !== null &&
-        !(searched && searched.has(item))
-      ) {
-        // Development builds search skipped objects too, to report the drafts
-        // that production builds would leave there.
-        if (!skipsFrozen || !Object.isFrozen(item)) {
-          replaceDrafts(item, frozen);
-        } else if (__DEV__) {
-          replaceDrafts(item, true);
-        }
+      } else if (item !== lastChild) {
+        lastChild = item;
+        if (!parents.has(item)) replaceDrafts(item, frozen);
       }
     });
-    if (values) {
-      const source = target as Set<any>;
-      const items = Array.from(source);
-      source.clear();
-      items.forEach((item) =>
-        source.add(values!.has(item) ? values!.get(item) : item)
-      );
-    }
+    // Only completed subtrees can be skipped. Repeated draft references
+    // themselves still need to be replaced in every slot.
+    if (lastChild) parents.add(target);
+    if (values) replaceSetItems(target as Set<any>, values);
   };
-  // The returned value follows the same rule as the values it holds.
-  if (!skipsFrozen || !Object.isFrozen(value)) {
-    replaceDrafts(value);
-  } else if (__DEV__) {
-    replaceDrafts(value, true);
-  }
+  replaceDrafts(value);
   if (__DEV__) {
     if (useRawReturn) {
       if (containsDraft) {

@@ -408,6 +408,24 @@ test('returning a deep shared DAG replaces drafts without exponential traversal'
   expect(cursor.ref).toBe(base.leaf);
 });
 
+test('a repeated leaf is searched once while every draft reference is replaced', () => {
+  const base = { value: { n: 1 } };
+  let reads = 0;
+  const leaf = {
+    get n() {
+      return ++reads;
+    },
+  };
+  const next: any = create(base, (draft) => ({
+    value: draft.value,
+    again: draft.value,
+    rows: Array(100_000).fill(leaf),
+  }));
+  expect(next.value).toBe(base.value);
+  expect(next.again).toBe(base.value);
+  expect(reads).toBe(1);
+});
+
 test('an unchanged child draft returned from an unchanged draft gives its value', () => {
   const baseState = { a: { b: 1 }, c: { d: 1 } };
   const recipe: any = (draft: typeof baseState) => {
