@@ -390,10 +390,6 @@ export const makeCreator: MakeCreator = (arg) => {
     let result: any;
     try {
       result = (arg1 as (...args: any[]) => any)(draft);
-    } catch (error) {
-      failProducer(finalities, error);
-    }
-    try {
       // Classifying a returned Proxy, or reading/calling an overridden then,
       // can throw before a Promise has registered the failure handler.
       if (result instanceof Promise) {
