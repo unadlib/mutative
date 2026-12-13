@@ -69,19 +69,24 @@ function copyObject(
   strict: boolean,
   node?: ProxyDraft
 ) {
+  const keys = !strict && Object.keys(original);
   if (!__DEV__ && node && node.finalities.canAutoFreeze) {
+    // With at most eight fields, checking the copy during freezing costs
+    // less than inserting every row of a bulk update into the weak map.
+    // Marked instances still need their descriptors and prototype.
+    if (keys && keys.length <= 8) return { ...original };
     const previous = frozenData.get(original);
     let data = previous;
     if (!data && Object.isFrozen(original)) {
-      const keys = Reflect.ownKeys(original);
+      const ownKeys = Reflect.ownKeys(original);
       if (
-        keys.every((key) => {
+        ownKeys.every((key) => {
           const desc = Reflect.getOwnPropertyDescriptor(original, key)!;
           return desc.enumerable && 'value' in desc;
         })
       ) {
         data =
-          keys.length <= SPREAD_KEY_LIMIT
+          ownKeys.length <= SPREAD_KEY_LIMIT
             ? FrozenData.Data
             : strict
               ? { ...original }
@@ -90,14 +95,11 @@ function copyObject(
       }
     }
     if (data) {
-      // Carry the check forward along a chain of edits. For a narrow
-      // record, skip caching each new branch of a reused input or each
-      // sibling in a bulk edit. The original stays verified either way.
+      // Cache the first result and carry the check along successive edits.
+      // A reused narrow input can produce many independent results. Leave
+      // those out of the cache until a recipe actually edits one of them.
       node.frozenData =
-        data === FrozenData.Data &&
-        (previous || (node.parent && node.parent.children))
-          ? FrozenData.Data
-          : FrozenData.CacheCopy;
+        previous === FrozenData.Data ? FrozenData.Data : FrozenData.CacheCopy;
       if (isObject(data))
         return Object.setPrototypeOf(
           { ...data },
@@ -105,11 +107,9 @@ function copyObject(
         );
       if (strict)
         return { __proto__: Object.getPrototypeOf(original), ...original };
-      if (data === FrozenData.Data) return { ...original };
     }
   }
-  if (strict) return strictCopy(original);
-  const keys = Object.keys(original);
+  if (!keys) return strictCopy(original);
   if (keys.length <= SPREAD_KEY_LIMIT) return { ...original };
   // Fill the dictionary without a prototype, so inherited setters (including
   // __proto__) cannot intercept a key or create untracked child properties.

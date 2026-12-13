@@ -471,12 +471,15 @@ export function finalizeDraft<T>(
           changes.push(entry);
           // Reordering alone needs no second walk. A moved child registers
           // a callback, and a removed one is no longer attached.
+          // A plain record can check its own fields directly in freezeChecked.
+          // Marked objects may have non-enumerable fields or custom copies.
           // A Set with no item map has no drafted or added objects to visit.
           if (
             !attached ||
             (entry.type === DraftType.Set
               ? entry.setMap
-              : entry.frozenData < FrozenData.Data) ||
+              : entry.frozenData < FrozenData.Data &&
+                (entry.type !== DraftType.Object || entry.options.mark)) ||
             entry.callbacks ||
             typeof entry.key === 'symbol' ||
             (!entry.parent && entry !== proxyDraft)

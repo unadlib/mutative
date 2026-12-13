@@ -391,7 +391,7 @@ test('auto-freeze follows only surviving children of a wide frozen object', () =
   }
 });
 
-test.each([0, 200])(
+test.each([0, 6, 7, 200])(
   'auto-freeze freezes a getter value materialized by copying a frozen object with %i extra fields',
   (width) => {
     const { create } = mutative;
@@ -540,6 +540,74 @@ test.each([4, 200])(
     expect(base.total()).toBe(1);
   }
 );
+
+test('a payload can reach an edited sibling before the sibling is frozen', () => {
+  const { create } = mutative;
+  // Reading the row first puts the selection ahead of it during finalization.
+  const opaque = new Proxy(
+    {},
+    {
+      isExtensible() {
+        throw new Error('inspected an unchanged field of the row');
+      },
+    }
+  );
+  const row = Object.freeze({ id: 1, opaque });
+  const base = Object.freeze({
+    row,
+    selection: Object.freeze({ current: null as { row: typeof row } | null }),
+  });
+  const next = create(
+    base,
+    (draft) => {
+      draft.row.id += 1;
+      draft.selection.current = { row: draft.row };
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(next.selection.current!.row).toBe(next.row);
+  expect(next.row.opaque).toBe(opaque);
+  expect(next.row.id).toBe(2);
+  expect(base.row.id).toBe(1);
+  expect(Object.isFrozen(next.row)).toBe(true);
+  expect(Object.isFrozen(next.selection.current)).toBe(true);
+});
+
+test('successive updates preserve frozen records as their key sets grow and shrink', () => {
+  const { create } = mutative;
+  type Registry = Record<string, { value: number }>;
+  const base = Object.freeze({
+    byId: Object.freeze({} as Registry),
+    labels: Object.freeze({} as Registry),
+  });
+  const options = { enableAutoFreeze: true, enablePatches: true } as const;
+  let previous = base;
+  for (let i = 0; i < 20; i++) {
+    const key = `row${i < 10 ? i : 19 - i}`;
+    const [next, forward, inverse] = create(
+      previous,
+      (draft) => {
+        if (i < 10) {
+          draft.byId[key] = { value: i };
+          draft.labels[key] = { value: i };
+        } else {
+          delete draft.byId[key];
+          delete draft.labels[key];
+        }
+      },
+      options
+    );
+    for (const record of [next.byId, next.labels]) {
+      expect(Object.isFrozen(record)).toBe(true);
+      if (i < 10) expect(Object.isFrozen(record[key])).toBe(true);
+      else expect(record).not.toHaveProperty(key);
+    }
+    expect(mutative.apply(previous, forward)).toEqual(next);
+    expect(mutative.apply(next, inverse)).toEqual(previous);
+    previous = next;
+  }
+  expect(previous).toEqual(base);
+});
 
 test('repeated edits of wide frozen children keep additions and deletions local to each snapshot', () => {
   const { create, apply } = mutative;
