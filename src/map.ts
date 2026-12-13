@@ -47,6 +47,22 @@ function getEntry(target: ProxyDraft, key: any) {
   return draft;
 }
 
+function mapIterator(self: any, entries: boolean) {
+  const target = getProxyDraft(self)!;
+  const iterator = latest(target).keys();
+  return {
+    __proto__: iteratorPrototype,
+    next: () => {
+      const result = iterator.next();
+      if (result.done) return result;
+      assertDraftActive(target);
+      const key = result.value;
+      const value = getEntry(target, key);
+      return { done: false, value: entries ? [key, value] : value };
+    },
+  } as any;
+}
+
 export const mapMethods: Record<PropertyKey, Function> = Object.assign(
   Object.create(null),
   {
@@ -116,36 +132,10 @@ export const mapMethods: Record<PropertyKey, Function> = Object.assign(
       return latest(getProxyDraft(this)!).keys();
     },
     values(this: any): IterableIterator<any> {
-      const target = getProxyDraft(this)!;
-      const iterator = latest(target).keys();
-      return {
-        __proto__: iteratorPrototype,
-        next: () => {
-          const result = iterator.next();
-          if (result.done) return result;
-          assertDraftActive(target);
-          return {
-            done: false,
-            value: getEntry(target, result.value),
-          };
-        },
-      } as any;
+      return mapIterator(this, false);
     },
     entries(this: any): IterableIterator<[any, any]> {
-      const target = getProxyDraft(this)!;
-      const iterator = latest(target).keys();
-      return {
-        __proto__: iteratorPrototype,
-        next: () => {
-          const result = iterator.next();
-          if (result.done) return result;
-          assertDraftActive(target);
-          return {
-            done: false,
-            value: [result.value, getEntry(target, result.value)],
-          };
-        },
-      } as any;
+      return mapIterator(this, true);
     },
     [iteratorSymbol](this: any) {
       return mapMethods.entries.call(this);

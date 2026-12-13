@@ -1,4 +1,3 @@
-import { ProxyDraft } from './interface';
 import { iteratorPrototype, iteratorSymbol } from './constant';
 import { internal } from './internal';
 import {
@@ -6,6 +5,7 @@ import {
   ensureShallowCopy,
   getProxyDraft,
   getSetMap,
+  isObject,
   isDraftable,
   isMarkedMutable,
   iterateSet,
@@ -22,56 +22,58 @@ import { checkReadable } from './unsafe';
 // drafts, and the objects that the recipe added, drafts among them, to
 // themselves. Finalization replaces the drafts with their final values.
 
-const getNextIterator =
-  (
-    target: ProxyDraft<any>,
-    iterator: IterableIterator<any>,
-    isValuesIterator: boolean
-  ) =>
-  () => {
-    const result = iterator.next();
-    if (result.done) return result;
-    assertDraftActive(target);
-    const key = result.value as any;
-    let value = setItemValue(target, key);
-    const currentDraft = getProxyDraft(value);
-    const mutable = isMarkedMutable(target.options, value);
-    if (target.options.strict) {
-      checkReadable(key, target.options, mutable);
-    }
-    // Only an original item still mapped to itself needs a draft. Preserve
-    // copies when this mapping has already been finalized.
-    if (
-      !mutable &&
-      !currentDraft &&
-      value === key &&
-      isDraftable(key, target.options) &&
-      !target.finalized &&
-      target.original!.has(key)
-    ) {
-      // draft a draftable original set item
-      const proxy = internal.createDraft(
-        key,
-        target,
-        key,
-        target.finalities,
-        target.options
-      );
-      getSetMap(target).set(key, proxy);
-      value = proxy;
-    } else if (currentDraft) {
-      // drafted
-      value = currentDraft.proxy;
-    }
-    return {
-      done: false,
-      value: isValuesIterator ? value : [value, value],
-    };
-  };
+function setIterator(self: any, entries: boolean) {
+  const target = getProxyDraft(self)!;
+  ensureShallowCopy(target);
+  const iterator = iterateSet(target.copy!);
+  return {
+    __proto__: iteratorPrototype,
+    next: () => {
+      const result = iterator.next();
+      if (result.done) return result;
+      assertDraftActive(target);
+      const key = result.value as any;
+      let value = setItemValue(target, key);
+      const currentDraft = getProxyDraft(value);
+      const mutable = isMarkedMutable(target.options, value);
+      if (target.options.strict) {
+        checkReadable(key, target.options, mutable);
+      }
+      // Only an original item still mapped to itself needs a draft. Preserve
+      // copies when this mapping has already been finalized.
+      if (
+        !mutable &&
+        !currentDraft &&
+        value === key &&
+        isDraftable(key, target.options) &&
+        !target.finalized &&
+        target.original!.has(key)
+      ) {
+        // draft a draftable original set item
+        const proxy = internal.createDraft(
+          key,
+          target,
+          key,
+          target.finalities,
+          target.options
+        );
+        getSetMap(target).set(key, proxy);
+        value = proxy;
+      } else if (currentDraft) {
+        // drafted
+        value = currentDraft.proxy;
+      }
+      return {
+        done: false,
+        value: entries ? [value, value] : value,
+      };
+    },
+  } as any;
+}
 
 function setHas(items: Set<any>, value: any) {
   if (items.has(value)) return true;
-  if (typeof value !== 'object' || value === null) return false;
+  if (!isObject(value)) return false;
   const valueProxyDraft = safeGetProxyDraft(value);
   return !!valueProxyDraft && items.has(valueProxyDraft.original);
 }
@@ -91,8 +93,7 @@ export const setMethods: Record<PropertyKey, Function> = Object.assign(
         target.copy!.add(value);
         // An added draft is replaced by its final value when finalizing, and an
         // added object is finalized for the drafts it may hold.
-        if (value && typeof value === 'object')
-          getSetMap(target).set(value, value);
+        if (isObject(value)) getSetMap(target).set(value, value);
         markFinalization(target, value, value);
       }
       return this;
@@ -104,7 +105,7 @@ export const setMethods: Record<PropertyKey, Function> = Object.assign(
       // that a draft stands for when the value itself is not present.
       let item = value;
       if (!source.has(value)) {
-        if (typeof value !== 'object' || value === null) return false;
+        if (!isObject(value)) return false;
         const valueProxyDraft = safeGetProxyDraft(value);
         if (!valueProxyDraft || !source.has(valueProxyDraft.original)) {
           return false;
@@ -145,26 +146,10 @@ export const setMethods: Record<PropertyKey, Function> = Object.assign(
       target.copy!.clear();
     },
     values(this: any): IterableIterator<any> {
-      const target = getProxyDraft(this)!;
-      ensureShallowCopy(target);
-      const iterator = iterateSet(target.copy!);
-      return {
-        __proto__: iteratorPrototype,
-        next: getNextIterator(target, iterator, true),
-      } as any;
+      return setIterator(this, false);
     },
     entries(this: any): IterableIterator<[any, any]> {
-      const target = getProxyDraft(this)!;
-      ensureShallowCopy(target);
-      const iterator = iterateSet(target.copy!);
-      return {
-        __proto__: iteratorPrototype,
-        next: getNextIterator(
-          target,
-          iterator,
-          false
-        ) as () => IteratorReturnResult<any>,
-      } as any;
+      return setIterator(this, true);
     },
     keys(this: any): IterableIterator<any> {
       return setMethods.values.call(this);
