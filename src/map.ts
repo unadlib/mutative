@@ -1,5 +1,10 @@
 import type { ProxyDraft } from './interface';
-import { iteratorPrototype, iteratorSymbol } from './constant';
+import {
+  clearCollection,
+  collectionIterator,
+  recordDelete,
+} from './utils/collection';
+import { iteratorSymbol } from './constant';
 import { internal } from './internal';
 import { checkReadable } from './unsafe';
 import {
@@ -10,7 +15,7 @@ import {
   isMarkedMutable,
   isEqual,
   latest,
-  markChanged,
+  prepareCopy,
   markFinalization,
   safeGetProxyDraft,
 } from './utils';
@@ -47,22 +52,6 @@ function getEntry(target: ProxyDraft, key: any) {
   return draft;
 }
 
-function mapIterator(self: any, entries: boolean) {
-  const target = getProxyDraft(self)!;
-  const iterator = latest(target).keys();
-  return {
-    __proto__: iteratorPrototype,
-    next: () => {
-      const result = iterator.next();
-      if (result.done) return result;
-      assertDraftActive(target);
-      const key = result.value;
-      const value = getEntry(target, key);
-      return { done: false, value: entries ? [key, value] : value };
-    },
-  } as any;
-}
-
 export const mapMethods: Record<PropertyKey, Function> = Object.assign(
   Object.create(null),
   {
@@ -80,8 +69,7 @@ export const mapMethods: Record<PropertyKey, Function> = Object.assign(
       const target = getProxyDraft(this)!;
       const source = latest(target);
       if (!source.has(key) || !isEqual(source.get(key), value)) {
-        ensureShallowCopy(target);
-        markChanged(target);
+        prepareCopy(target);
         target.assignedMap!.set(key, true);
         target.copy.set(key, value);
         markFinalization(target, key, value);
@@ -93,27 +81,12 @@ export const mapMethods: Record<PropertyKey, Function> = Object.assign(
       if (!latest(target).has(key)) {
         return false;
       }
-      ensureShallowCopy(target);
-      markChanged(target);
-      if (target.original.has(key)) {
-        target.assignedMap!.set(key, false);
-      } else {
-        target.assignedMap!.delete(key);
-      }
+      prepareCopy(target);
+      recordDelete(target, key);
       target.copy.delete(key);
       return true;
     },
-    clear(this: any) {
-      const target = getProxyDraft(this)!;
-      if (!latest(target).size) return;
-      ensureShallowCopy(target);
-      markChanged(target);
-      target.assignedMap = new Map();
-      for (const [key] of target.original) {
-        target.assignedMap.set(key, false);
-      }
-      target.copy!.clear();
-    },
+    clear: clearCollection,
     forEach(
       this: any,
       callback: (value: any, key: any, self: any) => void,
@@ -132,10 +105,10 @@ export const mapMethods: Record<PropertyKey, Function> = Object.assign(
       return latest(getProxyDraft(this)!).keys();
     },
     values(this: any): IterableIterator<any> {
-      return mapIterator(this, false);
+      return collectionIterator(this, getEntry, false);
     },
     entries(this: any): IterableIterator<[any, any]> {
-      return mapIterator(this, true);
+      return collectionIterator(this, getEntry, true);
     },
     [iteratorSymbol](this: any) {
       return mapMethods.entries.call(this);

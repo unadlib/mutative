@@ -10,7 +10,7 @@ import {
   isEqual,
   isPlainArray,
   latest,
-  markChanged,
+  prepareCopy,
   markFinalization,
 } from './utils';
 import { checksReads } from './unsafe';
@@ -393,12 +393,6 @@ function removed(target: ProxyDraft, value: any, key: any) {
   );
 }
 
-function prepare(target: ProxyDraft) {
-  ensureShallowCopy(target);
-  markChanged(target);
-  return target.copy! as any[];
-}
-
 type Native = (...args: any[]) => any;
 
 // A method that runs `impl` on the array draft behind `this`, or the
@@ -521,7 +515,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
       if (latest(target).length === 0) return undefined;
       if (!isDense(target)) return original.apply(self, args);
       const key = removalKey(target, 0);
-      const copy = prepare(target);
+      const copy = prepareCopy(target);
       const value = arrayProto.shift.call(copy);
       relocate(target, (index) => index - 1, 0, copy.length + 1, 1);
       return removed(target, value, key);
@@ -530,7 +524,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
       const count = items.length;
       if (count === 0) return latest(target).length;
       if (!isDense(target)) return original.apply(self, items);
-      const copy = prepare(target);
+      const copy = prepareCopy(target);
       arrayProto.unshift.apply(copy, items);
       relocate(target, (index) => index + count, 0, copy.length, -count);
       for (let index = 0; index < count; index += 1) {
@@ -587,7 +581,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
       for (let index = 0; index < deleteCount; index += 1) {
         keys.push(removalKey(target, start + index));
       }
-      const copy = prepare(target);
+      const copy = prepareCopy(target);
       // Primitive arguments have no conversion side effects. Use the
       // normalized indices for both the native call and draft bookkeeping.
       args[0] = start;
@@ -645,7 +639,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
           break;
         }
       }
-      const copy = changed ? prepare(target) : target.copy;
+      const copy = changed ? prepareCopy(target) : target.copy;
       if (copy !== null) {
         for (let index = 0; index < length; index += 1) {
           copy[index] = sorted[index];
@@ -672,7 +666,7 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
         changed = !isEqual(source[low], source[high]);
       }
       if (changed) {
-        arrayProto.reverse.call(prepare(target));
+        arrayProto.reverse.call(prepareCopy(target));
         relocate(target, (index) => length - 1 - index, 0, length);
       }
       return self;

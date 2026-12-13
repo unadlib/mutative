@@ -1,16 +1,19 @@
-import { iteratorPrototype, iteratorSymbol } from './constant';
+import type { ProxyDraft } from './interface';
+import {
+  clearCollection,
+  collectionIterator,
+  recordDelete,
+} from './utils/collection';
+import { iteratorSymbol } from './constant';
 import { internal } from './internal';
 import {
-  assertDraftActive,
-  ensureShallowCopy,
   getProxyDraft,
   getSetMap,
   isObject,
   isDraftable,
   isMarkedMutable,
-  iterateSet,
   latest,
-  markChanged,
+  prepareCopy,
   markFinalization,
   safeGetProxyDraft,
   setItemValue,
@@ -22,53 +25,38 @@ import { checkReadable } from './unsafe';
 // drafts, and the objects that the recipe added, drafts among them, to
 // themselves. Finalization replaces the drafts with their final values.
 
-function setIterator(self: any, entries: boolean) {
-  const target = getProxyDraft(self)!;
-  ensureShallowCopy(target);
-  const iterator = iterateSet(target.copy!);
-  return {
-    __proto__: iteratorPrototype,
-    next: () => {
-      const result = iterator.next();
-      if (result.done) return result;
-      assertDraftActive(target);
-      const key = result.value as any;
-      let value = setItemValue(target, key);
-      const currentDraft = getProxyDraft(value);
-      const mutable = isMarkedMutable(target.options, value);
-      if (target.options.strict) {
-        checkReadable(key, target.options, mutable);
-      }
-      // Only an original item still mapped to itself needs a draft. Preserve
-      // copies when this mapping has already been finalized.
-      if (
-        !mutable &&
-        !currentDraft &&
-        value === key &&
-        isDraftable(key, target.options) &&
-        !target.finalized &&
-        target.original!.has(key)
-      ) {
-        // draft a draftable original set item
-        const proxy = internal.createDraft(
-          key,
-          target,
-          key,
-          target.finalities,
-          target.options
-        );
-        getSetMap(target).set(key, proxy);
-        value = proxy;
-      } else if (currentDraft) {
-        // drafted
-        value = currentDraft.proxy;
-      }
-      return {
-        done: false,
-        value: entries ? [value, value] : value,
-      };
-    },
-  } as any;
+function getItem(target: ProxyDraft, key: any) {
+  let value = setItemValue(target, key);
+  const currentDraft = getProxyDraft(value);
+  const mutable = isMarkedMutable(target.options, value);
+  if (target.options.strict) {
+    checkReadable(key, target.options, mutable);
+  }
+  // Only an original item still mapped to itself needs a draft. Preserve
+  // copies when this mapping has already been finalized.
+  if (
+    !mutable &&
+    !currentDraft &&
+    value === key &&
+    isDraftable(key, target.options) &&
+    !target.finalized &&
+    target.original!.has(key)
+  ) {
+    // draft a draftable original set item
+    const proxy = internal.createDraft(
+      key,
+      target,
+      key,
+      target.finalities,
+      target.options
+    );
+    getSetMap(target).set(key, proxy);
+    value = proxy;
+  } else if (currentDraft) {
+    // drafted
+    value = currentDraft.proxy;
+  }
+  return value;
 }
 
 function setHas(items: Set<any>, value: any) {
@@ -87,8 +75,7 @@ export const setMethods: Record<PropertyKey, Function> = Object.assign(
     add(this: any, value: any) {
       const target = getProxyDraft(this)!;
       if (!setHas(latest(target), value)) {
-        ensureShallowCopy(target);
-        markChanged(target);
+        prepareCopy(target);
         target.assignedMap!.set(value, true);
         target.copy!.add(value);
         // An added draft is replaced by its final value when finalizing, and an
@@ -112,44 +99,23 @@ export const setMethods: Record<PropertyKey, Function> = Object.assign(
         }
         item = valueProxyDraft.original;
       }
-      ensureShallowCopy(target);
-      markChanged(target);
-      const copy: Set<any> = target.copy!;
+      const copy: Set<any> = prepareCopy(target);
       // When `source` was an outer Set draft, its `has()` also matches a draft
       // through its original, so re-check against the copied Set itself.
       if (copy !== source && item === value && !copy.has(value)) {
         const valueProxyDraft = safeGetProxyDraft(value);
         if (valueProxyDraft) item = valueProxyDraft.original;
       }
-      // As for a Map entry, an item of the original is recorded as deleted,
-      // and deleting one that the recipe added, a draft among them, leaves no
-      // record.
-      if (target.original.has(item)) {
-        target.assignedMap!.set(item, false);
-      } else {
-        target.assignedMap!.delete(item);
-      }
+      recordDelete(target, item);
       if (target.setMap) target.setMap.delete(item);
       return copy.delete(item);
     },
-    clear(this: any) {
-      const target = getProxyDraft(this)!;
-      if (!latest(target).size) return;
-      ensureShallowCopy(target);
-      markChanged(target);
-      // Only the items of the original are recorded as deleted, as for a Map.
-      target.assignedMap = new Map();
-      for (const value of target.original) {
-        target.assignedMap.set(value, false);
-      }
-      if (target.setMap) target.setMap.clear();
-      target.copy!.clear();
-    },
+    clear: clearCollection,
     values(this: any): IterableIterator<any> {
-      return setIterator(this, false);
+      return collectionIterator(this, getItem, false);
     },
     entries(this: any): IterableIterator<[any, any]> {
-      return setIterator(this, true);
+      return collectionIterator(this, getItem, true);
     },
     keys(this: any): IterableIterator<any> {
       return setMethods.values.call(this);

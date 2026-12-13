@@ -31,6 +31,7 @@ import {
   isMarkedMutable,
   latest,
   markChanged,
+  prepareCopy,
   revokeProxy,
   markFinalization,
   finalizeNode,
@@ -50,13 +51,9 @@ function getTrap(target: ProxyDraft, key: string | number | symbol) {
   const { options, type } = target;
   const source = latest(target);
 
-  if (type === DraftType.Map) {
+  if (type >= DraftType.Map) {
     if (key === 'size') return source.size;
-    const method = mapMethods[key];
-    if (method !== undefined) return method;
-  } else if (type === DraftType.Set) {
-    if (key === 'size') return source.size;
-    const method = setMethods[key];
+    const method = (type === DraftType.Map ? mapMethods : setMethods)[key];
     if (method !== undefined) return method;
   }
 
@@ -234,8 +231,7 @@ function setTrap(
     (target.arrayState === null || !isMovedElement(target, value, key))
   )
     return true;
-  ensureShallowCopy(target);
-  markChanged(target);
+  prepareCopy(target);
   const arrayState = target.arrayState;
   if (arrayState !== null && (isObject(value) || typeof value === 'function')) {
     arrayState.inert = null;
@@ -318,8 +314,7 @@ function deletePropertyTrap(target: ProxyDraft, key: string | symbol) {
           undefined
       )
     ) {
-      ensureShallowCopy(target);
-      markChanged(target);
+      prepareCopy(target);
       delete target.copy[key];
     }
     return true;
@@ -328,8 +323,7 @@ function deletePropertyTrap(target: ProxyDraft, key: string | symbol) {
   // `toString`, leaves the object as it is.
   if (hasOwn.call(target.original, key)) {
     // !case: delete an existing key
-    ensureShallowCopy(target);
-    markChanged(target);
+    prepareCopy(target);
     target.assignedMap!.set(key, false);
   } else if (target.assignedMap) {
     // Deleting an added key cancels its assignment.

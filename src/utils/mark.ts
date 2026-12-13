@@ -1,4 +1,5 @@
 import { ProxyDraft } from '../interface';
+import { ensureShallowCopy } from './copy';
 
 export function markChanged(proxyDraft: ProxyDraft, copyOnRead?: boolean) {
   if (!copyOnRead) proxyDraft.finalities.mutated = true;
@@ -9,4 +10,10 @@ export function markChanged(proxyDraft: ProxyDraft, copyOnRead?: boolean) {
       markChanged(proxyDraft.parent, copyOnRead);
     }
   }
+}
+
+export function prepareCopy(target: ProxyDraft) {
+  ensureShallowCopy(target);
+  markChanged(target);
+  return target.copy!;
 }
