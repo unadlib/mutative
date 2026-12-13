@@ -408,6 +408,39 @@ test('returning a deep shared DAG replaces drafts without exponential traversal'
   expect(cursor.ref).toBe(base.leaf);
 });
 
+test('two different branches sharing descendants are searched in linear time', () => {
+  let reads = 0;
+  const base = { item: {} };
+  const next: any = create(base, (draft) => {
+    let a: any = {
+      get count() {
+        return ++reads;
+      },
+      ref: draft.item,
+    };
+    let b: any = { ref: draft.item };
+    for (let i = 0; i < 20; ++i) {
+      [a, b] = [
+        { left: a, right: b },
+        { left: b, right: a },
+      ];
+    }
+    return { item: draft.item, a, b };
+  });
+  expect(reads).toBeLessThanOrEqual(2);
+  expect(next.item).toBe(base.item);
+  let a = next.a;
+  let b = next.b;
+  for (let i = 0; i < 20; ++i) {
+    expect(a.left).toBe(b.right);
+    expect(a.right).toBe(b.left);
+    a = a.left;
+    b = b.left;
+  }
+  expect(a.ref).toBe(base.item);
+  expect(b.ref).toBe(base.item);
+});
+
 test('a repeated leaf is searched once while every draft reference is replaced', () => {
   const base = { value: { n: 1 } };
   let reads = 0;

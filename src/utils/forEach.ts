@@ -7,16 +7,10 @@ export function forEach<T extends object>(
 ) {
   const type = getType(target);
   if (type === DraftType.Object) {
-    const names = Object.getOwnPropertyNames(target);
-    for (let index = 0; index < names.length; index += 1) {
-      const key = names[index];
+    const visit = (key: string | symbol) =>
       iter(key, (target as any)[key], target);
-    }
-    const symbols = Object.getOwnPropertySymbols(target);
-    for (let index = 0; index < symbols.length; index += 1) {
-      const key = symbols[index];
-      iter(key, (target as any)[key], target);
-    }
+    Object.getOwnPropertyNames(target).forEach(visit);
+    Object.getOwnPropertySymbols(target).forEach(visit);
   } else if (type === DraftType.Array) {
     const array = target as any[];
     for (let index = 0; index < array.length; index += 1) {

@@ -37,8 +37,8 @@ export function handleReturnValue(
   // which spares searching state built from earlier states. Without it,
   // values are rarely frozen and checking would cost more than it saves.
   const skipsFrozen = rootDraft && rootDraft.options.enableAutoFreeze;
-  // Only objects we descend from can multiply the number of paths to a
-  // shared subtree. A flat table needs one entry for the table, none per row.
+  // A chain has only one path through it. Remember completed branches,
+  // where the number of paths to a shared subtree could multiply.
   const parents = new Set<object>();
   // `frozen` tells development builds that a skipped object holds `target`.
   const replaceDrafts = (target: object, frozen = false) => {
@@ -51,6 +51,7 @@ export function handleReturnValue(
     // items are searched, so that the Set is rebuilt only once.
     let values: Map<any, any> | undefined;
     let lastChild: object | undefined;
+    let branching = false;
     forEach(target, (key, item, source) => {
       if (!isObject(item)) return;
       const proxyDraft = getProxyDraft(item);
@@ -75,13 +76,14 @@ export function handleReturnValue(
           set(source, key, currentValue);
         }
       } else if (item !== lastChild) {
+        if (lastChild) branching = true;
         lastChild = item;
         if (!parents.has(item)) replaceDrafts(item, frozen);
       }
     });
     // Only completed subtrees can be skipped. Repeated draft references
     // themselves still need to be replaced in every slot.
-    if (lastChild) parents.add(target);
+    if (branching) parents.add(target);
     if (values) replaceSetItems(target as Set<any>, values);
   };
   replaceDrafts(value);
