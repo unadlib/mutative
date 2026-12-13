@@ -11,6 +11,7 @@ import {
   iterateSet,
 } from './utils';
 import { current } from './current';
+import { arrayDraftKey } from './array';
 
 /**
  * Patch values must not contain drafts. A draft that is still present when its
@@ -21,6 +22,11 @@ function cloneIfNeeded<T>(target: T): T {
   const proxyDraft = getProxyDraft(target);
   if (!proxyDraft) return target;
   return proxyDraft.operated ? current(target as any) : proxyDraft.original;
+}
+
+// Keep a Map key that is itself an array in a single path segment.
+function patchPath(base: any[], key: any, asArray: boolean) {
+  return escapePath(base.concat([key]), asArray);
 }
 
 // In Node.js 24, checking an index takes about 7 ns, or 30 ns in a
@@ -43,7 +49,7 @@ function restoreSuffix(
   const restore = (index: number) =>
     result.push({
       op: Operation.Replace,
-      path: escapePath(basePath.concat([index]), pathAsArray),
+      path: patchPath(basePath, index, pathAsArray),
       value: cloneIfNeeded(to[index]),
     });
   if (indices !== null) {
@@ -65,13 +71,8 @@ function restoreSuffix(
   if (index === to.length) return;
   // Array indices only, not length or custom properties such as '1.5'.
   for (const key of Object.getOwnPropertyNames(to)) {
-    const own = Number(key);
-    if (
-      Number.isInteger(own) &&
-      own >= index &&
-      own < to.length &&
-      String(own) === key
-    ) {
+    const own = arrayDraftKey(key);
+    if (typeof own === 'number' && own >= index && own < to.length) {
       restore(own);
     }
   }
@@ -94,7 +95,7 @@ function rebuildSuffix(
   pathAsArray: boolean,
   arrayLengthAssignment: boolean
 ) {
-  const lengthPath = escapePath(basePath.concat(['length']), pathAsArray);
+  const lengthPath = patchPath(basePath, 'length', pathAsArray);
   const cut = Math.min(start, to.length);
   if (arrayLengthAssignment) {
     if (from.length > cut) {
@@ -104,7 +105,7 @@ function rebuildSuffix(
     for (let index = from.length - 1; index >= cut; index -= 1) {
       result.push({
         op: Operation.Remove,
-        path: escapePath(basePath.concat([index]), pathAsArray),
+        path: patchPath(basePath, index, pathAsArray),
       });
     }
   }
@@ -140,27 +141,19 @@ function generateArrayPatches(
   const arrayState = proxyState.arrayState;
   const diffStart = arrayState === null ? 0 : arrayState.diffStart;
   const diffEnd = arrayState === null ? 0 : arrayState.diffEnd;
-  const assigned: number[] = [];
-  assignedMap!.forEach((flag, key) => {
-    if (flag && key !== 'length') {
-      const index = Number(key);
-      if (index < diffStart || index >= diffEnd) assigned.push(index);
-    }
-  });
-  assigned.sort((a, b) => a - b);
-  // Assigned indices below the range, the range itself, then the rest.
   const indices: number[] = [];
-  let position = 0;
-  for (
-    ;
-    position < assigned.length && assigned[position] < diffStart;
-    position += 1
-  ) {
-    indices.push(assigned[position]);
-  }
-  for (let index = diffStart; index < diffEnd; index += 1) indices.push(index);
-  for (; position < assigned.length; position += 1)
-    indices.push(assigned[position]);
+  const after: number[] = [];
+  assignedMap!.forEach((flag, key) => {
+    if (!flag || key === 'length') return;
+    const index = Number(key);
+    if (index < diffStart) indices.push(index);
+    if (index >= diffEnd) after.push(index);
+  });
+  // Only the assignments on either side of the range need sorting.
+  const byIndex = (a: number, b: number) => a - b;
+  indices.sort(byIndex);
+  for (let index = diffStart; index < diffEnd; index++) indices.push(index);
+  for (const index of after.sort(byIndex)) indices.push(index);
   // The first index at which each direction turns an own index into a hole.
   let forward = -1;
   let inverse = -1;
@@ -178,8 +171,7 @@ function generateArrayPatches(
     }
     // As the set trap compares, so 0 and -0 differ and NaN equals itself.
     if (inCopy !== inOriginal || !isEqual(value, previous)) {
-      const _path = basePath.concat([index]);
-      const path = escapePath(_path, pathAsArray);
+      const path = patchPath(basePath, index, pathAsArray);
       if (forward === -1) {
         if (inCopy) {
           patches.push({
@@ -212,8 +204,7 @@ function generateArrayPatches(
         forward = index;
         break;
       }
-      const _path = basePath.concat([index]);
-      const path = escapePath(_path, pathAsArray);
+      const path = patchPath(basePath, index, pathAsArray);
       patches.push({
         op: Operation.Add,
         path,
@@ -237,39 +228,18 @@ function generateArrayPatches(
       arrayLengthAssignment
     );
   }
-  if (inverse !== -1) {
+  // Undoing an append is a suffix rebuild with nothing to restore.
+  if (inverse !== -1 || original.length < copy.length) {
     rebuildSuffix(
       copy,
       original,
-      inverse,
+      inverse === -1 ? original.length : inverse,
       null,
       basePath,
       inversePatches,
       pathAsArray,
       arrayLengthAssignment
     );
-  } else if (original.length < copy.length) {
-    // https://www.rfc-editor.org/rfc/rfc6902#appendix-A.4
-    // For performance, here we only generate an operation that replaces the length of the array,
-    // which is inconsistent with JSON Patch specification
-    if (arrayLengthAssignment) {
-      const _path = basePath.concat(['length']);
-      const path = escapePath(_path, pathAsArray);
-      inversePatches.push({
-        op: Operation.Replace,
-        path,
-        value: original.length,
-      });
-    } else {
-      for (let index = copy.length; original.length < index; index -= 1) {
-        const _path = basePath.concat([index - 1]);
-        const path = escapePath(_path, pathAsArray);
-        inversePatches.push({
-          op: Operation.Remove,
-          path,
-        });
-      }
-    }
   }
 }
 
@@ -290,9 +260,7 @@ function generatePatchesFromAssigned(
         : Operation.Add;
     if (isEqual(originalValue, value) && op === Operation.Replace) return;
     if (__DEV__) checkPathKey(getType(original), key, pathAsArray);
-    // A Map key can be an array, which stays one path segment.
-    const _path = basePath.concat([key]);
-    const path = escapePath(_path, pathAsArray);
+    const path = patchPath(basePath, key, pathAsArray);
     patches.push(op === Operation.Remove ? { op, path } : { op, path, value });
     inversePatches.push(
       op === Operation.Add
@@ -311,42 +279,24 @@ function generateSetPatches(
   inversePatches: Patches,
   pathAsArray: boolean
 ) {
-  let index = 0;
-  for (const value of iterateSet(original)) {
-    if (!copy!.has(value)) {
-      const _path = basePath.concat([index]);
-      const path = escapePath(_path, pathAsArray);
-      patches.push({
-        op: Operation.Remove,
-        path,
-        value,
-      });
-      inversePatches.unshift({
-        op: Operation.Add,
-        path,
-        value,
-      });
+  function difference(
+    from: Set<any>,
+    to: Set<any>,
+    op: 'add' | 'remove',
+    undo: 'add' | 'remove'
+  ) {
+    let index = 0;
+    for (const value of iterateSet(from)) {
+      if (!to.has(value)) {
+        const path = patchPath(basePath, index, pathAsArray);
+        patches.push({ op, path, value });
+        inversePatches.unshift({ op: undo, path, value });
+      }
+      index++;
     }
-    index += 1;
   }
-  index = 0;
-  for (const value of iterateSet(copy!)) {
-    if (!original.has(value)) {
-      const _path = basePath.concat([index]);
-      const path = escapePath(_path, pathAsArray);
-      patches.push({
-        op: Operation.Add,
-        path,
-        value,
-      });
-      inversePatches.unshift({
-        op: Operation.Remove,
-        path,
-        value,
-      });
-    }
-    index += 1;
-  }
+  difference(original, copy!, Operation.Remove, Operation.Add);
+  difference(copy!, original, Operation.Add, Operation.Remove);
 }
 
 export function generatePatches(
@@ -356,31 +306,11 @@ export function generatePatches(
   inversePatches: Patches
 ) {
   const { pathAsArray = true } = proxyState.options.enablePatches;
-  switch (proxyState.type) {
-    case DraftType.Object:
-    case DraftType.Map:
-      return generatePatchesFromAssigned(
-        proxyState,
-        basePath,
-        patches,
-        inversePatches,
-        pathAsArray
-      );
-    case DraftType.Array:
-      return generateArrayPatches(
-        proxyState,
-        basePath,
-        patches,
-        inversePatches,
-        pathAsArray
-      );
-    case DraftType.Set:
-      return generateSetPatches(
-        proxyState,
-        basePath,
-        patches,
-        inversePatches,
-        pathAsArray
-      );
-  }
+  const generate =
+    proxyState.type === DraftType.Array
+      ? generateArrayPatches
+      : proxyState.type === DraftType.Set
+        ? generateSetPatches
+        : generatePatchesFromAssigned;
+  generate(proxyState, basePath, patches, inversePatches, pathAsArray);
 }
