@@ -473,7 +473,7 @@ export function finalizeDraft<T>(
           // leave a changed copy outside the final state.
           if (
             !attached ||
-            entry.frozenData !== FrozenData.Data ||
+            entry.frozenData < FrozenData.Data ||
             entry.arrayState ||
             entry.callbacks ||
             typeof entry.key === 'symbol' ||

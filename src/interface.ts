@@ -11,8 +11,10 @@ export const enum DraftType {
 // can expose inherited values, so a sparse array must be checked again.
 export const enum FrozenData {
   Unknown,
-  Data,
   Sparse,
+  Data,
+  // A data-only copy worth remembering for subsequent edits.
+  CacheCopy,
 }
 
 export const Operation = {

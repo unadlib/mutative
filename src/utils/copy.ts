@@ -61,11 +61,14 @@ const propIsEnum = Object.prototype.propertyIsEnumerable;
  */
 const SPREAD_KEY_LIMIT = 128;
 
-// A frozen enumerable data property cannot become an accessor. Cache the
-// keys of wide inputs as well, so repeated edits need no second enumeration.
-
-function copyObject(original: any, strict: boolean, node?: ProxyDraft) {
-  let wide: PropertyKey[] | undefined;
+// A frozen enumerable data field cannot become an accessor. For a wide
+// marked input, keep a plain template so spread can copy its fields without
+// invoking prototype setters. Later edits can copy the result directly.
+function copyObject(
+  original: Record<PropertyKey, any>,
+  strict: boolean,
+  node?: ProxyDraft
+) {
   if (!__DEV__ && node && node.finalities.canAutoFreeze) {
     let data = frozenData.get(original);
     if (!data && Object.isFrozen(original)) {
@@ -76,20 +79,27 @@ function copyObject(original: any, strict: boolean, node?: ProxyDraft) {
           return desc.enumerable && 'value' in desc;
         })
       ) {
-        data = keys.length > SPREAD_KEY_LIMIT ? keys : true;
+        data =
+          strict && keys.length > SPREAD_KEY_LIMIT ? { ...original } : true;
         frozenData.set(original, data);
       }
     }
     if (data) {
-      node.frozenData = FrozenData.Data;
-      if (data !== true) wide = data;
-      else if (strict)
+      node.frozenData =
+        node.parent && !strict ? FrozenData.Data : FrozenData.CacheCopy;
+      if (data !== true)
+        return Object.setPrototypeOf(
+          { ...data },
+          Object.getPrototypeOf(original)
+        );
+      if (strict)
         return { __proto__: Object.getPrototypeOf(original), ...original };
     }
   }
-  if (strict && !wide) return strictCopy(original);
-  const keys = wide || Object.keys(original);
+  if (strict) return strictCopy(original);
+  const keys = Object.keys(original);
   if (keys.length <= SPREAD_KEY_LIMIT) return { ...original };
+  if (node && node.frozenData) node.frozenData = FrozenData.CacheCopy;
   // Fill the dictionary without a prototype, so inherited setters (including
   // __proto__) cannot intercept a key or create untracked child properties.
   const copy = Object.create(null);
@@ -97,13 +107,12 @@ function copyObject(original: any, strict: boolean, node?: ProxyDraft) {
     const key = keys[index];
     copy[key] = original[key];
   }
-  if (!wide)
-    for (const key of Object.getOwnPropertySymbols(original)) {
-      if (propIsEnum.call(original, key)) {
-        copy[key] = original[key];
-      }
+  for (const key of Object.getOwnPropertySymbols(original)) {
+    if (propIsEnum.call(original, key)) {
+      copy[key] = original[key];
     }
-  return Object.setPrototypeOf(copy, Object.getPrototypeOf(original));
+  }
+  return Object.setPrototypeOf(copy, Object.prototype);
 }
 
 // Copies an array with `concat`, which keeps holes and creates the copy
@@ -140,7 +149,7 @@ function copyLockedArray(original: any[], node?: ProxyDraft) {
   const copy = [...original];
   if (!__DEV__ && node) {
     if (frozenData.has(original)) {
-      node.frozenData = FrozenData.Data;
+      node.frozenData = FrozenData.CacheCopy;
       return copy;
     }
     if (Object.isFrozen(original)) {
@@ -154,7 +163,7 @@ function copyLockedArray(original: any[], node?: ProxyDraft) {
       }
       if (i === original.length) {
         if (dense) frozenData.set(original, true);
-        node.frozenData = dense ? FrozenData.Data : FrozenData.Sparse;
+        node.frozenData = dense ? FrozenData.CacheCopy : FrozenData.Sparse;
       }
     }
   }

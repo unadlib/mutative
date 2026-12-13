@@ -62,9 +62,9 @@ function visitDev(target: any, subKey: any) {
   devKeys!.pop();
 }
 
-// Frozen data fields cannot become accessors. Reuse their status across
-// producers without retaining any snapshot.
-export const frozenData = new WeakMap<object, true | PropertyKey[]>();
+// A verified frozen input maps to true or, for a wide marked instance,
+// a template of its fields. The weak keys let old snapshots be collected.
+export const frozenData = new WeakMap<object, true | object>();
 
 export function freezeChanges(
   state: any,
@@ -114,11 +114,10 @@ function freezeChecked(
     (node.frozenData ||
       (type >= DraftType.Map && Object.isFrozen(node.original)))
   ) {
-    // Keep the result and its dense arrays ready for the next edit. Avoid
-    // a weak collection insertion per row during a bulk update.
+    // Remember roots, dense arrays, wide records and marked copies. Skip
+    // ordinary nested records so bulk edits avoid one insertion per row.
     if (
-      (!node.parent || type === DraftType.Array) &&
-      node.frozenData === FrozenData.Data &&
+      node.frozenData === FrozenData.CacheCopy &&
       (!node.arrayState || node.arrayState.dense !== false)
     ) {
       frozenData.set(target, true);

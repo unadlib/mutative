@@ -541,6 +541,43 @@ test.each([4, 200])(
   }
 );
 
+test('repeated edits of wide frozen children keep additions and deletions local to each snapshot', () => {
+  const { create, apply } = mutative;
+  const flag = Symbol('keep');
+  const stable = { value: 1 };
+  const fields: Record<PropertyKey, any> = { [flag]: stable };
+  for (let i = 0; i < 200; i++) fields[`field${i}`] = i;
+  const options = { enableAutoFreeze: true, enablePatches: true } as const;
+  const base = Object.freeze({ fields: Object.freeze(fields) });
+  const [first] = create(
+    base,
+    (draft) => {
+      delete draft.fields.field0;
+      draft.fields.added = { value: 2 };
+    },
+    options
+  );
+  const [second, forward, inverse] = create(
+    first,
+    (draft) => {
+      draft.fields.added.value++;
+      draft.fields.field0 = 3;
+      delete draft.fields.field1;
+    },
+    options
+  );
+  expect(first.fields).not.toHaveProperty('field0');
+  expect(first.fields.added.value).toBe(2);
+  expect(second.fields).not.toHaveProperty('field1');
+  expect(second.fields.field0).toBe(3);
+  expect(second.fields.added.value).toBe(3);
+  expect(second.fields[flag]).toBe(stable);
+  expect(base.fields.field0).toBe(0);
+  expect(Object.isFrozen(second.fields.added)).toBe(true);
+  expect(apply(first, forward)).toEqual(second);
+  expect(apply(second, inverse)).toEqual(first);
+});
+
 test('a frozen array can expose a new inherited getter through a hole', () => {
   const { create } = mutative;
   const options = { enableAutoFreeze: true };
