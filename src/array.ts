@@ -555,20 +555,6 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
             ? length - start
             : Math.min(Math.max(toInteger(args[1]), 0), length - start);
       const insertCount = Math.max(args.length - 2, 0);
-      // A one-item replacement or tail edit leaves every surviving index
-      // in place. With many drafted rows, touching that slot through the
-      // proxy costs less than rebuilding the registry. Short registries are
-      // cheaper to rebuild (the crossover was 64–128 rows on Node 24).
-      if (
-        (deleteCount === 0 && insertCount === 0) ||
-        (target.children !== undefined &&
-          target.children.indices.length >= 128 &&
-          deleteCount <= 1 &&
-          insertCount <= 1 &&
-          (deleteCount === insertCount || start + deleteCount === length))
-      ) {
-        return original.apply(self, args);
-      }
       const source = latest(target);
       if (deleteCount === insertCount) {
         // Replacing elements with equal values changes nothing, as through
@@ -607,11 +593,9 @@ export const arrayMethods: Record<PropertyKey, Native> = Object.assign(
       const copy = prepare(target);
       // Primitive arguments have no conversion side effects. Use the
       // normalized indices for both the native call and draft bookkeeping.
-      const spliceArgs: any[] = [start, deleteCount];
-      for (let index = 2; index < args.length; index += 1) {
-        spliceArgs.push(args[index]);
-      }
-      const values: any[] = (arrayProto.splice as any).apply(copy, spliceArgs);
+      args[0] = start;
+      args[1] = deleteCount;
+      const values: any[] = (arrayProto.splice as Native).apply(copy, args);
       relocate(
         target,
         (index) =>
