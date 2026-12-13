@@ -196,6 +196,17 @@ let draftBaseWarned = false;
 
 const DEFAULT_OPTIONS = normalizeOptions({});
 
+function checkOptions(arg: unknown) {
+  if (
+    arg !== undefined &&
+    Object.prototype.toString.call(arg) !== '[object Object]'
+  ) {
+    throw new Error(
+      `Invalid options: ${String(arg)}, 'options' should be an object.`
+    );
+  }
+}
+
 function normalizeMark(mark: any): Mark<any, any> | undefined {
   if (!Array.isArray(mark)) return mark;
   const marks = mark as Mark<any, any>[];
@@ -328,15 +339,7 @@ function finalizeReturnValue(
  * ```
  */
 export const makeCreator: MakeCreator = (arg) => {
-  if (
-    __DEV__ &&
-    arg !== undefined &&
-    Object.prototype.toString.call(arg) !== '[object Object]'
-  ) {
-    throw new Error(
-      `Invalid options: ${String(arg)}, 'options' should be an object.`
-    );
-  }
+  if (__DEV__) checkOptions(arg);
   return function create(arg0: any, arg1: any, arg2?: any): any {
     const hasMutate = typeof arg1 === 'function';
     if (typeof arg0 === 'function' && !hasMutate) {
@@ -350,15 +353,7 @@ export const makeCreator: MakeCreator = (arg) => {
     }
     const base = arg0;
     const options = hasMutate ? arg2 : arg1;
-    if (
-      __DEV__ &&
-      options !== undefined &&
-      Object.prototype.toString.call(options) !== '[object Object]'
-    ) {
-      throw new Error(
-        `Invalid options: ${options}, 'options' should be an object.`
-      );
-    }
+    if (__DEV__) checkOptions(options);
     const defaults = options === undefined ? arg : { ...arg, ...options };
     const _options = defaults ? normalizeOptions(defaults) : DEFAULT_OPTIONS;
     const draftBase = isDraft(base);

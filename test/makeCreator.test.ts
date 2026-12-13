@@ -182,3 +182,11 @@ test('makeCreator() uses the current defaults and lets each call override them',
   expect(Object.isFrozen(finish())).toBe(true);
   expect(Object.isFrozen(create(base, increment))).toBe(false);
 });
+
+test('invalid options report a symbol at both creator and call sites', () => {
+  const bad = Symbol('bad') as any;
+  const message =
+    "Invalid options: Symbol(bad), 'options' should be an object.";
+  expect(() => makeCreator(bad)).toThrow(message);
+  expect(() => makeCreator()({}, bad)).toThrow(message);
+});
