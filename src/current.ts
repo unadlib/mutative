@@ -5,12 +5,11 @@ import {
   type ProxyDraft,
 } from './interface';
 import {
+  copyCollection,
   forEach,
   get,
   getProxyDraft,
   getType,
-  isBaseMapInstance,
-  isBaseSetInstance,
   isDraft,
   isObject,
   isDraftable,
@@ -121,18 +120,14 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
   let changed = false;
   function ensureShallowCopy() {
     currentValue =
-      type === DraftType.Map
-        ? !isBaseMapInstance(target)
-          ? new (Object.getPrototypeOf(target).constructor)(target)
-          : new Map(target)
-        : type === DraftType.Set
-          ? proxyDraft
-            ? // The items in order, with the drafts that stand for some.
-              Array.from(iterateSet(latest(proxyDraft)), (item) =>
-                setItemValue(proxyDraft, item)
-              )
-            : Array.from(target as Set<any>)
-          : shallowCopy(array ? latest(array) : target, options);
+      type === DraftType.Set
+        ? proxyDraft
+          ? // The items in order, with the drafts that stand for some.
+            Array.from(iterateSet(latest(proxyDraft)), (item) =>
+              setItemValue(proxyDraft, item)
+            )
+          : Array.from(target as Set<any>)
+        : shallowCopy(array ? latest(array) : target, options);
   }
 
   if (proxyDraft) {
@@ -163,7 +158,10 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
     // state, which holds no drafts, even after a native method moved it.
     if (
       proxyDraft &&
-      (isEqual(get(proxyDraft.original, key), value) ||
+      (isEqual(
+        array ? proxyDraft.original[key] : get(proxyDraft.original, key),
+        value
+      ) ||
         (array &&
           !isDraft(value) &&
           (typeof value !== 'object' ||
@@ -180,10 +178,8 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
   });
   if (type === DraftType.Set) {
     if (!proxyDraft && !changed) return target;
-    const value = proxyDraft?.original ?? target;
-    return !isBaseSetInstance(value)
-      ? new (Object.getPrototypeOf(value).constructor)(currentValue)
-      : new Set(currentValue);
+    const value = proxyDraft ? proxyDraft.original : target;
+    return copyCollection(value, currentValue);
   }
   return currentValue;
 }

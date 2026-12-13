@@ -116,7 +116,9 @@ export function finalizePatches(
       target.assignedMap!.size > 0) &&
     !target.finalized;
   if (shouldFinalize) {
-    if (patches && inversePatches) {
+    // A Map key drafted for a patch is part of its containing assignment.
+    // It has no independent path in the outer producer's patches.
+    if (patches && inversePatches && target.options.enablePatches) {
       const basePath = getPath(target);
       if (basePath) {
         generatePatches(target, basePath, patches, inversePatches);

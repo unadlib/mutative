@@ -2418,6 +2418,422 @@ describe('array methods on the draft copy', () => {
 });
 
 describe('patch values that apply() copies', () => {
+  class Key {
+    constructor(public id: number) {}
+  }
+  class Entry {
+    records: Map<object, string>;
+    constructor(public selected: object) {
+      this.records = new Map([[selected, 'Ada']]);
+    }
+  }
+  const markKey = (v: unknown) =>
+    v instanceof Key || v instanceof Entry ? ('immutable' as const) : undefined;
+
+  for (const enableAutoFreeze of [false, true]) {
+    test.each([false, true])(
+      `a marked patch value keeps its Map key identity (freeze ${enableAutoFreeze}, array path %s)`,
+      (pathAsArray) => {
+        const key = new Key(1);
+        const other = new Key(1);
+        const base = {
+          selected: null as Key | null,
+          records: new Map([
+            [key, 'Ada'],
+            [other, 'Bob'],
+          ]),
+        };
+        const options = { mark: markKey, enableAutoFreeze };
+        const [state, forward, inverse] = create(
+          base,
+          (draft) => {
+            draft.selected = key;
+          },
+          { ...options, enablePatches: { pathAsArray } }
+        );
+        const result = apply(base, forward, options);
+        expect(result.selected).toBe(state.selected);
+        expect(result.records.get(result.selected!)).toBe('Ada');
+        expect(result.records.get(other)).toBe('Bob');
+        const undone = apply(result, inverse, options);
+        expect(undone.selected).toBeNull();
+        expect(apply(undone, forward, options).selected).toBe(key);
+      }
+    );
+  }
+
+  test('a marked patch object can contain both a key and its Map', () => {
+    const key = { id: 1 };
+    const entry = new Entry(key);
+    const base = { entry: null as Entry | null };
+    const result = apply(
+      base,
+      [{ op: 'replace', path: ['entry'], value: entry }],
+      { mark: markKey }
+    );
+    expect(result.entry).not.toBe(entry);
+    expect(result.entry!.records).not.toBe(entry.records);
+    expect(result.entry!.records.get(result.entry!.selected)).toBe('Ada');
+    expect(result.entry!.records.has(key)).toBe(true);
+  });
+
+  test('plain data and a key found at the root leave unrelated branches alone', () => {
+    let scans = 0;
+    const untouched = new Proxy(
+      {},
+      {
+        ownKeys() {
+          scans++;
+          return [];
+        },
+      }
+    );
+    const row = { id: 1 };
+    const result = apply(
+      { untouched, row: null as typeof row | null },
+      [{ op: 'replace', path: ['row'], value: row }],
+      { mark: markKey }
+    );
+    expect(result.row).toEqual(row);
+    expect(result.row).not.toBe(row);
+    const key = new Key(1);
+    const next = apply(
+      {
+        untouched,
+        records: new Map([[key, 'Ada']]),
+        selected: null as Key | null,
+      },
+      [{ op: 'replace', path: ['selected'], value: key }],
+      { mark: markKey }
+    );
+    expect(next.records.get(next.selected!)).toBe('Ada');
+    expect(scans).toBe(0);
+  });
+
+  test.each([true, false])(
+    'a marked patch value never calls unrelated Map or Set methods (freeze %s)',
+    (enableAutoFreeze) => {
+      let calls = 0;
+      class Names extends Map<string, number> {
+        has(name: string) {
+          calls++;
+          return super.has(name.toLowerCase());
+        }
+      }
+      class Counter extends Map {
+        reads = 0;
+        has(key: unknown) {
+          this.reads++;
+          return super.has(key);
+        }
+      }
+      const flags = new Set([1]);
+      const codes = new Map();
+      const method = {
+        get() {
+          calls++;
+          throw new Error('unrelated method');
+        },
+      };
+      Object.defineProperty(codes, 'has', method);
+      Object.defineProperty(flags, 'forEach', method);
+      const base = {
+        names: new Names([['a', 1]]),
+        counter: new Counter(),
+        codes,
+        flags,
+        selected: null as Key | null,
+      };
+      const item = new Key(1);
+      const options = { mark: markKey, enableAutoFreeze };
+      const [, changes, undo] = create(
+        base,
+        (draft) => {
+          draft.selected = item;
+        },
+        { ...options, enablePatches: true }
+      );
+      const next = apply(base, changes, options);
+      expect(next.selected).toEqual(item);
+      expect(next.selected).not.toBe(item);
+      expect(next.counter).toBe(base.counter);
+      expect(base.counter.reads).toBe(0);
+      expect(apply(next, undo, options).selected).toBeNull();
+      expect(calls).toBe(0);
+    }
+  );
+
+  test('a marked non-key does not traverse unrelated state or enumerate sibling collections', () => {
+    let visits = 0;
+    const touched = () => {
+      visits++;
+      throw new Error('unexpected access');
+    };
+    const row = new Proxy({}, { ownKeys: touched });
+    const records = new Map([['a', 1]]);
+    const flags = new Set([1]);
+    Object.defineProperty(records, Symbol.iterator, { get: touched });
+    Object.defineProperty(flags, Symbol.iterator, { get: touched });
+    const base = {
+      records,
+      flags,
+      hidden: row,
+      opaque: new Proxy(
+        {},
+        {
+          getPrototypeOf() {
+            throw new Error('opaque proxy');
+          },
+        }
+      ),
+      rows: new Proxy(Array(10000).fill(row), {
+        ownKeys: touched,
+        getOwnPropertyDescriptor: touched,
+      }),
+      proxyMap: new Proxy(new Map(), {}),
+      proxySet: new Proxy(new Set(), {}),
+      selected: null as Key | null,
+    };
+    const item = new Key(1);
+    const result = apply(
+      base,
+      [{ op: 'replace', path: ['selected'], value: item }],
+      { mark: markKey }
+    );
+    expect(result.selected).toBeInstanceOf(Key);
+    expect(result.selected).not.toBe(item);
+    expect(result.rows).toBe(base.rows);
+    expect(visits).toBe(0);
+  });
+
+  test('a sibling Map uses native key identity even when has is overridden', () => {
+    const key = new Key(1);
+    const other = new Key(1);
+    class Registry extends Map<Key, string> {
+      has(): boolean {
+        throw new Error('custom has');
+      }
+    }
+    const records = new Registry([[key, 'Ada']]);
+    const result = apply(
+      { records, list: [] as Key[] },
+      [{ op: 'replace', path: ['list'], value: [other, key] }],
+      { mark: markKey }
+    );
+    expect(result.list[0]).not.toBe(other);
+    expect(result.records.get(result.list[1])).toBe('Ada');
+    expect(result.list[1]).toBe(key);
+  });
+
+  test('a patch sees sibling Maps at each record on its path and copies non-keys', () => {
+    const a = new Key(1);
+    const b = new Key(2);
+    const other = new Key(1);
+    const base = {
+      first: new Map([[a, 'Ada']]),
+      nested: { second: new Map([[b, 'Bob']]), list: [] as Key[] },
+    };
+    const result = apply(
+      base,
+      [{ op: 'replace', path: ['nested', 'list'], value: [a, b, other, a] }],
+      { mark: markKey }
+    );
+    const { list } = result.nested;
+    expect(result.first.get(list[0])).toBe('Ada');
+    expect(result.nested.second.get(list[1])).toBe('Bob');
+    expect(list[2]).not.toBe(other);
+    expect(list[3]).toBe(a);
+  });
+
+  test('a Map in another branch never changes how an unrelated patch is copied', () => {
+    const key = new Key(1);
+    const base = {
+      nested: {
+        records: new Map([[key, 'Ada']]),
+        selected: null as Key | null,
+      },
+      selected: null as Key | null,
+    };
+    const patches: Patches = [
+      { op: 'replace', path: ['nested', 'selected'], value: key },
+      { op: 'replace', path: ['selected'], value: key },
+    ];
+    for (const changes of [patches, patches.slice().reverse()]) {
+      const next = apply(base, changes, { mark: markKey });
+      expect(next.nested.records.get(next.nested.selected!)).toBe('Ada');
+      expect(next.selected).not.toBe(key);
+      expect(next.selected).toEqual(key);
+      expect(next.nested.records).toBe(base.nested.records);
+    }
+  });
+
+  test('keys in another patch and nested containers keep their identity in either order', () => {
+    const key = new Key(1);
+    const records = new Map([[key, 'Ada']]);
+    const patches: Patches = [
+      { op: 'add', path: ['selected'], value: key },
+      { op: 'add', path: ['list'], value: [new Set([records])] },
+    ];
+    for (const order of [patches, patches.slice().reverse()]) {
+      const replay: any = apply({}, order, { mark: markKey });
+      const [map] = replay.list[0];
+      expect(map).not.toBe(records);
+      expect(map.get(replay.selected)).toBe('Ada');
+      expect(replay.selected).toBe(key);
+    }
+  });
+
+  test('apply on a draft sees new Map keys without evaluating unrelated getters', () => {
+    const key = new Key(1);
+    const base = {
+      records: new Map<Key, string>(),
+      selected: null as Key | null,
+      untouched: {
+        get value(): never {
+          throw new Error('unrelated getter');
+        },
+      },
+    };
+    const next = create(
+      base,
+      (draft) => {
+        draft.records.set(key, 'Ada');
+        apply(draft, [{ op: 'replace', path: ['selected'], value: key }]);
+      },
+      { mark: markKey }
+    );
+    expect(next.records.get(next.selected!)).toBe('Ada');
+    expect(next.untouched).toBe(base.untouched);
+  });
+
+  test('keys in draft and forwarding collections supplied as patch values', () => {
+    const key = new Key(1);
+    const records = new Map([[key, 'Ada']]);
+    const proxy = new Proxy(records, {
+      get(target, prop) {
+        const value = Reflect.get(target, prop);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const base = {
+      records,
+      group: new Set([records]),
+      selected: null as Key | null,
+      copies: [] as Map<Key, string>[],
+      groups: new Set<Map<Key, string>>(),
+    };
+    const result = create(
+      base,
+      (draft) => {
+        apply(draft, [
+          { op: 'replace', path: ['selected'], value: key },
+          { op: 'replace', path: ['copies'], value: [proxy, draft.records] },
+          { op: 'replace', path: ['groups'], value: draft.group },
+        ]);
+      },
+      { mark: markKey }
+    );
+    expect(result.selected).toBe(key);
+    for (const map of [...result.copies, ...result.groups]) {
+      expect(map).not.toBe(records);
+      expect(map.get(result.selected!)).toBe('Ada');
+    }
+  });
+
+  test('a key used in a Map path keeps its identity in either patch order', () => {
+    const key = new Key(1);
+    const base = {
+      selected: null as Key | null,
+      records: new Map<Key, string>(),
+    };
+    const [state, patches] = create(
+      base,
+      (draft) => {
+        draft.selected = key;
+        draft.records.set(key, 'Ada');
+      },
+      { mark: markKey, enablePatches: true }
+    );
+    for (const order of [patches, patches.slice().reverse()]) {
+      const replay = apply(base, order, { mark: markKey });
+      expect(replay.selected).toBe(state.selected);
+      expect(replay.records.get(key)).toBe('Ada');
+      expect(replay.records.get(replay.selected!)).toBe('Ada');
+    }
+  });
+
+  test('a patch through a Set detaches only the edited reference to a key', () => {
+    const key = new Key(1);
+    const records = new Map([[key, 'Ada']]);
+    const base = { records, values: new Set<Key>() };
+    const result = apply(
+      base,
+      [
+        { op: 'add', path: ['values', 0], value: key },
+        { op: 'add', path: ['values', 1], value: new Key(2) },
+        { op: 'replace', path: ['values', 0, 'id'], value: 3 },
+      ],
+      { mark: markKey }
+    );
+    expect([...result.values].map((item) => item.id)).toEqual([3, 2]);
+    expect(result.records.has(key)).toBe(true);
+    expect(key.id).toBe(1);
+  });
+
+  test.each(['patch', 'recipe'])(
+    'editing a selected key in a later %s on the same draft leaves the Map key untouched',
+    (edit) => {
+      const key = new Key(1);
+      const base = {
+        selected: null as Key | null,
+        records: new Map([[key, 'Ada']]),
+      };
+      const select: Patches = [
+        { op: 'replace', path: ['selected'], value: key },
+      ];
+      const [next, forward, inverse] = create(
+        base,
+        (draft) => {
+          apply(draft, select);
+          if (edit === 'recipe') draft.selected!.id = 2;
+          else
+            apply(draft, [
+              { op: 'replace', path: ['selected', 'id'], value: 2 },
+            ]);
+        },
+        { mark: markKey, enablePatches: true }
+      );
+      expect(key.id).toBe(1);
+      expect(next.records.get(key)).toBe('Ada');
+      expect(next.selected!.id).toBe(2);
+      expect(next.selected).not.toBe(key);
+      // The edit belongs to the containing assignment, never the root.
+      expect(forward).toEqual([
+        { op: 'replace', path: ['selected'], value: new Key(2) },
+      ]);
+      expect(apply(base, forward, { mark: markKey })).toEqual(next);
+      expect(apply(next, inverse, { mark: markKey })).toEqual(base);
+    }
+  );
+
+  test('a later patch editing a selected key leaves the original Map and patches intact', () => {
+    const key = new Key(1);
+    const base = {
+      selected: null as Key | null,
+      records: new Map([[key, 'Ada']]),
+    };
+    const patches: Patches = [
+      { op: 'replace', path: ['selected'], value: key },
+      { op: 'replace', path: ['selected', 'id'], value: 2 },
+    ];
+    const result = apply(base, patches, { mark: markKey });
+    expect(result.selected!.id).toBe(2);
+    expect(result.selected).not.toBe(key);
+    expect(result.records.get(key)).toBe('Ada');
+    expect(key.id).toBe(1);
+    expect(patches[0].value).toBe(key);
+  });
+
   test('own symbol keys are copied', () => {
     const key = Symbol('key');
     const flag = Symbol('flag');

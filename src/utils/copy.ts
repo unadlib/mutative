@@ -1,7 +1,14 @@
-import type { Options, ProxyDraft } from '../interface';
+import { DraftType, type Options, type ProxyDraft } from '../interface';
 import { dataTypes } from '../constant';
-import { getValue, isDraft, isDraftable, iterateSet } from './draft';
-import { isBaseMapInstance, isBaseSetInstance, isPlainArray } from './proto';
+import {
+  getType,
+  getValue,
+  isDraft,
+  isObject,
+  isDraftable,
+  iterateSet,
+} from './draft';
+import { isPlainArray } from './proto';
 import { die, ErrorCode } from '../error';
 
 function strictCopyKey(
@@ -147,18 +154,22 @@ function copyLockedArray(original: any[]) {
   return copy;
 }
 
+// Use the prototype constructor even if the collection shadows it.
+export function copyCollection(target: any, iterable: Iterable<any>) {
+  return new (Object.getPrototypeOf(target).constructor)(iterable);
+}
+
 export function shallowCopy(original: any, options?: Options<any, any>) {
   let markResult: any;
   if (Array.isArray(original)) {
     // With auto-freeze, the arrays of a state are frozen; otherwise checking
     // for that would cost more than it saves.
-    return options?.enableAutoFreeze && !Object.isExtensible(original)
+    return options && options.enableAutoFreeze && !Object.isExtensible(original)
       ? copyLockedArray(original)
       : concatCopy(original);
   } else if (original instanceof Set) {
-    if (!isBaseSetInstance(original)) {
-      const SubClass = Object.getPrototypeOf(original).constructor;
-      const copy = new SubClass(original.values());
+    if (Object.getPrototypeOf(original) !== Set.prototype) {
+      const copy = copyCollection(original, original.values());
       // The copy of a Set draft holds the original items in their order,
       // whatever the subclass's constructor or `add` does with them.
       Set.prototype.clear.call(copy);
@@ -171,13 +182,10 @@ export function shallowCopy(original: any, options?: Options<any, any>) {
       ? Set.prototype.difference.call(original, new Set())
       : new Set(original.values());
   } else if (original instanceof Map) {
-    if (!isBaseMapInstance(original)) {
-      const SubClass = Object.getPrototypeOf(original).constructor;
-      return new SubClass(original);
-    }
-    return new Map(original);
+    return copyCollection(original, original);
   } else if (
-    options?.mark &&
+    options &&
+    options.mark &&
     ((markResult = options.mark(original, dataTypes)),
     markResult !== undefined) &&
     markResult !== dataTypes.mutable
@@ -208,63 +216,52 @@ export function ensureShallowCopy(target: ProxyDraft) {
   target.copy = shallowCopy(target.original, target.options)!;
 }
 
-function deepClone<T>(target: T, options?: Options<any, any>): T;
-function deepClone(target: any, options?: Options<any, any>): any {
-  if (!isDraftable(target, options)) return getValue(target);
-  if (Array.isArray(target)) {
-    return target.map((value) => deepClone(value, options));
+type CloneOptions = Options<any, any> & {
+  draftKey: (value: object) => object | undefined;
+};
+
+function deepClone<T>(target: T, options?: CloneOptions, inMarked?: boolean): T;
+function deepClone(target: any, options?: CloneOptions, inMarked = false): any {
+  const plain =
+    isObject(target) && Object.getPrototypeOf(target) === Object.prototype;
+  if (!plain && !isDraftable(target, options)) return getValue(target);
+  const type = plain ? DraftType.Object : getType(target);
+  const marked = inMarked || (!plain && type === DraftType.Object);
+  if (marked && options) {
+    const draft = options.draftKey(target);
+    if (draft) return draft;
   }
-  if (target instanceof Map) {
-    const iterable = Array.from(target.entries()).map(([k, v]) => [
-      k,
-      deepClone(v, options),
-    ]) as Iterable<readonly [any, any]>;
-    if (!isBaseMapInstance(target)) {
-      const SubClass = Object.getPrototypeOf(target).constructor;
-      return new SubClass(iterable);
+  // Keep the prototype of marked instances and the own enumerable keys
+  // of plain objects, including symbols and a data property named __proto__.
+  if (plain) {
+    const copy: Record<PropertyKey, any> = { ...target };
+    for (const key of Reflect.ownKeys(copy)) {
+      if (isObject(copy[key]))
+        copy[key] = deepClone(copy[key], options, marked);
     }
-    return new Map(iterable);
-  }
-  if (target instanceof Set) {
-    const iterable = Array.from(target).map((value) =>
-      deepClone(value, options)
-    );
-    if (!isBaseSetInstance(target)) {
-      const SubClass = Object.getPrototypeOf(target).constructor;
-      return new SubClass(iterable);
-    }
-    return new Set(iterable);
-  }
-  if (Object.getPrototypeOf(target) !== Object.prototype) {
-    // An object that only the mark makes draftable is copied as its drafts
-    // are, with its prototype, which keeps the values it inherits; the values
-    // of its writable own properties are copied in turn.
-    const copy = shallowCopy(target, options);
-    Reflect.ownKeys(copy).forEach((key) => {
-      const desc = Reflect.getOwnPropertyDescriptor(copy, key)!;
-      if (desc.writable && typeof desc.value === 'object' && desc.value) {
-        copy[key] = deepClone(desc.value, options);
-      }
-    });
     return copy;
   }
-  // Own enumerable string and symbol keys, as drafts copy plain objects. The
-  // spread keeps an own `__proto__` key a data property, and assignments to
-  // the copy's own keys cannot change its prototype.
-  const copy = { ...target };
-  for (const key in copy) {
-    const value = copy[key];
-    if (typeof value === 'object' && value !== null) {
-      copy[key] = deepClone(value, options);
-    }
+  const clone = (value: any) => deepClone(value, options, marked);
+  if (type === DraftType.Array) return target.map(clone);
+  if (type === DraftType.Map || type === DraftType.Set) {
+    // Construct a subclass with its populated iterable, retaining Map keys.
+    return copyCollection(
+      target,
+      type === DraftType.Map
+        ? Array.from((target as Map<any, any>).entries(), ([k, v]) => [
+            k,
+            clone(v),
+          ])
+        : Array.from(target, clone)
+    );
   }
-  const symbols = Object.getOwnPropertySymbols(copy);
-  for (let index = 0; index < symbols.length; index += 1) {
-    const value = copy[symbols[index]];
-    if (typeof value === 'object' && value !== null) {
-      copy[symbols[index]] = deepClone(value, options);
+  const copy = shallowCopy(target, options);
+  Reflect.ownKeys(copy).forEach((key) => {
+    const desc = Reflect.getOwnPropertyDescriptor(copy, key)!;
+    if (desc.writable && isObject(desc.value)) {
+      copy[key] = clone(desc.value);
     }
-  }
+  });
   return copy;
 }
 

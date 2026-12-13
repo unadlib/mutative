@@ -1,6 +1,7 @@
 import { Operation, DraftType } from './interface';
 import type {
   Draft,
+  ProxyDraft,
   Patches,
   ApplyImmutableOptions,
   ApplyMutableOptions,
@@ -10,12 +11,15 @@ import type {
 import {
   deepClone,
   deepFreeze,
+  isObject,
   getType,
+  latest,
   has,
   safeGetProxyDraft,
   unescapePath,
 } from './utils';
 import { create } from './create';
+import { createDraft } from './draft';
 import { die, ErrorCode } from './error';
 
 // A draft knows its type, which `getType` would find only through the traps of
@@ -31,6 +35,98 @@ function normalizePatchKey(key: any) {
   return typeof key === 'object' || typeof key === 'function'
     ? Reflect.ownKeys({ [key]: 0 })[0]
     : key;
+}
+
+// Look only at data properties. Accessors may return a different value on
+// every read, and may have side effects even on otherwise untouched fields.
+function dataValues(value: object, visit: (value: any) => void) {
+  for (const name of Reflect.ownKeys(value)) {
+    visit(Reflect.getOwnPropertyDescriptor(value, name)?.value);
+  }
+}
+
+// A Map may be added after a patch selecting one of its keys. Index keys in
+// the batch lazily, including Maps nested inside other patch values.
+function makeKeyLookup(patches: Patches) {
+  const keys = new Set<object>();
+  const values = new Set<object>();
+  const visit = (value: unknown) => {
+    if (isObject(value)) values.add(value);
+  };
+  const addKey = (key: unknown) => {
+    if (isObject(key)) keys.add(key);
+  };
+  for (const { path, op, value } of patches) {
+    if (op !== Operation.Remove) visit(value);
+    if (Array.isArray(path)) path.forEach(addKey);
+  }
+  for (const value of values) {
+    if (value instanceof Map) {
+      // Use the same iteration as deepClone for draft and forwarding Maps.
+      for (const [key, entry] of value.entries()) {
+        addKey(key);
+        visit(entry);
+      }
+    } else if (value instanceof Set) {
+      for (const entry of value) visit(entry);
+    } else if (!ArrayBuffer.isView(value)) dataValues(value, visit);
+  }
+
+  // Index only the Maps held directly on the path. Native membership checks
+  // bypass overridden methods and never enumerate a sibling collection.
+  const byOwner = new Map<object, Map<any, any>[]>();
+  return (key: object, owners: object[]) => {
+    if (keys.has(key)) return true;
+    for (const owner of owners) {
+      let maps = byOwner.get(owner);
+      if (!maps) {
+        const node = safeGetProxyDraft(owner);
+        const source = node ? latest(node) : owner;
+        const type = node ? node.type : getType(source);
+        maps = [];
+        if (type === DraftType.Map) maps.push(source);
+        if (type === DraftType.Object) {
+          dataValues(source, (value) => {
+            try {
+              if (value instanceof Map) {
+                const draft = safeGetProxyDraft(value);
+                maps!.push(draft ? latest(draft) : value);
+              }
+            } catch {
+              // A proxy may reject prototype inspection.
+            }
+          });
+        }
+        byOwner.set(owner, maps);
+      }
+      for (const map of maps) {
+        try {
+          if (Map.prototype.has.call(map, key)) return true;
+        } catch {
+          // Forwarding proxies can inherit Map.prototype without Map data.
+        }
+      }
+    }
+    return false;
+  };
+}
+
+function cloneOptions(target: ProxyDraft, patches: Patches) {
+  const owners: object[] = [];
+  let isKey: ReturnType<typeof makeKeyLookup> | undefined;
+  return {
+    mark: target.options.mark,
+    owners,
+    draftKey(value: object) {
+      if (!isKey) isKey = makeKeyLookup(patches);
+      // Share untouched keys. Later writes edit a draft of the reference.
+      if (!isKey(value, owners)) return;
+      return createDraft(value, null, undefined, target.finalities, {
+        ...target.options,
+        enablePatches: false,
+      });
+    },
+  };
 }
 
 /**
@@ -96,7 +192,7 @@ export function apply<
   F extends boolean = false,
   A extends ApplyOptions<boolean> | undefined = ApplyImmutableOptions<F>,
 >(state: T, patches: Patches, applyOptions?: A): ApplyResult<T, F, A> {
-  const mutable = (applyOptions as ApplyMutableOptions)?.mutable;
+  const mutable = applyOptions && (applyOptions as ApplyMutableOptions).mutable;
   const rootDraft = mutable ? null : safeGetProxyDraft(state);
   if (rootDraft && applyOptions !== undefined) {
     die(ErrorCode.ApplyOptionsToDraft);
@@ -120,31 +216,38 @@ export function apply<
   // The objects that a mutable application changes in place are not drafts.
   const getTargetType = mutable ? getType : getPatchTargetType;
   const mutate = (draft: Draft<T> | T) => {
-    // Patch values are copied with the mark of the draft, which may make
-    // objects draftable; its other options are for drafts, not for copies.
-    const mark = mutable ? undefined : safeGetProxyDraft(draft)?.options.mark;
-    const options = mark ? { mark } : undefined;
+    const target = !mutable && safeGetProxyDraft(draft);
+    const options =
+      target && target.options.mark ? cloneOptions(target, patches) : undefined;
     patches.forEach((patch) => {
       const { path: _path, op } = patch;
       const path = unescapePath(_path);
       // Only an add or replace patch, handled above, can apply to the root.
       if (!path.length) die(ErrorCode.CannotApplyPatch, path);
       let base: any = draft;
-      for (let index = 0; index < path.length - 1; index += 1) {
-        const parentType = getTargetType(base);
-        let key = path[index];
-        // Map keys and Set positions retain their native identity/semantics.
-        if (parentType <= DraftType.Array) {
-          key = normalizePatchKey(key);
+      let key: string | number;
+      let type: DraftType;
+      for (let index = 0; ; index += 1) {
+        type = getTargetType(base);
+        if (options) options.owners[index] = base;
+        key = path[index];
+        const last = index === path.length - 1;
+        // Map keys and Set positions retain their native semantics. Array
+        // splice indices follow ToNumber, all other properties ToPropertyKey.
+        if (type <= DraftType.Array) {
+          if (!last || type === DraftType.Object || op === Operation.Replace) {
+            key = normalizePatchKey(key);
+          }
           if (
             key === '__proto__' ||
-            key === 'constructor' ||
+            (!last && key === 'constructor') ||
             (typeof base === 'function' && key === 'prototype')
           ) {
             die(ErrorCode.ReservedPatchAttribute);
           }
         }
-        if (parentType === DraftType.Set) {
+        if (last) break;
+        if (type === DraftType.Set) {
           // A Set item is found at its index in the array of the Set's items,
           // so that no other key, such as `__proto__`, reads a property that
           // the array inherits. No number names such a property. The key is
@@ -154,78 +257,42 @@ export function apply<
           if (typeof key !== 'number' && !has(base, key))
             die(ErrorCode.CannotApplyPatch, path);
         }
-        base = parentType === DraftType.Map ? base.get(key) : base[key];
-        if (typeof base !== 'object' || base === null) {
+        base = type === DraftType.Map ? base.get(key) : base[key];
+        if (!isObject(base)) {
           die(ErrorCode.CannotApplyPatch, path);
         }
       }
 
-      const type = getTargetType(base);
-      // ensure the original patch is not modified.
-      const value = deepClone(patch.value, options);
-      let key = path[path.length - 1];
-      // The last segment is assigned, and an assignment to `__proto__` sets
-      // the prototype of an object or array instead of a property, as one to
-      // `prototype` sets the prototype of the instances of a function.
-      if (type <= DraftType.Array) {
-        // Array add/remove use splice indices, which follow ToNumber instead.
-        if (type === DraftType.Object || op === Operation.Replace) {
-          key = normalizePatchKey(key);
-        }
-        if (
-          key === '__proto__' ||
-          (typeof base === 'function' && key === 'prototype')
-        ) {
-          die(ErrorCode.ReservedPatchAttribute);
-        }
+      if (op === Operation.Remove) {
+        if (type === DraftType.Array) base.splice(key as number, 1);
+        else if (type === DraftType.Map) base.delete(key);
+        else if (type === DraftType.Set) base.delete(patch.value);
+        else delete base[key];
+        return;
       }
-      switch (op) {
-        case Operation.Replace:
-          switch (type) {
-            case DraftType.Map:
-              return base.set(key, value);
-            case DraftType.Set:
-              return die(ErrorCode.ReplacePatchOnSet);
-            default:
-              return (base[key] = value);
-          }
-        case Operation.Add:
-          switch (type) {
-            case DraftType.Array:
-              // If the "-" character is used to
-              // index the end of the array (see [RFC6901](https://datatracker.ietf.org/doc/html/rfc6902)),
-              // this has the effect of appending the value to the array.
-              return key === '-'
-                ? base.push(value)
-                : base.splice(key as number, 0, value);
-            case DraftType.Map:
-              return base.set(key, value);
-            case DraftType.Set:
-              return base.add(value);
-            default:
-              return (base[key] = value);
-          }
-        case Operation.Remove:
-          switch (type) {
-            case DraftType.Array:
-              return base.splice(key as number, 1);
-            case DraftType.Map:
-              return base.delete(key);
-            case DraftType.Set:
-              return base.delete(patch.value);
-            default:
-              return delete base[key];
-          }
-        default:
-          die(ErrorCode.UnsupportedPatchOperation, op);
+      if (op !== Operation.Add && op !== Operation.Replace) {
+        die(ErrorCode.UnsupportedPatchOperation, op);
+      }
+      // Copy the payload before any subsequent patch can write through it.
+      if (options) options.owners.length = path.length;
+      const value = deepClone(patch.value, options);
+      if (type === DraftType.Map) {
+        base.set(key, value);
+      } else if (type === DraftType.Set) {
+        if (op === Operation.Replace) die(ErrorCode.ReplacePatchOnSet);
+        base.add(value);
+      } else if (type === DraftType.Array && op === Operation.Add) {
+        // RFC 6902 uses "-" to append to the array.
+        if (key === '-') base.push(value);
+        else base.splice(key as number, 0, value);
+      } else {
+        base[key] = value;
       }
     });
   };
   if (mutable) {
     if (__DEV__) {
-      if (
-        Object.keys(applyOptions!).filter((key) => key !== 'mutable').length
-      ) {
+      if (Object.keys(applyOptions!).some((key) => key !== 'mutable')) {
         console.warn(
           'The "mutable" option is not allowed to be used with other options.'
         );
@@ -238,7 +305,10 @@ export function apply<
   // no patch follows, also a value that create() cannot draft, such as a
   // Date.
   if (i > -1 && !patches.length) {
-    if ((applyOptions as ApplyImmutableOptions<F>)?.enableAutoFreeze) {
+    if (
+      applyOptions &&
+      (applyOptions as ApplyImmutableOptions<F>).enableAutoFreeze
+    ) {
       deepFreeze(state);
     }
     return state as ApplyResult<T, F, A>;
@@ -249,7 +319,7 @@ export function apply<
   }
   return create<T, F>(state, mutate, {
     ...(applyOptions as ApplyOptions<F>),
-    ...(rootDraft?.options.mark ? { mark: rootDraft.options.mark } : undefined),
+    ...(rootDraft && { mark: rootDraft.options.mark }),
     enablePatches: false,
   }) as T as ApplyResult<T, F, A>;
 }

@@ -28,11 +28,3 @@ export function isPlainArray(array: any[]) {
     Object.getPrototypeOf(array) === Array.prototype
   );
 }
-
-export function isBaseSetInstance(obj: any) {
-  return Object.getPrototypeOf(obj) === Set.prototype;
-}
-
-export function isBaseMapInstance(obj: any) {
-  return Object.getPrototypeOf(obj) === Map.prototype;
-}

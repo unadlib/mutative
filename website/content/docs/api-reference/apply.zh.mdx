@@ -102,7 +102,18 @@ expect(state).toEqual({ count: 1, log: ['count set to 1'] });
 - 路径经过对象或数组的 `__proto__`、`constructor`，或函数的 `prototype` 时会抛错，避免补丁修改原型。这些名称在 Map 中仍是普通键。其他路径段像 Immer 一样按属性读取，不防御已被其他代码修改的原型。
 - 无法解析的路径会抛错，错误信息中包含该路径。
 
-`apply()` 会在应用前深拷贝每个补丁值，因此新状态不会与补丁共享对象；重复应用相同补丁也会产生新副本。
+## 补丁值和 Map 键 [#patch-values-and-map-keys]
+
+对于非根路径上的 `add` 和 `replace`，`apply()` 会先复制可创建草稿的值，再赋值。后续补丁可以修改副本，原补丁值保持不变。
+
+当补丁选中了一个用作 Map 键的标记实例时，回放后应能通过 `next.records.get(next.selected)` 找到对应记录。为了保留引用，`apply()` 会在以下范围内查找该实例及其字段是否用作 Map 键。
+
+- 同一批补丁路径中的对象键，以及新增或替换的补丁值中的 Map。
+- 当前补丁路径经过的 Map，以及沿途对象自有数据属性直接保存的 Map。例如，对 `profile.selected` 应用补丁时，会检查 `profile.records` 和顶层的 `records` Map。
+
+查找时会跳过沿途对象的 getter，也不会遍历其他分支。如果 Map 只存在于 `other.records`，它不会影响 `profile.selected` 的复制。跨分支关联、单独作为补丁值传入的普通对象键和需要序列化的补丁，建议使用字符串或数字 ID。
+
+请把保留引用的键视为共享对象。在修改函数中，如果 `draft.selected` 是草稿，请用 `draft.records.get(original(draft.selected))` 查找原键。在修改函数或后续补丁中编辑选中的对象时，Mutative 会先复制它，原 Map 键保持不变。
 
 ## TypeScript [#typescript]
 
