@@ -1,18 +1,19 @@
 import { dataTypes } from '../constant';
+import { hasOwn } from './proto';
+import { isObject } from './draft';
 
 const constructorString = Object.prototype.constructor.toString();
 // Whether a value is a plain object, an object without a prototype, or a plain
 // object of another realm, such as a same-origin iframe, whose constructor is
 // that realm's `Object`.
 const isSimpleObject = (value: unknown) => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isObject(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   if (prototype === null) {
     return true;
   }
   const constructor =
-    Object.hasOwnProperty.call(prototype, 'constructor') &&
-    prototype.constructor;
+    hasOwn.call(prototype, 'constructor') && prototype.constructor;
 
   if (constructor === Object) return true;
 

@@ -41,7 +41,8 @@ function normalizePatchKey(key: any) {
 // every read, and may have side effects even on otherwise untouched fields.
 function dataValues(value: object, visit: (value: any) => void) {
   for (const name of Reflect.ownKeys(value)) {
-    visit(Reflect.getOwnPropertyDescriptor(value, name)?.value);
+    const desc = Reflect.getOwnPropertyDescriptor(value, name);
+    if (desc) visit(desc.value);
   }
 }
 
@@ -72,32 +73,30 @@ function makeKeyLookup(patches: Patches) {
     } else if (!ArrayBuffer.isView(value)) dataValues(value, visit);
   }
 
-  // Index only the Maps held directly on the path. Native membership checks
-  // bypass overridden methods and never enumerate a sibling collection.
+  // Groups are scoped to individual path owners. Never probe a sibling
+  // Map through a user-defined has() or enumerate its entries.
   const byOwner = new Map<object, Map<any, any>[]>();
+  const source = (owner: object) => {
+    const draft = safeGetProxyDraft(owner);
+    return draft ? latest(draft) : owner;
+  };
   return (key: object, owners: object[]) => {
     if (keys.has(key)) return true;
     for (const owner of owners) {
       let maps = byOwner.get(owner);
       if (!maps) {
-        const node = safeGetProxyDraft(owner);
-        const source = node ? latest(node) : owner;
-        const type = node ? node.type : getType(source);
+        const record = source(owner);
         maps = [];
-        if (type === DraftType.Map) maps.push(source);
-        if (type === DraftType.Object) {
-          dataValues(source, (value) => {
-            try {
-              if (value instanceof Map) {
-                const draft = safeGetProxyDraft(value);
-                maps!.push(draft ? latest(draft) : value);
-              }
-            } catch {
-              // A proxy may reject prototype inspection.
-            }
-          });
-        }
         byOwner.set(owner, maps);
+        const add = (value: any) => {
+          try {
+            if (value instanceof Map) maps!.push(source(value));
+          } catch {
+            // An opaque proxy may reject prototype inspection.
+          }
+        };
+        if (getType(record) === DraftType.Object) dataValues(record, add);
+        else add(record);
       }
       for (const map of maps) {
         try {
