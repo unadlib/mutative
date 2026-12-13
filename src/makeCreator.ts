@@ -192,12 +192,7 @@ type ExplicitPrimitiveRecipe<T, P extends any[]> =
 // Development builds warn once about a draft base, see `makeCreator`.
 let draftBaseWarned = false;
 
-const DEFAULT_OPTIONS: Options<any, any> = {
-  enableAutoFreeze: false,
-  mark: undefined,
-  strict: false,
-  enablePatches: false,
-};
+const DEFAULT_OPTIONS = normalizeOptions({});
 
 function normalizeMark(mark: any): Mark<any, any> | undefined {
   if (!Array.isArray(mark)) return mark;
@@ -219,10 +214,10 @@ function normalizeMark(mark: any): Mark<any, any> | undefined {
 
 function normalizeOptions(options: any): Options<any, any> {
   return {
-    enableAutoFreeze: options.enableAutoFreeze ?? false,
+    enableAutoFreeze: !!options.enableAutoFreeze,
     mark: normalizeMark(options.mark),
-    strict: options.strict ?? false,
-    enablePatches: options.enablePatches ?? false,
+    strict: !!options.strict,
+    enablePatches: options.enablePatches || false,
   };
 }
 
@@ -340,7 +335,6 @@ export const makeCreator: MakeCreator = (arg) => {
       `Invalid options: ${String(arg)}, 'options' should be an object.`
     );
   }
-  const baseOptions = arg ? normalizeOptions(arg) : DEFAULT_OPTIONS;
   return function create(arg0: any, arg1: any, arg2?: any): any {
     const hasMutate = typeof arg1 === 'function';
     if (typeof arg0 === 'function' && !hasMutate) {
@@ -363,12 +357,8 @@ export const makeCreator: MakeCreator = (arg) => {
         `Invalid options: ${options}, 'options' should be an object.`
       );
     }
-    // makeCreator() reads its options once; the options of a call override
-    // them.
-    const _options =
-      options === undefined
-        ? baseOptions
-        : normalizeOptions({ ...baseOptions, ...options });
+    const defaults = options === undefined ? arg : { ...arg, ...options };
+    const _options = defaults ? normalizeOptions(defaults) : DEFAULT_OPTIONS;
     const draftBase = isDraft(base);
     // A draft base is drafted as `current(draft)`, so the values that the
     // recipe leaves unchanged are objects of the base state.

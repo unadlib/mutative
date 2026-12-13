@@ -158,22 +158,27 @@ test('check mark - override', () => {
   expect(state.c).toBe(baseState.c);
 });
 
-test('makeCreator() reads its options once', () => {
+test('makeCreator() uses the current defaults and lets each call override them', () => {
   const options = { enableAutoFreeze: false };
   const create = makeCreator(options);
+  const base = { count: 0 };
+  const increment = (draft: { count: number }) => {
+    draft.count++;
+  };
+  const update = create(increment);
+
+  expect(Object.isFrozen(update(base))).toBe(false);
   options.enableAutoFreeze = true;
-  const baseState = { a: { b: 1 } };
-  const state = create(baseState, (draft) => {
-    draft.a.b = 2;
-  });
-  expect(Object.isFrozen(state)).toBe(false);
-  // The options of a call override the defaults that were read.
-  const [nextState] = create(
-    baseState,
-    (draft) => {
-      draft.a.b = 3;
-    },
-    { enablePatches: true }
-  );
-  expect(Object.isFrozen(nextState)).toBe(false);
+  expect(Object.isFrozen(update(base))).toBe(true);
+  const [state] = create(base, increment, { enablePatches: true });
+  expect(Object.isFrozen(state)).toBe(true);
+  expect(
+    Object.isFrozen(create(base, increment, { enableAutoFreeze: false }))
+  ).toBe(false);
+
+  const [draft, finish] = create(base);
+  options.enableAutoFreeze = false;
+  draft.count++;
+  expect(Object.isFrozen(finish())).toBe(true);
+  expect(Object.isFrozen(create(base, increment))).toBe(false);
 });

@@ -74,7 +74,7 @@ expect(nextState).toEqual(state);
 
 TypeScript 根据实际生效的选项确定每次调用的返回类型，因此 `enablePatches: false` 的调用只返回状态。
 
-`makeCreator()` 在调用时读取选项，之后修改传入的对象不会改变创建器的默认值。
+每次调用创建器时，都会从传给 `makeCreator()` 的选项对象读取当前默认值。本次调用传入的选项优先。
 
 ## 示例 [#examples]
 
