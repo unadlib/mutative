@@ -24,6 +24,8 @@ function compileTypescript(watch) {
     {
       noEmit: false,
       declaration: false,
+      // The separate declaration build and shipped TS sources retain API docs.
+      removeComments: true,
       sourceMap: true,
     }
   );
