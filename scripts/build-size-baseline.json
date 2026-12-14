@@ -1,8 +1,8 @@
 {
   "reference": {
-    "revision": "399eacecc372c2bfcf323e380cc1332c07203179",
-    "description": "Removed the dense frozen-array cache from copyLockedArray and, from create and finalization, the duplicate synchronous finalize path, the type check before instanceof Promise and the second frozen check of assigned values; createFinalities moved into makeCreator. Compared with the prior baseline (756a7e17), production artifacts shrink by 265–267 raw bytes, 66–71 gzip bytes and 54–57 Brotli bytes, development artifacts by 815–831 raw bytes, and consumer bundles by 61–70 gzip bytes and 20–89 Brotli bytes.",
-    "node": "v24.22.0",
+    "revision": "f6dc0872e824d65b39d8d0ad86a585259817bc19",
+    "description": "Mutative 2.1.0 release baseline: preserves marked Map keys in apply(), freezes only reachable changes and fresh accessor values with validated frozen-copy and dense-array reuse, binds extracted Map/Set methods to drafts, resolves inherited methods on prototypes, reads makeCreator defaults per call, strips comments from JS builds, and consolidates helpers. Compared with the prior baseline (399eacec), production artifacts shrink by 1,816–1,819 raw bytes and 32–53 gzip bytes while growing by 58–62 Brotli bytes, development and unminified ESM artifacts shrink by 10,453–12,005 raw bytes (1,703–2,018 Brotli bytes), and consumer bundles move by -288 to +21 gzip bytes and -196 to +57 Brotli bytes.",
+    "node": "v24.16.0",
     "commands": [
       "pnpm install --frozen-lockfile",
       "pnpm build"
@@ -15,69 +15,69 @@
   "esbuild": "0.28.2",
   "measurements": {
     "artifact/mutative.cjs.production.min.js": {
-      "raw": 31220,
-      "gzip": 10397,
-      "brotli": 9523
+      "raw": 29404,
+      "gzip": 10344,
+      "brotli": 9581
     },
     "artifact/mutative.umd.production.min.js": {
-      "raw": 31376,
-      "gzip": 10450,
-      "brotli": 9568
+      "raw": 29557,
+      "gzip": 10418,
+      "brotli": 9630
     },
     "artifact/mutative.esm.production.min.mjs": {
-      "raw": 31192,
-      "gzip": 10411,
-      "brotli": 9540
+      "raw": 29376,
+      "gzip": 10371,
+      "brotli": 9599
     },
     "artifact/mutative.cjs.development.js": {
-      "raw": 80221,
-      "gzip": 19207,
-      "brotli": 16653
+      "raw": 68522,
+      "gzip": 16692,
+      "brotli": 14651
     },
     "artifact/mutative.umd.development.js": {
-      "raw": 82673,
-      "gzip": 19439,
-      "brotli": 16820
+      "raw": 70668,
+      "gzip": 16895,
+      "brotli": 14802
     },
     "artifact/mutative.esm.js": {
-      "raw": 82320,
-      "gzip": 19615,
-      "brotli": 17011
+      "raw": 71867,
+      "gzip": 17404,
+      "brotli": 15275
     },
     "artifact/mutative.esm.mjs": {
-      "raw": 82321,
-      "gzip": 19616,
-      "brotli": 16982
+      "raw": 71868,
+      "gzip": 17405,
+      "brotli": 15279
     },
     "consumer/import/create": {
-      "raw": 27830,
-      "gzip": 9697,
-      "brotli": 8909
+      "raw": 25661,
+      "gzip": 9409,
+      "brotli": 8713
     },
     "consumer/import/patches": {
-      "raw": 30402,
-      "gzip": 10506,
-      "brotli": 9686
+      "raw": 28625,
+      "gzip": 10503,
+      "brotli": 9743
     },
     "consumer/import/all": {
-      "raw": 31187,
-      "gzip": 10762,
-      "brotli": 9920
+      "raw": 29374,
+      "gzip": 10761,
+      "brotli": 9973
     },
     "consumer/require/create": {
-      "raw": 30737,
-      "gzip": 10810,
-      "brotli": 9948
+      "raw": 29008,
+      "gzip": 10831,
+      "brotli": 9981
     },
     "consumer/require/patches": {
-      "raw": 30805,
-      "gzip": 10848,
-      "brotli": 9987
+      "raw": 29076,
+      "gzip": 10869,
+      "brotli": 10020
     },
     "consumer/require/all": {
-      "raw": 30702,
-      "gzip": 10787,
-      "brotli": 9953
+      "raw": 28973,
+      "gzip": 10808,
+      "brotli": 9991
     }
   }
 }
