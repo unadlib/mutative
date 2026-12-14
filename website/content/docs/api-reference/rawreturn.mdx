@@ -56,13 +56,13 @@ const state = create(baseState, () => rawReturn(initialState));
 expect(state).toBe(initialState);
 ```
 
-With auto-freeze off, returning a state containing 10,000 pre-built rows took 1.32 ms with the draft search and 0.18 µs with `rawReturn()`. Development builds suggest `rawReturn()` when a returned object holds no drafts.
+With auto-freeze off, returning a state containing 10,000 pre-built rows took 1.62 ms with the draft search and 0.20 µs with `rawReturn()`. Development builds suggest `rawReturn()` when a returned object holds no drafts.
 
 ## Performance compared with Immer
 
-The [whole-state replacement benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings) measure pre-built data separately from the comparison on selected workloads. Under each library's defaults, Immer skipped the pre-frozen replacement and took 0.67 µs at 10,000 rows. Mutative searched the unfrozen replacement for drafts and took 1.32 ms. With matched settings and ordinary returns, Mutative took 1.32 ms against 3.35 ms with auto-freeze off and 0.37 µs against 0.67 µs with it on. With auto-freeze enabled, both production builds skip frozen values in this benchmark.
+The [whole-state replacement benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings) measure pre-built data separately from the comparison on selected workloads. Under each library's defaults, Immer skipped the pre-frozen replacement and took 0.73 µs at 10,000 rows. Mutative searched the unfrozen replacement for drafts and took 1.62 ms. With matched settings and ordinary returns, Mutative took 1.62 ms against 3.77 ms with auto-freeze off and 0.47 µs against 0.73 µs with it on. With auto-freeze enabled, both production builds skip frozen values in this benchmark.
 
-When each call creates 10,000 fresh rows, Immer spends 5.63 ms with its default auto-freeze. Mutative takes 1.56 ms with a draft search and 0.22 ms with `rawReturn()`, including the cost of creating the rows. The [fresh data benchmark](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#fresh-data-returned-with-default-freeze-settings) shows both freeze modes.
+When each call creates 10,000 fresh rows, Immer spends 6.31 ms with its default auto-freeze. Mutative takes 1.89 ms with a draft search and 0.23 ms with `rawReturn()`, including the cost of creating the rows. The [fresh data benchmark](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#fresh-data-returned-with-default-freeze-settings) shows both freeze modes.
 
 ## Rules
 
