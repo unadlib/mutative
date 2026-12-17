@@ -17,7 +17,7 @@ import { frozenData } from './deepFreeze';
 import { hasOwn, isPlainArray } from './proto';
 import { die, ErrorCode } from '../error';
 
-function strictCopy(target: any) {
+export function strictCopy(target: any) {
   const proto = Object.getPrototypeOf(target);
   const copy = Object.create(proto);
   Reflect.ownKeys(target).forEach((key) => {

@@ -20,7 +20,9 @@ import {
   set,
   setItemValue,
   shallowCopy,
+  strictCopy,
 } from './utils';
+import { dataTypes } from './constant';
 import { checksReads } from './unsafe';
 import { die, ErrorCode } from './error';
 
@@ -107,8 +109,8 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
   // Values assigned in the recipe are no drafts; the options of the draft
   // above them decide whether a mark makes them draftable.
   const options = proxyDraft ? proxyDraft.options : rootOptions;
-  if (!isDraftable(target, options)) return target;
-  const type = getType(target);
+  if (!proxyDraft && !isDraftable(target, options)) return target;
+  const type = proxyDraft ? proxyDraft.type : getType(target);
   if (proxyDraft && !proxyDraft.operated) return proxyDraft.original;
   // A changed array draft is copied from its current array, since a copy
   // through the proxy runs two traps per element. In strict mode, outside
@@ -121,6 +123,17 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
   let currentValue: any;
   let changed = false;
   function ensureShallowCopy() {
+    // A marker may recognize only the original. Copy the current fields
+    // through the draft, keeping the descriptors of marked objects.
+    if (
+      proxyDraft &&
+      type === DraftType.Object &&
+      proxyDraft.options.mark?.(proxyDraft.original, dataTypes) ===
+        dataTypes.immutable
+    ) {
+      currentValue = strictCopy(target);
+      return;
+    }
     currentValue =
       type === DraftType.Set
         ? proxyDraft

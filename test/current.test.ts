@@ -388,3 +388,37 @@ test('current() leaves the finalized flag of a draft as it was', () => {
     proxyDraft.finalized = false;
   });
 });
+
+test('current() snapshots a draft marked by the identity of its original', () => {
+  class Row {
+    count = 0;
+  }
+  const row = new Row();
+  Object.defineProperty(row, 'hidden', { value: 42 });
+  const marked = new WeakSet([row]);
+  let snapshot: Row;
+  const next = create(
+    { row },
+    (draft) => {
+      const child = draft.row;
+      expect(current(child)).toBe(row);
+      child.count++;
+      snapshot = current(draft).row;
+      expect(isDraft(snapshot)).toBe(false);
+      child.count++;
+    },
+    {
+      strict: true,
+      mark: (value, { immutable }) =>
+        marked.has(value) ? immutable : undefined,
+    }
+  );
+  expect(snapshot!).toBeInstanceOf(Row);
+  expect(snapshot!.count).toBe(1);
+  expect(Object.getOwnPropertyDescriptor(snapshot!, 'hidden')).toMatchObject({
+    value: 42,
+    enumerable: false,
+  });
+  expect(next.row.count).toBe(2);
+  expect(row.count).toBe(0);
+});
