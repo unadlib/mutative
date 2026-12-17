@@ -11,7 +11,6 @@ import {
   arrayDraftKey,
   hasOwn,
   checkPathKey,
-  escapePath,
   get,
   getProxyDraft,
   getType,
@@ -43,7 +42,19 @@ export function valuePatch(
 
 // Keep a Map key that is itself an array in a single path segment.
 function patchPath(base: any[], key: any, asArray: boolean) {
-  return escapePath(base.concat([key]), asArray);
+  // Patches retain these arrays. Allocate just the slots the path needs.
+  const length = base.length;
+  const path = new Array(length + 1);
+  for (let i = 0; i < length; i++) path[i] = base[i];
+  path[length] = key;
+  if (asArray) return path;
+  // JSON Pointer encodes ~ and / as ~0 and ~1, respectively.
+  let pointer = '';
+  for (const part of path) {
+    const segment = `${part}`;
+    pointer += `/${segment.replace(/[~/]/g, (char) => (char === '~' ? '~0' : '~1'))}`;
+  }
+  return pointer;
 }
 
 // In Node.js 24, checking an index takes about 7 ns, or 30 ns in a

@@ -209,20 +209,6 @@ export function revokeProxy(finalities: Finalities) {
   while (revoke.length > 0) revoke.pop()!();
 }
 
-// handle JSON Pointer path with spec https://www.rfc-editor.org/rfc/rfc6901
-export function escapePath(path: string[], pathAsArray: boolean) {
-  return pathAsArray
-    ? path
-    : ['']
-        .concat(path)
-        .map((_item) => {
-          const item = `${_item}`;
-          if (item.indexOf('/') === -1 && item.indexOf('~') === -1) return item;
-          return item.replace(/~/g, '~0').replace(/\//g, '~1');
-        })
-        .join('/');
-}
-
 export function unescapePath(path: string | (string | number)[]) {
   if (Array.isArray(path)) return path;
   return path
