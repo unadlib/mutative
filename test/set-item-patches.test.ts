@@ -166,6 +166,42 @@ describe('items of a Set that added or removed items', () => {
     expect([...apply(redone, inversePatches)]).toStrictEqual([...base]);
   });
 
+  test.each([false, true])(
+    'clear records every original member even with an empty iterator (add first: %s)',
+    (addFirst) => {
+      class FilteredSet extends Set<number> {
+        [Symbol.iterator]() {
+          return new Set<number>().values();
+        }
+      }
+      for (const pathAsArray of [true, false]) {
+        const base = { items: new FilteredSet([1, 2]) };
+        const [next, patches, inverse] = create(
+          base,
+          (draft) => {
+            if (addFirst) draft.items.add(3);
+            draft.items.clear();
+          },
+          { enablePatches: { pathAsArray } }
+        );
+        expect(next.items.size).toBe(0);
+        expect(patches).toEqual(
+          [1, 2].map((value, index) => ({
+            op: 'remove',
+            path: pathAsArray ? ['items', index] : `/items/${index}`,
+            value,
+          }))
+        );
+        expect(apply(base, patches).items.size).toBe(0);
+        const restored = apply(next, inverse);
+        expect(restored.items).toBeInstanceOf(FilteredSet);
+        expect([...restored.items.values()].sort()).toEqual([1, 2]);
+        expect(apply(restored, patches).items.size).toBe(0);
+        expect([...base.items.values()]).toEqual([1, 2]);
+      }
+    }
+  );
+
   test('Set subclass with overridden forEach still emits patches in Set item order', () => {
     class WeirdForEachSet<T> extends Set<T> {
       forEach(

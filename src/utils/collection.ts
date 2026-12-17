@@ -42,10 +42,11 @@ export function clearCollection(this: any) {
   if (!latest(target).size) return;
   const copy = prepareCopy(target);
   const assigned = (target.assignedMap = new Map());
-  for (const item of target.original) {
-    let key = item;
-    if (target.type === DraftType.Map) [key] = item;
-    assigned.set(key, false);
+  if (target.type === DraftType.Set) {
+    // Use the same members as Set patch generation, even for subclasses.
+    for (const item of iterateSet(target.original)) assigned.set(item, false);
+  } else {
+    for (const [key] of target.original) assigned.set(key, false);
   }
   if (target.setMap) target.setMap.clear();
   copy.clear();
