@@ -28,3 +28,12 @@ export function isPlainArray(array: any[]) {
     Object.getPrototypeOf(array) === Array.prototype
   );
 }
+
+// Named array properties stay at their keys when native methods move elements.
+export function arrayDraftKey(key: string | number | symbol) {
+  if (typeof key !== 'string') return key;
+  // Array indices are canonical uint32 strings, excluding 2^32 - 1.
+  // eslint-disable-next-line no-bitwise
+  const index = Number(key) >>> 0;
+  return index < 0xffffffff && String(index) === key ? index : key;
+}

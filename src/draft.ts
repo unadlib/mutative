@@ -11,7 +11,6 @@ import { mapMethods } from './map';
 import { setMethods } from './set';
 import {
   arrayMethods,
-  arrayDraftKey,
   baseIndex,
   isMovedElement,
   resized,
@@ -19,6 +18,7 @@ import {
 } from './array';
 import { internal } from './internal';
 import {
+  arrayDraftKey,
   hasOwn,
   deepFreeze,
   freezeChanges,

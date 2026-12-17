@@ -9,6 +9,7 @@ import type {
   ApplyResult,
 } from './interface';
 import {
+  dataValues,
   deepClone,
   deepFreeze,
   isDraftable,
@@ -20,7 +21,6 @@ import {
   safeGetProxyDraft,
   unescapePath,
 } from './utils';
-import { arrayDraftKey } from './array';
 import { create } from './create';
 import { createDraft } from './draft';
 import { die, ErrorCode } from './error';
@@ -38,25 +38,6 @@ function normalizePatchKey(key: any) {
   return typeof key === 'object' || typeof key === 'function'
     ? Reflect.ownKeys({ [key]: 0 })[0]
     : key;
-}
-
-// Look only at data properties. Accessors may return a different value on
-// every read, and may have side effects even on otherwise untouched fields.
-function dataValues(
-  value: object,
-  visit: (value: any) => void,
-  payload = false
-) {
-  // Owners can hold a Map in any own field. In a payload, deepClone copies
-  // only array indices, enumerable plain fields and all marked fields.
-  const array = payload && Array.isArray(value);
-  const plain = payload && Object.getPrototypeOf(value) === Object.prototype;
-  for (const name of Reflect.ownKeys(value)) {
-    if (!array || typeof arrayDraftKey(name) === 'number') {
-      const desc = Reflect.getOwnPropertyDescriptor(value, name);
-      if (desc && (!plain || desc.enumerable)) visit(desc.value);
-    }
-  }
 }
 
 function mapEntries(map: Map<any, any>) {
@@ -94,7 +75,7 @@ function makeKeyLookup(patches: Patches, options: ProxyDraft['options']) {
         }
       } else if (value instanceof Set) {
         for (const entry of iterateSet(value)) visit(entry);
-      } else dataValues(value, visit, true);
+      } else dataValues(value, (_, entry) => visit(entry), true);
     } catch {
       // A proxy may reject inspection. Let the actual copy report any
       // failure reading the fields that it needs.
@@ -123,7 +104,8 @@ function makeKeyLookup(patches: Patches, options: ProxyDraft['options']) {
             // An opaque proxy may reject prototype inspection.
           }
         };
-        if (getType(record) === DraftType.Object) dataValues(record, add);
+        if (getType(record) === DraftType.Object)
+          dataValues(record, (_, value) => add(value));
         else add(record);
       }
       for (const map of maps) {

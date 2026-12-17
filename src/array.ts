@@ -2,6 +2,7 @@ import type { ProxyDraft } from './interface';
 import { PROXY_DRAFT } from './constant';
 import { internal } from './internal';
 import {
+  arrayDraftKey,
   frozenData,
   hasOwn,
   ensureShallowCopy,
@@ -211,15 +212,6 @@ export function baseIndex(target: ProxyDraft, value: any, index: number) {
   }
   const found = baseIndexOf(target, value, index);
   return found === undefined ? -1 : found;
-}
-
-// Named array properties stay at their keys when native methods move elements.
-export function arrayDraftKey(key: string | number | symbol) {
-  if (typeof key !== 'string') return key;
-  // Array indices are canonical uint32 strings, excluding 2^32 - 1.
-  // eslint-disable-next-line no-bitwise
-  const index = Number(key) >>> 0;
-  return index < 0xffffffff && String(index) === key ? index : key;
 }
 
 // The draft this array created for `index`, if any.

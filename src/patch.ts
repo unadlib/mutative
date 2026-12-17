@@ -1,5 +1,6 @@
 import { DraftType, Operation, Patches, ProxyDraft } from './interface';
 import {
+  arrayDraftKey,
   hasOwn,
   checkPathKey,
   escapePath,
@@ -11,7 +12,6 @@ import {
   iterateSet,
 } from './utils';
 import { current } from './current';
-import { arrayDraftKey } from './array';
 
 /**
  * Patch values must not contain drafts. A draft that is still present when its

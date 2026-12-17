@@ -161,3 +161,66 @@ test.each([false, true])(
     expect(Object.isFrozen(base.item)).toBe(false);
   }
 );
+
+describe('drafts inside a newly assigned wrapper', () => {
+  test.each([false, true])(
+    'an outer draft remains live until its owner finishes (change %s)',
+    (change) => {
+      const base = { item: { count: 0 }, extra: { count: 3 } };
+      let inner: any;
+      const outer = create(base, (draft) => {
+        inner = create(
+          { wrapper: null as object | null },
+          (other) => {
+            other.wrapper = {
+              list: [{ item: draft.item }],
+              map: new Map([['key', draft.item]]),
+              set: new Set([draft.item, draft.extra]),
+              overwritten: draft.item,
+            };
+          },
+          { enableAutoFreeze: true }
+        );
+        expect(inner.wrapper.list[0].item).toBe(draft.item);
+        inner.wrapper.overwritten = 'kept';
+        if (change) draft.item.count++;
+      });
+      expect(inner.wrapper.list[0].item).toBe(outer.item);
+      expect(inner.wrapper.map.get('key')).toBe(outer.item);
+      expect([...inner.wrapper.set][0]).toBe(outer.item);
+      expect([...inner.wrapper.set][1]).toBe(outer.extra);
+      expect(inner.wrapper.overwritten).toBe('kept');
+      expect(outer.item.count).toBe(change ? 1 : 0);
+      expect(base.item.count).toBe(0);
+      expect(Object.isFrozen(base.item)).toBe(false);
+    }
+  );
+
+  test('the only draft can occur inside a data property without reading getters', () => {
+    const key = Symbol('ref');
+    const state = create({ wrapper: null as any }, (draft) => {
+      draft.wrapper = Object.defineProperty(
+        {
+          get untouched() {
+            throw new Error('getter read');
+          },
+        },
+        key,
+        { value: [{ ref: draft }] }
+      );
+    });
+    expect(state.wrapper[key][0].ref).toBe(state);
+  });
+
+  test('auto-freeze diagnoses a wrapped root like a direct circular reference', () => {
+    expect(() =>
+      create(
+        { wrapper: null as any },
+        (draft) => {
+          draft.wrapper = { self: draft };
+        },
+        { enableAutoFreeze: true }
+      )
+    ).toThrow('Forbids circular reference');
+  });
+});

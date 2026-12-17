@@ -1,5 +1,25 @@
 import { DraftType } from '../interface';
 import { getType } from './draft';
+import { arrayDraftKey } from './proto';
+
+// Look only at data properties. Accessors may return a different value on
+// every read, and may have side effects even on otherwise untouched fields.
+export function dataValues(
+  value: object,
+  visit: (key: PropertyKey, value: any) => void,
+  payload = false
+) {
+  // Owners can hold a Map in any own field. In a payload, deepClone copies
+  // only array indices, enumerable plain fields and all marked fields.
+  const array = payload && Array.isArray(value);
+  const plain = payload && Object.getPrototypeOf(value) === Object.prototype;
+  for (const name of Reflect.ownKeys(value)) {
+    if (!array || typeof arrayDraftKey(name) === 'number') {
+      const desc = Reflect.getOwnPropertyDescriptor(value, name);
+      if (desc && (!plain || desc.enumerable)) visit(name, desc.value);
+    }
+  }
+}
 
 export function forEach<T extends object>(
   target: T,

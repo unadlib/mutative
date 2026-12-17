@@ -1117,3 +1117,15 @@ test('production auto-freeze freezes a value returned after a mark copied a valu
   expect(Object.isFrozen(next)).toBe(true);
   expect(Object.isFrozen(next.fresh)).toBe(true);
 });
+
+test('production auto-freeze resolves wrapped drafts before revocation', () => {
+  const state = mutative.create(
+    { wrapper: null as any },
+    (draft) => {
+      draft.wrapper = { self: draft };
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(state.wrapper.self).toBe(state);
+  expect(Object.isFrozen(state.wrapper)).toBe(true);
+});

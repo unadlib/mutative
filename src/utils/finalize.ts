@@ -4,59 +4,74 @@ import {
   get,
   getProxyDraft,
   getValue,
+  getType,
   finalValue,
-  isDraft,
   isObject,
   isDraftable,
   iterateSet,
   set,
 } from './draft';
-import { forEach } from './forEach';
+import { dataValues, forEach } from './forEach';
 
 // Replace drafts in a Set without moving the updated items to the end.
 export function replaceSetItems(set: Set<any>, replacements: Map<any, any>) {
-  const items = Array.from(set);
+  const items = Array.from(iterateSet(set));
   set.clear();
   items.forEach((item) =>
     set.add(replacements.has(item) ? replacements.get(item) : item)
   );
 }
 
-export function handleValue(
+// An assignment can hold the root itself or drafts of another producer,
+// even when this producer has created no child drafts.
+function handleValue(
   target: any,
   finalities: Finalities,
-  options?: ProxyDraft['options']
+  options: ProxyDraft['options'],
+  external = false
 ) {
-  if (
-    isDraft(target) ||
-    !isDraftable(target, options) ||
-    (finalities.handledSet && finalities.handledSet.has(target)) ||
-    Object.isFrozen(target)
-  )
-    return;
-  const isSet = target instanceof Set;
+  if (!external) {
+    const seen = finalities.handledSet;
+    if (
+      (seen && seen.has(target)) ||
+      Object.isFrozen(target) ||
+      !isDraftable(target, options)
+    )
+      return;
+    if (seen) seen.add(target);
+  }
   let setMap: Map<any, any> | undefined;
-  if (finalities.handledSet) finalities.handledSet.add(target);
-  forEach(target, (key, value) => {
+  let owners: Set<Finalities> | undefined;
+  const visit = (key: PropertyKey, value: any) => {
     if (!isObject(value)) return;
-    // Record the target once it holds an object, so that a value finalized
-    // twice is not searched again after its drafts were replaced.
-    if (!finalities.handledSet) finalities.handledSet = new Set([target]);
-    const proxyDraft = getProxyDraft(value);
-    if (proxyDraft) {
-      // A draft where a child node has been changed, or assigned a value
-      const updatedValue = finalValue(proxyDraft);
-      // final update value
-      if (isSet) {
-        if (!setMap) setMap = new Map();
-        setMap.set(key, updatedValue);
-      } else {
-        set(target, key, updatedValue);
+    const draft = getProxyDraft(value);
+    if (!external) {
+      finalities.handledSet ||= new Set([target]);
+      if (!draft) return handleValue(value, finalities, options);
+      const owner = draft.finalities;
+      if (owner !== finalities && (!owners || !owners.has(owner))) {
+        // Resolve all slots of this owner in one pass when it finishes.
+        // This preserves later writes and rebuilds a Set only once per owner.
+        (owners ||= new Set()).add(owner);
+        externalWrites(owner, finalities).push(() =>
+          handleValue(target, owner, options, true)
+        );
       }
-    } else {
-      handleValue(value, finalities, options);
     }
-  });
+    if (draft && draft.finalities === finalities) {
+      const updated = finalValue(draft);
+      if (target instanceof Set) (setMap ||= new Map()).set(key, updated);
+      else set(target, key, updated);
+    }
+  };
+  // A lone root used to skip the walk. Keep getters out of that path,
+  // including when looking up the remaining references to an outer draft.
+  if (
+    (external || finalities.revoke.length === 1) &&
+    getType(target) < DraftType.Map
+  )
+    dataValues(target, visit);
+  else forEach(target, visit);
   if (setMap) replaceSetItems(target, setMap);
 }
 
@@ -146,9 +161,8 @@ export function finalizeNode(
   // a value, through a callback or a value assigned there.
   finalizeSetValue(node);
   if (parent) {
-    const parentType = parent.type;
-    // if the parent is a Set draft, `setMap` is the real Set copies proxy mapping.
-    const copy = parentType === DraftType.Set ? parent.setMap : parent.copy;
+    // A Set holds its child drafts in setMap, other parents in their copy.
+    const copy = parent.setMap || parent.copy;
     const key = node.key!;
     const draft = get(copy, key);
     // Fast path: the node is still at its own key. Otherwise another draft
@@ -189,6 +203,7 @@ function externalWrites(owner: Finalities, receiver: Finalities) {
 }
 
 export function markFinalization(target: ProxyDraft, key: any, value: any) {
+  if (!isObject(value)) return;
   const proxyDraft = getProxyDraft(value);
   if (proxyDraft) {
     const foreign = proxyDraft.finalities !== target.finalities;
@@ -196,7 +211,7 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
       ? externalWrites(proxyDraft.finalities, target.finalities)
       : (proxyDraft.callbacks ||= []);
     writes.push(() => {
-      const copy = target.type === DraftType.Set ? target.setMap : target.copy;
+      const copy = target.setMap || target.copy;
       if (get(copy, key) === value) {
         // Drafts are finalized in reverse order of creation, so a target
         // created before this draft generates its patches after this callback
@@ -207,20 +222,11 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         set(copy, key, finalValue(proxyDraft));
       }
     });
-  } else if (
-    isObject(value) &&
-    !Object.isFrozen(value) &&
-    isDraftable(value, target.options)
-  ) {
+  } else if (!Object.isFrozen(value) && isDraftable(value, target.options)) {
     // !case: assign the non-draft value
     target.finalities.draft.push(() => {
-      const copy = target.type === DraftType.Set ? target.setMap : target.copy;
-      if (
-        copy &&
-        target.finalities.revoke.length > 1 &&
-        target.assignedMap!.get(key) &&
-        get(copy, key) === value
-      ) {
+      const copy = target.setMap || target.copy;
+      if (copy && target.assignedMap!.get(key) && get(copy, key) === value) {
         handleValue(value, target.finalities, target.options);
       }
     });
