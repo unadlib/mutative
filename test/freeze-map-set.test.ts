@@ -2,6 +2,20 @@
 import { create } from '../src';
 
 describe('auto-freeze of Map and Set instances', () => {
+  test('freezes all stored Set members even if the iterator hides them', () => {
+    class FilteredSet extends Set<{ child: object }> {
+      [Symbol.iterator]() {
+        return new Set<{ child: object }>().values();
+      }
+    }
+    const item = { child: {} };
+    const base = new FilteredSet([item]);
+    const next = create(base, () => {}, { enableAutoFreeze: true });
+    expect(next).toBe(base);
+    expect(Object.isFrozen(item)).toBe(true);
+    expect(Object.isFrozen(item.child)).toBe(true);
+  });
+
   test('Maps and Sets are frozen along with their guarded mutators', () => {
     const state = create(
       { map: new Map([['a', 1]]), set: new Set([1]) },

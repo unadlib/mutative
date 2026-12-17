@@ -118,6 +118,25 @@ test('auto-freeze passes over primitives in Maps, Sets, and arrays', () => {
   expect(Object.isFrozen(next.list)).toBe(true);
 });
 
+test('production freezes members hidden by a Set subclass iterator', () => {
+  class FilteredSet extends Set<object> {
+    [Symbol.iterator]() {
+      return new Set<object>().values();
+    }
+  }
+  const item = { child: {} };
+  const next = mutative.create(
+    new FilteredSet(),
+    (draft) => {
+      draft.add(item);
+    },
+    { enableAutoFreeze: true }
+  );
+  expect(next.has(item)).toBe(true);
+  expect(Object.isFrozen(item)).toBe(true);
+  expect(Object.isFrozen(item.child)).toBe(true);
+});
+
 test('auto-freeze leaves typed arrays and functions as they are', () => {
   const { create } = mutative;
   const handler = () => 1;

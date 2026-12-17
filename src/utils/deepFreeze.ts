@@ -1,5 +1,12 @@
 import { DraftType, FrozenData, ProxyDraft } from '../interface';
-import { get, isObject, getType, isDraft, setItemValue } from './draft';
+import {
+  get,
+  isObject,
+  getType,
+  isDraft,
+  iterateSet,
+  setItemValue,
+} from './draft';
 
 import { die, ErrorCode } from '../error';
 
@@ -171,7 +178,7 @@ function freezeChecked(
       visit(value, key);
     }
   } else if (type === DraftType.Set) {
-    for (const value of target) visit(value, value);
+    for (const value of iterateSet(target)) visit(value, value);
   } else if (type === DraftType.Array) {
     for (let index = 0; index < target.length; index++)
       visit(target[index], index);
