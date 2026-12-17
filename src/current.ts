@@ -128,8 +128,9 @@ function getCurrent(target: any, rootOptions?: Options<any, any>) {
     if (
       proxyDraft &&
       type === DraftType.Object &&
-      proxyDraft.options.mark?.(proxyDraft.original, dataTypes) ===
-        dataTypes.immutable
+      options &&
+      options.mark &&
+      options.mark(proxyDraft.original, dataTypes) === dataTypes.immutable
     ) {
       currentValue = strictCopy(target);
       return;

@@ -164,12 +164,10 @@ function freezeChecked(
     // A getter can produce a fresh value when a frozen object is copied.
     // Check the original descriptor first, without invoking the getter again
     // or inspecting an untouched value through its proxy.
-    else if (
-      !frozen ||
-      (isObject(value) &&
-        Reflect.getOwnPropertyDescriptor(node.original, key)?.value !== value)
-    ) {
-      deepFreeze(value, copies);
+    else if (isObject(value)) {
+      const previous =
+        frozen && Reflect.getOwnPropertyDescriptor(node.original, key);
+      if (!previous || previous.value !== value) deepFreeze(value, copies);
     }
   };
   if (type === DraftType.Map) {

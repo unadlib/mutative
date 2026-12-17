@@ -16,11 +16,8 @@ export function draftStrategy(target: ProxyDraft, value: any) {
   const { options } = target;
   if (!isObject(value) || (target.finalized && !checksReads(options)))
     return false;
-  if (
-    options.mark &&
-    safeGetProxyDraft(value)?.finalities === target.finalities
-  )
-    return false;
+  const draft = options.mark && safeGetProxyDraft(value);
+  if (draft && draft.finalities === target.finalities) return false;
   const mark = options.mark && options.mark(value, dataTypes);
   if (typeof mark === 'function') return !target.finalized && mark;
   if (
