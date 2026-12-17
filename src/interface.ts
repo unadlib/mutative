@@ -17,10 +17,14 @@ export const enum FrozenData {
   CacheCopy,
 }
 
+export const REMOVE = 'remove';
+export const REPLACE = 'replace';
+export const ADD = 'add';
+
 export const Operation = {
-  Remove: 'remove',
-  Replace: 'replace',
-  Add: 'add',
+  Remove: REMOVE,
+  Replace: REPLACE,
+  Add: ADD,
 } as const;
 
 export type DataType = keyof typeof dataTypes;

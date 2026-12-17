@@ -1,4 +1,4 @@
-import { Operation, DraftType } from './interface';
+import { ADD, REMOVE, REPLACE, DraftType } from './interface';
 import type {
   Draft,
   ProxyDraft,
@@ -61,7 +61,7 @@ function makeKeyLookup(patches: Patches, options: ProxyDraft['options']) {
     if (isObject(key)) keys.add(key);
   };
   for (const { path, op, value } of patches) {
-    if (op === Operation.Add || op === Operation.Replace) visit(value);
+    if (op === ADD || op === REPLACE) visit(value);
     if (Array.isArray(path)) path.forEach(addKey);
   }
   // Set.forEach also visits the values added while scanning a container.
@@ -211,7 +211,7 @@ export function apply<
     const { value, op, path } = patches[i];
     // An empty path, an array or a JSON Pointer, is the root, which an add
     // patch replaces as a replace patch does.
-    if (!path.length && (op === Operation.Replace || op === Operation.Add)) {
+    if (!path.length && (op === REPLACE || op === ADD)) {
       // A mutable application changes the state in place and returns nothing,
       // so it cannot replace the state with another value.
       if (mutable && value !== state) die(ErrorCode.ReplaceMutableRoot);
@@ -249,7 +249,7 @@ export function apply<
         // Map keys and Set positions retain their native semantics. Array
         // splice indices follow ToNumber, all other properties ToPropertyKey.
         if (type <= DraftType.Array) {
-          if (!last || type === DraftType.Object || op === Operation.Replace) {
+          if (!last || type === DraftType.Object || op === REPLACE) {
             key = normalizePatchKey(key);
           }
           if (
@@ -274,14 +274,14 @@ export function apply<
         base = type === DraftType.Map ? base.get(key) : base[key];
       }
 
-      if (op === Operation.Remove) {
+      if (op === REMOVE) {
         if (type === DraftType.Array) base.splice(key as number, 1);
         else if (type === DraftType.Map) base.delete(key);
         else if (type === DraftType.Set) base.delete(patch.value);
         else delete base[key];
         return;
       }
-      if (op !== Operation.Add && op !== Operation.Replace) {
+      if (op !== ADD && op !== REPLACE) {
         die(ErrorCode.UnsupportedPatchOperation, op);
       }
       // Copy the payload before any subsequent patch can write through it.
@@ -290,9 +290,9 @@ export function apply<
       if (type === DraftType.Map) {
         base.set(key, value);
       } else if (type === DraftType.Set) {
-        if (op === Operation.Replace) die(ErrorCode.ReplacePatchOnSet);
+        if (op === REPLACE) die(ErrorCode.ReplacePatchOnSet);
         base.add(value);
-      } else if (type === DraftType.Array && op === Operation.Add) {
+      } else if (type === DraftType.Array && op === ADD) {
         // RFC 6902 uses "-" to append to the array.
         if (key === '-') base.push(value);
         else base.splice(key as number, 0, value);

@@ -4,7 +4,7 @@ import {
   Finalities,
   ProxyDraft,
   Options,
-  Operation,
+  REPLACE,
 } from './interface';
 import { PROXY_DRAFT } from './constant';
 import { mapMethods } from './map';
@@ -39,7 +39,7 @@ import {
   safeGetProxyDraft,
 } from './utils';
 import { draftStrategy, checksReads } from './unsafe';
-import { generatePatches } from './patch';
+import { generatePatches, valuePatch } from './patch';
 import { die, ErrorCode } from './error';
 
 // The set trap also accepts '-0' and '+0', as it has since #36.
@@ -493,7 +493,7 @@ export function finalizeDraft<T>(
     typeof options.enablePatches !== 'object' ||
     options.enablePatches.pathAsArray !== false;
   const replacement = (value: unknown) => [
-    { op: Operation.Replace, path: pathAsArray ? [] : '', value },
+    valuePatch(REPLACE, pathAsArray ? [] : '', value),
   ];
   return [state, replacement(state), replacement(original)];
 }

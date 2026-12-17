@@ -1,4 +1,12 @@
-import { DraftType, Operation, Patches, ProxyDraft } from './interface';
+import {
+  DraftType,
+  ADD,
+  REMOVE,
+  REPLACE,
+  type Patch,
+  Patches,
+  ProxyDraft,
+} from './interface';
 import {
   arrayDraftKey,
   hasOwn,
@@ -24,6 +32,15 @@ function cloneIfNeeded<T>(target: T): T {
   return proxyDraft.operated ? current(target as any) : proxyDraft.original;
 }
 
+// Keep the value field on writes of undefined and on Set removals.
+export function valuePatch(
+  op: Patch['op'],
+  path: Patch['path'],
+  value: any
+): Patch {
+  return { op, path, value };
+}
+
 // Keep a Map key that is itself an array in a single path segment.
 function patchPath(base: any[], key: any, asArray: boolean) {
   return escapePath(base.concat([key]), asArray);
@@ -47,11 +64,13 @@ function restoreSuffix(
   pathAsArray: boolean
 ) {
   const restore = (index: number) =>
-    result.push({
-      op: Operation.Replace,
-      path: patchPath(basePath, index, pathAsArray),
-      value: cloneIfNeeded(to[index]),
-    });
+    result.push(
+      valuePatch(
+        REPLACE,
+        patchPath(basePath, index, pathAsArray),
+        cloneIfNeeded(to[index])
+      )
+    );
   if (indices !== null) {
     for (let position = 0; position < indices.length; position += 1) {
       const index = indices[position];
@@ -99,12 +118,12 @@ function rebuildSuffix(
   const cut = Math.min(start, to.length);
   if (arrayLengthAssignment) {
     if (from.length > cut) {
-      result.push({ op: Operation.Replace, path: lengthPath, value: cut });
+      result.push(valuePatch(REPLACE, lengthPath, cut));
     }
   } else {
     for (let index = from.length - 1; index >= cut; index -= 1) {
       result.push({
-        op: Operation.Remove,
+        op: REMOVE,
         path: patchPath(basePath, index, pathAsArray),
       });
     }
@@ -112,11 +131,7 @@ function rebuildSuffix(
   if (to.length <= cut) return;
   // JSON cannot encode holes. Growing a sparse array needs a length patch
   // even when shrinking arrays use per-index removals.
-  result.push({
-    op: Operation.Replace,
-    path: lengthPath,
-    value: to.length,
-  });
+  result.push(valuePatch(REPLACE, lengthPath, to.length));
   restoreSuffix(to, cut, indices, basePath, result, pathAsArray);
 }
 
@@ -174,22 +189,16 @@ function generateArrayPatches(
       const path = patchPath(basePath, index, pathAsArray);
       if (forward === -1) {
         if (inCopy) {
-          patches.push({
-            op: Operation.Replace,
-            path,
-            value: cloneIfNeeded(value),
-          });
+          patches.push(valuePatch(REPLACE, path, cloneIfNeeded(value)));
         } else {
           forward = index;
         }
       }
       if (inverse === -1) {
         if (inOriginal) {
-          inversePatches.push({
-            op: Operation.Replace,
-            path,
-            value: cloneIfNeeded(previous),
-          });
+          inversePatches.push(
+            valuePatch(REPLACE, path, cloneIfNeeded(previous))
+          );
         } else {
           inverse = index;
         }
@@ -205,12 +214,7 @@ function generateArrayPatches(
         break;
       }
       const path = patchPath(basePath, index, pathAsArray);
-      patches.push({
-        op: Operation.Add,
-        path,
-        // If it is a draft, it needs to be deep cloned, and it may also be non-draft.
-        value: cloneIfNeeded(value),
-      });
+      patches.push(valuePatch(ADD, path, cloneIfNeeded(value)));
     }
   }
   if (forward !== -1) {
@@ -253,21 +257,15 @@ function generatePatchesFromAssigned(
   assignedMap!.forEach((assignedValue, key) => {
     const originalValue = get(original, key);
     const value = cloneIfNeeded(get(copy, key));
-    const op = !assignedValue
-      ? Operation.Remove
-      : has(original, key)
-        ? Operation.Replace
-        : Operation.Add;
-    if (isEqual(originalValue, value) && op === Operation.Replace) return;
+    const op = !assignedValue ? REMOVE : has(original, key) ? REPLACE : ADD;
+    if (isEqual(originalValue, value) && op === REPLACE) return;
     if (__DEV__) checkPathKey(getType(original), key, pathAsArray);
     const path = patchPath(basePath, key, pathAsArray);
-    patches.push(op === Operation.Remove ? { op, path } : { op, path, value });
+    patches.push(op === REMOVE ? { op, path } : valuePatch(op, path, value));
     inversePatches.push(
-      op === Operation.Add
-        ? { op: Operation.Remove, path }
-        : op === Operation.Remove
-          ? { op: Operation.Add, path, value: originalValue }
-          : { op: Operation.Replace, path, value: originalValue }
+      op === ADD
+        ? { op: REMOVE, path }
+        : valuePatch(op === REMOVE ? ADD : REPLACE, path, originalValue)
     );
   });
 }
@@ -289,14 +287,14 @@ function generateSetPatches(
     for (const value of iterateSet(from)) {
       if (!to.has(value)) {
         const path = patchPath(basePath, index, pathAsArray);
-        patches.push({ op, path, value });
-        inversePatches.unshift({ op: undo, path, value });
+        patches.push(valuePatch(op, path, value));
+        inversePatches.unshift(valuePatch(undo, path, value));
       }
       index++;
     }
   }
-  difference(original, copy!, Operation.Remove, Operation.Add);
-  difference(copy!, original, Operation.Add, Operation.Remove);
+  difference(original, copy!, REMOVE, ADD);
+  difference(copy!, original, ADD, REMOVE);
 }
 
 export function generatePatches(
