@@ -6,13 +6,11 @@ import {
 } from './utils/collection';
 import { iteratorSymbol } from './constant';
 import { internal } from './internal';
-import { checkReadable } from './unsafe';
+import { draftStrategy } from './unsafe';
 import {
   assertDraftActive,
   ensureShallowCopy,
   getProxyDraft,
-  isDraftable,
-  isMarkedMutable,
   isEqual,
   latest,
   prepareCopy,
@@ -26,16 +24,7 @@ import {
 // function for every entry.
 function getEntry(target: ProxyDraft, key: any) {
   const value = latest(target).get(key);
-  const mutable = isMarkedMutable(target.options, value);
-  if (target.options.strict) {
-    checkReadable(value, target.options, mutable);
-  }
-  if (mutable) {
-    return value;
-  }
-  if (target.finalized || !isDraftable(value, target.options)) {
-    return value;
-  }
+  if (!draftStrategy(target, value)) return value;
   // drafted or reassigned
   if (value !== target.original.get(key)) {
     return value;

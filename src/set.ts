@@ -10,15 +10,13 @@ import {
   getProxyDraft,
   getSetMap,
   isObject,
-  isDraftable,
-  isMarkedMutable,
   latest,
   prepareCopy,
   markFinalization,
   safeGetProxyDraft,
   setItemValue,
 } from './utils';
-import { checkReadable } from './unsafe';
+import { draftStrategy } from './unsafe';
 
 // A Set draft adds and deletes items in its copy, which holds the items in
 // order. `setMap` maps the original items that an iterator drafted to their
@@ -28,18 +26,12 @@ import { checkReadable } from './unsafe';
 function getItem(target: ProxyDraft, key: any) {
   let value = setItemValue(target, key);
   const currentDraft = getProxyDraft(value);
-  const mutable = isMarkedMutable(target.options, value);
-  if (target.options.strict) {
-    checkReadable(key, target.options, mutable);
-  }
+  if (currentDraft) return currentDraft.proxy;
   // Only an original item still mapped to itself needs a draft. Preserve
   // copies when this mapping has already been finalized.
   if (
-    !mutable &&
-    !currentDraft &&
+    draftStrategy(target, key) &&
     value === key &&
-    isDraftable(key, target.options) &&
-    !target.finalized &&
     target.original!.has(key)
   ) {
     // draft a draftable original set item
@@ -52,9 +44,6 @@ function getItem(target: ProxyDraft, key: any) {
     );
     getSetMap(target).set(key, proxy);
     value = proxy;
-  } else if (currentDraft) {
-    // drafted
-    value = currentDraft.proxy;
   }
   return value;
 }

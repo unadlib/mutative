@@ -1,28 +1,36 @@
-import { Options } from './interface';
-import { isDraftable } from './utils';
+import type { Options, ProxyDraft } from './interface';
+import { isDraftable, isObject, safeGetProxyDraft } from './utils';
+import { dataTypes } from './constant';
 import { die, ErrorCode } from './error';
 
 let readable = false;
 
-export const checkReadable = (
-  value: any,
-  options: Options<any, any>,
-  ignoreCheckDraftable = false
-) => {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    (ignoreCheckDraftable || !isDraftable(value, options)) &&
-    !readable
-  ) {
-    die(ErrorCode.StrictModeAccess);
-  }
-};
-
-// Whether reads from drafts are checked now: in strict mode, outside
-// `unsafe()`.
+// Whether reads from drafts are checked now, outside `unsafe()`.
 export const checksReads = (options: Options<any, any>) =>
   !!options.strict && !readable;
+
+// A marker may recognize an instance by identity. Its draft has already
+// passed the check, including when moved to a different slot in this tree.
+// Return the custom copy function, true for a regular draft, or false to read as is.
+export function draftStrategy(target: ProxyDraft, value: any) {
+  const { options } = target;
+  if (!isObject(value) || (target.finalized && !checksReads(options)))
+    return false;
+  if (
+    options.mark &&
+    safeGetProxyDraft(value)?.finalities === target.finalities
+  )
+    return false;
+  const mark = options.mark && options.mark(value, dataTypes);
+  if (typeof mark === 'function') return !target.finalized && mark;
+  if (
+    mark !== dataTypes.mutable &&
+    (mark === dataTypes.immutable || isDraftable(value))
+  )
+    return !target.finalized;
+  if (checksReads(options)) die(ErrorCode.StrictModeAccess);
+  return false;
+}
 
 /**
  * `unsafe(callback)` to access mutable data directly in strict mode.

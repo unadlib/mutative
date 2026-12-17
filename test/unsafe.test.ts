@@ -641,3 +641,54 @@ test('strict mode checks a mutable value that a prototype getter of a draft retu
   );
   expect(state).toBe(data);
 });
+
+test('strict reads reuse children marked by the identity of the original', () => {
+  class Row {
+    count = 0;
+  }
+  const rows = [new Row(), new Row(), new Row(), new Row()];
+  const marked = new WeakSet(rows);
+  const base = {
+    first: rows[0],
+    second: rows[1],
+    alias: null as Row | null,
+    array: rows.slice(0, 2),
+    map: new Map([['entry', rows[2]]]),
+    set: new Set([rows[3]]),
+    unmarked: new Row(),
+  };
+  const next = create(
+    base,
+    (draft) => {
+      const { first, second, array, map, set } = draft;
+      expect(draft.first).toBe(first);
+      expect(draft.second).toBe(second);
+      draft.alias = second;
+      expect(draft.alias).toBe(second);
+      const [a, b] = array;
+      expect(array[0]).toBe(a);
+      expect(array[1]).toBe(b);
+      const entry = map.get('entry')!;
+      expect(map.get('entry')).toBe(entry);
+      expect([...map.values()][0]).toBe(entry);
+      const [item] = set;
+      expect([...set][0]).toBe(item);
+      first.count++;
+      b.count++;
+      entry.count++;
+      item.count++;
+      expect(() => draft.unmarked).toThrow(/Strict mode/);
+      expect(unsafe(() => draft.unmarked)).toBe(base.unmarked);
+    },
+    {
+      strict: true,
+      mark: (value, { immutable }) =>
+        marked.has(value) ? immutable : undefined,
+    }
+  );
+  expect(next.first.count).toBe(1);
+  expect(next.array[1].count).toBe(1);
+  expect(next.map.get('entry')!.count).toBe(1);
+  expect([...next.set][0].count).toBe(1);
+  expect(rows.map((row) => row.count)).toEqual([0, 0, 0, 0]);
+});
