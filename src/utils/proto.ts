@@ -1,5 +1,9 @@
 export const hasOwn = Object.prototype.hasOwnProperty;
 
+export function hasObjectPrototype(value: object) {
+  return Object.getPrototypeOf(value) === Object.prototype;
+}
+
 export function has(target: object, key: PropertyKey) {
   return target instanceof Map ? target.has(key) : hasOwn.call(target, key);
 }

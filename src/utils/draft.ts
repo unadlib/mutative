@@ -1,4 +1,4 @@
-import { hasOwn } from './proto';
+import { hasOwn, hasObjectPrototype } from './proto';
 import { DraftType, Finalities, Mark, ProxyDraft } from '../interface';
 import { dataTypes, PROXY_DRAFT } from '../constant';
 
@@ -89,7 +89,7 @@ export function isDraftable(value: any, options?: { mark?: Mark<any, any> }) {
   if (!isObject(value)) return false;
   let markResult: any;
   return (
-    Object.getPrototypeOf(value) === Object.prototype ||
+    hasObjectPrototype(value) ||
     Array.isArray(value) ||
     value instanceof Map ||
     value instanceof Set ||

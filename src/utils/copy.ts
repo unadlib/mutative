@@ -14,7 +14,7 @@ import {
   iterateSet,
 } from './draft';
 import { frozenData } from './deepFreeze';
-import { hasOwn, isPlainArray } from './proto';
+import { hasOwn, isPlainArray, hasObjectPrototype } from './proto';
 import { die, ErrorCode } from '../error';
 
 export function strictCopy(target: any) {
@@ -239,10 +239,7 @@ export function shallowCopy(
       return markResult();
     }
     die(ErrorCode.UnsupportedMarkResult, markResult);
-  } else if (
-    typeof original === 'object' &&
-    Object.getPrototypeOf(original) === Object.prototype
-  ) {
+  } else if (typeof original === 'object' && hasObjectPrototype(original)) {
     return copyObject(original, false, node);
   } else {
     die(ErrorCode.InvalidMark);
@@ -262,7 +259,7 @@ function deepClone<T>(target: T, options?: CloneOptions, inMarked?: boolean): T;
 function deepClone(target: any, options?: CloneOptions, inMarked = false): any {
   if (!isDraftable(target, options)) return getValue(target);
   const type = getType(target);
-  const plain = Object.getPrototypeOf(target) === Object.prototype;
+  const plain = hasObjectPrototype(target);
   const marked = inMarked || (!plain && type === DraftType.Object);
   if (marked && options) {
     const draft = options.draftKey(target);
