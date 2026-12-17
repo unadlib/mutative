@@ -8,7 +8,7 @@
 [![NPM Downloads](https://img.shields.io/npm/dm/mutative)](https://npmtrends.com/mutative)
 ![license](https://img.shields.io/npm/l/mutative)
 
-**Mutative 2.0 is out.** Read the [release notes](https://github.com/unadlib/mutative/releases/tag/v2.0.0), the [announcement](https://mutative.js.org/blog/releases/2.0) and the [migration guide from v1 to v2](https://mutative.js.org/docs/advanced-guides/migration-v2).
+**Upgrading from 2.0.2?** Read the [2.1.0 release notes](#mutative-210-release-notes). For 1.x, see the [2.0 announcement](https://mutative.js.org/blog/releases/2.0) and the [migration guide from v1 to v2](https://mutative.js.org/docs/advanced-guides/migration-v2).
 
 **Mutative** is a JavaScript library for efficient immutable updates ([documentation](https://mutative.js.org/)). On [81 selected workloads](./perf-testing/reports/SUMMARY.md#selected-workloads), the geometric mean of the Immer/Mutative time ratio was **3.5x** with matched settings and **5.25x** with each library's defaults. Across all 101 workloads, the ratios were 3.34x and 4.04x.
 
@@ -776,6 +776,16 @@ const baseState: { count: number } | undefined = { count: 1 };
 
 const nextState = create(baseState, () => rawReturn(undefined));
 ```
+
+## Mutative 2.1.0 release notes
+
+Upgrading from 2.0.2 keeps the same public API and defaults. Check these behaviors before upgrading.
+
+- **Patch paths.** With `pathAsArray: false`, replacing the root now uses `''`. The string `'/'` names a property with an empty key. If TypeScript knows only that `pathAsArray` is a `boolean`, use `Array.isArray(patch.path)` before calling array methods. Applying a child patch after replacing the root with `null` or a primitive throws `CannotApplyPatch` (production error #14).
+- **Recipe returns.** Changing a draft and returning an unchanged child now throws. To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
+- **Array writes.** Use `length` or a canonical array index from `0` through `4294967294`. Keys such as `''`, `'00'` and `'4294967295'` throw. The legacy spellings `'+0'` and `'-0'` remain accepted.
+- **Auto-freeze.** Functions, typed arrays, Node.js Buffers and DataViews stay as they are. Production builds assume unchanged fields of a frozen base are already deeply frozen. If you shallow-freeze the base with `Object.freeze()`, changing one field can leave other nested objects mutable in production even when development freezes them. Use a state produced with `enableAutoFreeze: true` for successive updates.
+- **Collections and marks.** Set drafts use stored member order when generating patches, clearing a Set and freezing its members, even with a custom iterator. Strict reads and `current()` recognize drafts marked by the identity of their original instances. When replaying patches, `apply()` looks for marked Map keys along the patch path and in draftable payloads. Use stable IDs for references across unrelated branches or serialized patches.
 
 ## Migration from Mutative v1 to v2
 

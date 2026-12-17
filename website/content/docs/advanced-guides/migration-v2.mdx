@@ -5,6 +5,16 @@ description: The changes since Mutative 1.3.0 that can affect existing code, in 
 
 Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect existing code.
 
+## Mutative 2.1.0 release notes
+
+Upgrading from 2.0.2 keeps the same public API and defaults. Check these behaviors before upgrading.
+
+- **Patch paths.** With `pathAsArray: false`, replacing the root now uses `''`. The string `'/'` names a property with an empty key. If TypeScript knows only that `pathAsArray` is a `boolean`, use `Array.isArray(patch.path)` before calling array methods. Applying a child patch after replacing the root with `null` or a primitive throws `CannotApplyPatch` (production error #14).
+- **Recipe returns.** Changing a draft and returning an unchanged child now throws. To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
+- **Array writes.** Use `length` or a canonical array index from `0` through `4294967294`. Keys such as `''`, `'00'` and `'4294967295'` throw. The legacy spellings `'+0'` and `'-0'` remain accepted.
+- **Auto-freeze.** Functions, typed arrays, Node.js Buffers and DataViews stay as they are. Production builds assume unchanged fields of a frozen base are already deeply frozen. If you shallow-freeze the base with `Object.freeze()`, changing one field can leave other nested objects mutable in production even when development freezes them. Use a state produced with `enableAutoFreeze: true` for successive updates.
+- **Collections and marks.** Set drafts use stored member order when generating patches, clearing a Set and freezing its members, even with a custom iterator. Strict reads and `current()` recognize drafts marked by the identity of their original instances. When replaying patches, `apply()` looks for marked Map keys along the patch path and in draftable payloads. Use stable IDs for references across unrelated branches or serialized patches.
+
 ## Build output and package entries
 
 - **ES2018 output.** Every build targets ES2018 instead of ES2015, so object spread stays native. Engines that support Proxy but not ES2018 syntax, such as Chrome 49–59, Firefox 18–54, Safari 10–11.0 and Edge 12–18, need Mutative transpiled by your build.
