@@ -9,6 +9,7 @@ import {
   isObject,
   isDraftable,
   iterateSet,
+  hasOtherDrafts,
   set,
 } from './draft';
 import { dataValues, forEach } from './forEach';
@@ -225,6 +226,10 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
   } else if (!Object.isFrozen(value) && isDraftable(value, target.options)) {
     // !case: assign the non-draft value
     target.finalities.draft.push(() => {
+      // The only live draft would introduce an unsupported cycle. Keep the
+      // walk for development diagnostics and before freezing the result.
+      if (!__DEV__ && !hasOtherDrafts() && !target.options.enableAutoFreeze)
+        return;
       const copy = target.setMap || target.copy;
       if (copy && target.assignedMap!.get(key) && get(copy, key) === value) {
         handleValue(value, target.finalities, target.options);

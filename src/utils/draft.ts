@@ -189,9 +189,23 @@ export function set(target: any, key: PropertyKey, value: any) {
 
 export const isEqual = Object.is;
 
+// Count live drafts without retaining them. This also covers manual drafts
+// and overlapping async recipes, which can outlive the current call stack.
+let liveDrafts = 0;
+
+export function hasOtherDrafts() {
+  return liveDrafts > 1;
+}
+
+export function registerDraft(finalities: Finalities, revoke: () => void) {
+  liveDrafts++;
+  finalities.revoke.push(revoke);
+}
+
 // Revokes every draft of a producer without reading any of them.
 export function revokeProxy(finalities: Finalities) {
   const revoke = finalities.revoke;
+  liveDrafts -= revoke.length;
   while (revoke.length > 0) revoke.pop()!();
 }
 

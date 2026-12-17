@@ -1129,3 +1129,45 @@ test('production auto-freeze resolves wrapped drafts before revocation', () => {
   expect(state.wrapper.self).toBe(state);
   expect(Object.isFrozen(state.wrapper)).toBe(true);
 });
+
+test('production only searches assigned data while another draft can be present', async () => {
+  const { create } = mutative;
+  const assign = (item: object) =>
+    create({ wrapper: null as any }, (draft) => {
+      draft.wrapper = { nested: [item] };
+    });
+  const data = new Proxy(
+    {},
+    {
+      ownKeys() {
+        throw new Error('visited unrelated payload');
+      },
+    }
+  );
+  const [manual, finish] = create({ count: 0 });
+  const first = assign(manual);
+  manual.count++;
+  const result = finish();
+  expect(first.wrapper.nested[0]).toBe(result);
+
+  let second: any;
+  const state = await create({ count: 0 }, async (draft) => {
+    await Promise.resolve();
+    second = assign(draft);
+    draft.count++;
+  });
+  expect(second.wrapper.nested[0]).toBe(state);
+  expect(state.count).toBe(1);
+
+  expect(() =>
+    create({}, () => {
+      throw new Error('abort');
+    })
+  ).toThrow('abort');
+  await expect(
+    create({}, async () => {
+      throw new Error('reject');
+    })
+  ).rejects.toThrow('reject');
+  expect(assign(data).wrapper.nested[0]).toBe(data);
+});

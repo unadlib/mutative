@@ -32,6 +32,7 @@ import {
   latest,
   markChanged,
   prepareCopy,
+  registerDraft,
   revokeProxy,
   markFinalization,
   finalizeNode,
@@ -377,7 +378,7 @@ export function createDraft<T extends object>(
     type === DraftType.Array
       ? Proxy.revocable<any>([proxyDraft], arrayHandler)
       : Proxy.revocable<any>(proxyDraft, objectHandler);
-  finalities.revoke.push(revoke);
+  registerDraft(finalities, revoke);
   proxyDraft.proxy = proxy;
   finalities.draft.push(proxyDraft);
   return proxy;
