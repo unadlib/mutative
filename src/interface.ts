@@ -51,10 +51,7 @@ export type PatchesOptions =
       arrayLengthAssignment?: boolean;
     };
 
-export type FinalizeCallback = (
-  patches?: Patches,
-  inversePatches?: Patches
-) => void;
+export type FinalizeCallback = () => void;
 
 export interface Finalities {
   // Draft nodes and deferred callbacks, finalized in reverse order.

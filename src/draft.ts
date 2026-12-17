@@ -442,14 +442,9 @@ export function finalizeDraft<T>(
       const entry = list.pop()!;
       if (typeof entry === 'function') {
         direct = false;
-        entry(patches, inversePatches);
+        entry();
       } else {
-        const attached = finalizeNode(
-          entry,
-          generatePatches,
-          patches,
-          inversePatches
-        );
+        const attached = finalizeNode(entry, generatePatches);
         if (changes && entry.operated) {
           changes.push(entry);
           // Reordering alone needs no second walk. A moved child registers

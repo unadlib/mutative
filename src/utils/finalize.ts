@@ -120,77 +120,42 @@ export function finalizeSetValue(target: ProxyDraft, again?: boolean) {
   });
 }
 
-export function finalizePatches(
-  target: ProxyDraft,
-  generatePatches: GeneratePatches,
-  patches?: Patches,
-  inversePatches?: Patches
-) {
-  const shouldFinalize =
-    target.operated &&
-    ((target.arrayState !== null && target.arrayState.relocated) ||
-      target.assignedMap!.size > 0) &&
-    !target.finalized;
-  if (shouldFinalize) {
-    // A Map key drafted for a patch is part of its containing assignment.
-    // It has no independent path in the outer producer's patches.
-    if (patches && inversePatches && target.options.enablePatches) {
-      const basePath = getPath(target);
-      if (basePath) {
-        generatePatches(target, basePath, patches, inversePatches);
-      }
-    }
-    target.finalized = true;
-  }
-}
-
-/**
- * Finalize one draft node: write the final value back into the parent's copy,
- * generate its patches and run callbacks registered for it, for example
- * because it was assigned to another location.
- */
+// Finalize children before generating their parent's patches. Only an
+// attached draft has a path of its own. A moved draft is part of the
+// assignment at its new location.
 export function finalizeNode(
   node: ProxyDraft,
-  generatePatches: GeneratePatches,
-  patches?: Patches,
-  inversePatches?: Patches
+  generatePatches: GeneratePatches
 ) {
-  const parent = node.parent;
-  let attached = !parent;
-  // A Set draft gives its items their final values before it generates its
-  // patches, and also when it left its key: it then reaches its new place as
-  // a value, through a callback or a value assigned there.
   finalizeSetValue(node);
-  if (parent) {
-    // A Set holds its child drafts in setMap, other parents in their copy.
-    const copy = parent.setMap || parent.copy;
-    const key = node.key!;
-    const draft = get(copy, key);
-    // Fast path: the node is still at its own key. Otherwise another draft
-    // may have been moved here, e.g. by `reverse()`, and its value is written
-    // here instead.
-    attached = draft === node.proxy;
-    const proxyDraft = attached ? node : getProxyDraft(draft);
-    if (proxyDraft) {
-      // assign the updated value to the copy object
-      const updatedValue = finalValue(proxyDraft);
-      // A draft generates its patches at its own node, after the nodes of its
-      // child drafts, whose patches assume its original layout and so come
-      // before its own. A draft found at another node's key generates them at
-      // its own node, in its own producer, if it is still at its own key;
-      // otherwise its value is part of the patches of the draft holding it.
-      if (proxyDraft === node)
-        finalizePatches(node, generatePatches, patches, inversePatches);
-      // A draft of another producer, which a recipe placed here, is
-      // finalized by that producer: its recipe may still change the draft.
-      else if (proxyDraft.finalities === node.finalities)
-        finalizeSetValue(proxyDraft);
-      // final update value
-      set(copy, key, updatedValue);
+  const { parent, key, finalities } = node;
+  // A Set holds its child drafts in setMap, other parents in their copy.
+  const copy = parent && (parent.setMap || parent.copy);
+  const value = parent && get(copy, key!);
+  const attached = !parent || value === node.proxy;
+  if (attached) {
+    if (
+      node.operated &&
+      !node.finalized &&
+      ((node.arrayState && node.arrayState.relocated) || node.assignedMap!.size)
+    ) {
+      // A Map key drafted by apply() has no independent patch path.
+      const { patches, inversePatches } = finalities;
+      if (patches && inversePatches && node.options.enablePatches) {
+        const path = getPath(node);
+        if (path) generatePatches(node, path, patches, inversePatches);
+      }
+      node.finalized = true;
     }
+    if (parent) set(copy, key!, finalValue(node));
   } else {
-    // !case: handle the root draft
-    finalizePatches(node, generatePatches, patches, inversePatches);
+    // A different draft can occupy this slot after a move or replacement.
+    // Keep a foreign draft live for the write registered with its owner.
+    const moved = getProxyDraft(value);
+    if (moved && moved.finalities === finalities) {
+      finalizeSetValue(moved);
+      set(copy, key!, finalValue(moved));
+    }
   }
   if (node.callbacks) for (const write of node.callbacks) write();
   return attached;

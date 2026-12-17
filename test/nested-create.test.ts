@@ -224,3 +224,16 @@ describe('drafts inside a newly assigned wrapper', () => {
     ).toThrow('Forbids circular reference');
   });
 });
+
+test('reading a slot before replacing it with an outer draft preserves later edits', () => {
+  let inner: any;
+  const state = create({ item: { count: 0 } }, (draft) => {
+    inner = create({ slot: { count: -1 } }, (other) => {
+      expect(other.slot.count).toBe(-1);
+      other.slot = draft.item;
+    });
+    draft.item.count++;
+  });
+  expect(inner.slot).toBe(state.item);
+  expect(inner.slot.count).toBe(1);
+});
