@@ -1,10 +1,5 @@
 import type { ProxyDraft } from './interface';
-import {
-  clearCollection,
-  collectionIterator,
-  recordDelete,
-} from './utils/collection';
-import { iteratorSymbol } from './constant';
+import { collectionMethods, recordDelete } from './utils/collection';
 import { internal } from './internal';
 import {
   getProxyDraft,
@@ -48,80 +43,53 @@ function getItem(target: ProxyDraft, key: any) {
   return value;
 }
 
-function setHas(items: Set<any>, value: any) {
-  if (items.has(value)) return true;
-  if (!isObject(value)) return false;
-  const valueProxyDraft = safeGetProxyDraft(value);
-  return !!valueProxyDraft && items.has(valueProxyDraft.original);
+// A Set can contain undefined, so absence needs a separate sentinel.
+const missing = Symbol('missing');
+
+function findItem(items: Set<any>, value: any) {
+  if (items.has(value)) return value;
+  const draft = safeGetProxyDraft(value);
+  return draft && items.has(draft.original) ? draft.original : missing;
 }
 
-export const setMethods: Record<PropertyKey, Function> = Object.assign(
-  Object.create(null),
-  {
-    has(this: any, value: any) {
-      return setHas(latest(getProxyDraft(this)!), value);
-    },
-    add(this: any, value: any) {
-      const target = getProxyDraft(this)!;
-      if (!setHas(latest(target), value)) {
-        prepareCopy(target);
-        target.assignedMap!.set(value, true);
-        target.copy!.add(value);
-        // An added draft is replaced by its final value when finalizing, and an
-        // added object is finalized for the drafts it may hold.
-        if (isObject(value)) getSetMap(target).set(value, value);
-        markFinalization(target, value, value);
-      }
-      return this;
-    },
-    delete(this: any, value: any): boolean {
-      const target = getProxyDraft(this)!;
-      const source: Set<any> = latest(target);
-      // Prefer the exact value held by the Set; fall back to the original item
-      // that a draft stands for when the value itself is not present.
-      let item = value;
-      if (!source.has(value)) {
-        if (!isObject(value)) return false;
-        const valueProxyDraft = safeGetProxyDraft(value);
-        if (!valueProxyDraft || !source.has(valueProxyDraft.original)) {
-          return false;
-        }
-        item = valueProxyDraft.original;
-      }
-      const copy: Set<any> = prepareCopy(target);
-      // When `source` was an outer Set draft, its `has()` also matches a draft
-      // through its original, so re-check against the copied Set itself.
-      if (copy !== source && item === value && !copy.has(value)) {
-        const valueProxyDraft = safeGetProxyDraft(value);
-        if (valueProxyDraft) item = valueProxyDraft.original;
-      }
-      recordDelete(target, item);
-      if (target.setMap) target.setMap.delete(item);
-      return copy.delete(item);
-    },
-    clear: clearCollection,
-    values(this: any): IterableIterator<any> {
-      return collectionIterator(this, getItem, false);
-    },
-    entries(this: any): IterableIterator<[any, any]> {
-      return collectionIterator(this, getItem, true);
-    },
-    keys(this: any): IterableIterator<any> {
-      return setMethods.values.call(this);
-    },
-    [iteratorSymbol](this: any) {
-      return setMethods.values.call(this);
-    },
-    forEach(this: any, callback: any, thisArg?: any) {
-      const iterator = setMethods.values.call(this);
-      let result = iterator.next();
-      while (!result.done) {
-        callback.call(thisArg, result.value, result.value, this);
-        result = iterator.next();
-      }
-    },
-  }
-);
+export const setMethods = Object.assign(collectionMethods(getItem, true), {
+  has(this: any, value: any) {
+    return findItem(latest(getProxyDraft(this)!), value) !== missing;
+  },
+  add(this: any, value: any) {
+    const target = getProxyDraft(this)!;
+    if (findItem(latest(target), value) === missing) {
+      prepareCopy(target);
+      target.assignedMap!.set(value, true);
+      target.copy!.add(value);
+      // An added draft is replaced by its final value when finalizing, and an
+      // added object is finalized for the drafts it may hold.
+      if (isObject(value)) getSetMap(target).set(value, value);
+      markFinalization(target, value, value);
+    }
+    return this;
+  },
+  delete(this: any, value: any): boolean {
+    const target = getProxyDraft(this)!;
+    const source: Set<any> = latest(target);
+    let item = findItem(source, value);
+    if (item === missing) return false;
+    const copy: Set<any> = prepareCopy(target);
+    // An outer Set draft can match a draft through its original. Resolve
+    // it again against the copy to find the exact item to delete.
+    if (copy !== source && item === value) {
+      item = findItem(copy, value);
+      if (item === missing) return false;
+    }
+    recordDelete(target, item);
+    if (target.setMap) target.setMap.delete(item);
+    return copy.delete(item);
+  },
+  forEach(this: any, callback: any, thisArg?: any) {
+    for (const value of setMethods.values.call(this))
+      callback.call(thisArg, value, value, this);
+  },
+});
 
 if ('difference' in Set.prototype) {
   // for compatibility with new Set methods
