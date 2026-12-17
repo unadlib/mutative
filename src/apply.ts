@@ -227,6 +227,11 @@ export function apply<
       let key: string | number;
       let type: DraftType;
       for (let index = 0; ; index += 1) {
+        // A root replacement may have left a primitive. A function at the
+        // root still needs the reserved property checks below.
+        if (!isObject(base) && (index !== 0 || typeof base !== 'function')) {
+          die(ErrorCode.CannotApplyPatch, path);
+        }
         type = getTargetType(base);
         if (options) options.owners[index] = base;
         key = path[index];
@@ -257,9 +262,6 @@ export function apply<
             die(ErrorCode.CannotApplyPatch, path);
         }
         base = type === DraftType.Map ? base.get(key) : base[key];
-        if (!isObject(base)) {
-          die(ErrorCode.CannotApplyPatch, path);
-        }
       }
 
       if (op === Operation.Remove) {

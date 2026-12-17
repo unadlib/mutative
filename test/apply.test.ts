@@ -2051,6 +2051,42 @@ describe('patches at the root and below missing values', () => {
     }
   });
 
+  test.each([null, undefined, false, 42, 'text'])(
+    'a root replaced with %s cannot have a child patch',
+    (value) => {
+      for (const op of ['add', 'replace'] as const) {
+        for (const path of ['', []]) {
+          const root = { op, path, value };
+          expect(apply({}, [root])).toBe(value);
+          for (const child of ['add', 'replace', 'remove'] as const) {
+            for (const keys of [['x'], ['x', 'y']]) {
+              const name = keys.join('/');
+              const patch = {
+                op: child,
+                path: path === '' ? `/${name}` : keys,
+                value: 1,
+              };
+              expect(() => apply({}, [root, patch])).toThrow(
+                `Cannot apply patch at '${name}'.`
+              );
+            }
+          }
+        }
+      }
+    }
+  );
+
+  test('only the last root replacement determines the starting value', () => {
+    expect(
+      apply({}, [
+        { op: 'replace', path: [], value: null },
+        { op: 'remove', path: ['x'] },
+        { op: 'add', path: '', value: { x: 1 } },
+        { op: 'replace', path: '/x', value: 2 },
+      ])
+    ).toEqual({ x: 2 });
+  });
+
   test('a root replaced by a value that cannot be drafted is the result', () => {
     const date = new Date(0);
     const base = { a: 1 };

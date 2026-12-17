@@ -36,6 +36,12 @@ test('patch, original() and rawReturn() errors carry their minified code', () =>
     apply({ a: 1 }, [{ op: 'add', path: ['a', 'b', 'c'], value: 1 }])
   ).toThrow(minified(14));
   expect(() =>
+    apply({}, [
+      { op: 'replace', path: [], value: 42 },
+      { op: 'remove', path: ['x'] },
+    ])
+  ).toThrow(minified(14));
+  expect(() =>
     apply({ set: new Set([1]) }, [
       { op: 'replace', path: ['set', 0], value: 2 },
     ])
