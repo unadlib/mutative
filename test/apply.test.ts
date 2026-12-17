@@ -2466,6 +2466,126 @@ describe('patch values that apply() copies', () => {
   const markKey = (v: unknown) =>
     v instanceof Key || v instanceof Entry ? ('immutable' as const) : undefined;
 
+  test('looking for marked keys stops at non-draftable patch values', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const inspect = vi.fn(() => {
+      throw new Error('inspected an opaque value');
+    });
+    class Box {
+      data = new Proxy({}, { ownKeys: inspect });
+      map = Object.assign(new Map(), { entries: inspect });
+      hidden = proxy;
+    }
+    const box = new Box();
+    const key = new Key(1);
+    const base = { box: null as Box | null, selected: null as Key | null };
+    const [, patches, inverse] = create(
+      base,
+      (draft) => {
+        draft.box = box;
+        draft.selected = key;
+      },
+      { mark: markKey, enablePatches: true }
+    );
+    for (const batch of [patches, patches.slice().reverse()]) {
+      const replay = apply(base, batch, { mark: markKey });
+      expect(replay.box).toBe(box);
+      expect(replay.selected).not.toBe(key);
+      expect(replay.selected!.id).toBe(1);
+      expect(apply(replay, inverse, { mark: markKey })).toEqual(base);
+    }
+    expect(inspect).not.toHaveBeenCalled();
+  });
+
+  test('the key lookup ignores fields omitted from the copy', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const key = new Key(1);
+    const ignored = { records: new Map([[key, 1]]), proxy };
+    const object = Object.defineProperty({}, 'hidden', { value: ignored });
+    const list = Object.assign([1], { extra: ignored });
+    const next: any = apply(
+      {},
+      [
+        { op: 'add', path: ['selected'], value: key },
+        { op: 'add', path: ['body'], value: { object, list } },
+      ],
+      { mark: markKey }
+    );
+    expect(next.selected).not.toBe(key);
+    expect(next.body.object).not.toHaveProperty('hidden');
+    expect(next.body.list).not.toHaveProperty('extra');
+  });
+
+  test('the lookup retains keys in copied symbol, index and marked fields', () => {
+    const symbol = Symbol('records');
+    const key = new Key(1);
+    const list = Object.defineProperty([], '0', {
+      value: { [symbol]: new Map([[key, 'Ada']]) },
+    });
+    const payload = Object.defineProperty(new Key(2), 'hidden', {
+      value: list,
+    });
+    const next: any = apply(
+      {},
+      [
+        { op: 'add', path: ['selected'], value: key },
+        { op: 'add', path: ['body'], value: payload },
+      ],
+      { mark: markKey }
+    );
+    expect(next.selected).toBe(key);
+    expect(next.body.hidden[0][symbol].get(next.selected)).toBe('Ada');
+  });
+
+  test('optional key inspection can fail but errors from copying still propagate', () => {
+    const list = new Proxy([1], {
+      ownKeys() {
+        throw new Error('cannot enumerate');
+      },
+    });
+    const patches: Patches = [
+      { op: 'add', path: ['selected'], value: new Key(1) },
+      { op: 'add', path: ['list'], value: list },
+    ];
+    expect(apply({}, patches, { mark: markKey })).toEqual({
+      selected: new Key(1),
+      list: [1],
+    });
+    const value = {
+      get required() {
+        throw new Error('cannot copy');
+      },
+    };
+    expect(() =>
+      apply({}, [...patches, { op: 'add', path: ['body'], value }], {
+        mark: markKey,
+      })
+    ).toThrow('cannot copy');
+  });
+
+  test('key lookup and copying do not call collection overrides twice', () => {
+    for (const selectFirst of [true, false]) {
+      const key = new Key(1);
+      const map = new Map([[key, 'Ada']]);
+      const set = new Set([map]);
+      const entries = vi.spyOn(map, 'entries');
+      const iterate = vi.spyOn(set, Symbol.iterator);
+      const patches: Patches = [
+        { op: 'add', path: ['selected'], value: key },
+        { op: 'add', path: ['items'], value: set },
+      ];
+      const next: any = apply({}, selectFirst ? patches : patches.reverse(), {
+        mark: markKey,
+      });
+      expect(next.selected).toBe(key);
+      expect([...next.items][0].get(next.selected)).toBe('Ada');
+      expect(entries.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(iterate.mock.calls.length).toBeLessThanOrEqual(1);
+    }
+  });
+
   for (const enableAutoFreeze of [false, true]) {
     test.each([false, true])(
       `a marked patch value keeps its Map key identity (freeze ${enableAutoFreeze}, array path %s)`,

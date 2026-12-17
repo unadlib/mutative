@@ -11,13 +11,16 @@ import type {
 import {
   deepClone,
   deepFreeze,
+  isDraftable,
   isObject,
+  iterateSet,
   getType,
   latest,
   has,
   safeGetProxyDraft,
   unescapePath,
 } from './utils';
+import { arrayDraftKey } from './array';
 import { create } from './create';
 import { createDraft } from './draft';
 import { die, ErrorCode } from './error';
@@ -39,16 +42,35 @@ function normalizePatchKey(key: any) {
 
 // Look only at data properties. Accessors may return a different value on
 // every read, and may have side effects even on otherwise untouched fields.
-function dataValues(value: object, visit: (value: any) => void) {
+function dataValues(
+  value: object,
+  visit: (value: any) => void,
+  payload = false
+) {
+  // Owners can hold a Map in any own field. In a payload, deepClone copies
+  // only array indices, enumerable plain fields and all marked fields.
+  const array = payload && Array.isArray(value);
+  const plain = payload && Object.getPrototypeOf(value) === Object.prototype;
   for (const name of Reflect.ownKeys(value)) {
-    const desc = Reflect.getOwnPropertyDescriptor(value, name);
-    if (desc) visit(desc.value);
+    if (!array || typeof arrayDraftKey(name) === 'number') {
+      const desc = Reflect.getOwnPropertyDescriptor(value, name);
+      if (desc && (!plain || desc.enumerable)) visit(desc.value);
+    }
+  }
+}
+
+function mapEntries(map: Map<any, any>) {
+  try {
+    return Map.prototype.entries.call(map);
+  } catch {
+    // Drafts and forwarding proxies have no Map internal slots.
+    return map.entries();
   }
 }
 
 // A Map may be added after a patch selecting one of its keys. Index keys in
 // the batch lazily, including Maps nested inside other patch values.
-function makeKeyLookup(patches: Patches) {
+function makeKeyLookup(patches: Patches, options: ProxyDraft['options']) {
   const keys = new Set<object>();
   const values = new Set<object>();
   const visit = (value: unknown) => {
@@ -58,20 +80,26 @@ function makeKeyLookup(patches: Patches) {
     if (isObject(key)) keys.add(key);
   };
   for (const { path, op, value } of patches) {
-    if (op !== Operation.Remove) visit(value);
+    if (op === Operation.Add || op === Operation.Replace) visit(value);
     if (Array.isArray(path)) path.forEach(addKey);
   }
-  for (const value of values) {
-    if (value instanceof Map) {
-      // Use the same iteration as deepClone for draft and forwarding Maps.
-      for (const [key, entry] of value.entries()) {
-        addKey(key);
-        visit(entry);
-      }
-    } else if (value instanceof Set) {
-      for (const entry of value) visit(entry);
-    } else if (!ArrayBuffer.isView(value)) dataValues(value, visit);
-  }
+  // Set.forEach also visits the values added while scanning a container.
+  values.forEach((value) => {
+    try {
+      if (ArrayBuffer.isView(value) || !isDraftable(value, options)) return;
+      if (value instanceof Map) {
+        for (const [key, entry] of mapEntries(value)) {
+          addKey(key);
+          visit(entry);
+        }
+      } else if (value instanceof Set) {
+        for (const entry of iterateSet(value)) visit(entry);
+      } else dataValues(value, visit, true);
+    } catch {
+      // A proxy may reject inspection. Let the actual copy report any
+      // failure reading the fields that it needs.
+    }
+  });
 
   // Groups are scoped to individual path owners. Never probe a sibling
   // Map through a user-defined has() or enumerate its entries.
@@ -117,7 +145,7 @@ function cloneOptions(target: ProxyDraft, patches: Patches) {
     mark: target.options.mark,
     owners,
     draftKey(value: object) {
-      if (!isKey) isKey = makeKeyLookup(patches);
+      if (!isKey) isKey = makeKeyLookup(patches, target.options);
       // Share untouched keys. Later writes edit a draft of the reference.
       if (!isKey(value, owners)) return;
       return createDraft(value, null, undefined, target.finalities, {

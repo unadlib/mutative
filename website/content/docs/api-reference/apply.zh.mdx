@@ -108,7 +108,7 @@ expect(state).toEqual({ count: 1, log: ['count set to 1'] });
 
 当补丁选中了一个用作 Map 键的标记实例时，回放后应能通过 `next.records.get(next.selected)` 找到对应记录。为了保留引用，`apply()` 会在以下范围内查找该实例及其字段是否用作 Map 键。
 
-- 同一批补丁路径中的对象键，以及新增或替换的补丁值中的 Map。
+- 同一批补丁路径中的对象键，以及这批补丁新增或替换的可创建草稿的数据中的 Map。查找范围包括数组索引、普通对象可枚举的自有字段（含 Symbol 键）和标记实例的所有自有数据字段。遇到不可创建草稿的对象时，查找会停止。
 - 当前补丁路径经过的 Map，以及沿途对象自有数据属性直接保存的 Map。例如，对 `profile.selected` 应用补丁时，会检查 `profile.records` 和顶层的 `records` Map。
 
 查找时会跳过沿途对象的 getter，也不会遍历其他分支。如果 Map 只存在于 `other.records`，它不会影响 `profile.selected` 的复制。跨分支关联、单独作为补丁值传入的普通对象键和需要序列化的补丁，建议使用字符串或数字 ID。
