@@ -56,6 +56,8 @@ export interface Finalities {
   // Draft nodes and deferred callbacks, finalized in reverse order.
   draft: (ProxyDraft | FinalizeCallback)[];
   revoke: (() => void)[];
+  // References to this producer's drafts held by other producers.
+  external?: (() => void)[];
   handledSet: Set<any> | undefined;
   patches: Patches | undefined;
   inversePatches: Patches | undefined;

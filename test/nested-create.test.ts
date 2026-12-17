@@ -1,4 +1,4 @@
-import { apply, create, type Patches } from '../src';
+import { apply, create, type Patches, rawReturn } from '../src';
 
 describe('drafts whose original is a draft of an outer create() call', () => {
   test('a Set draft is copied through the outer draft', () => {
@@ -139,3 +139,25 @@ describe('a draft of an outer create() call placed where an inner one read', () 
     }
   );
 });
+
+test.each([false, true])(
+  'direct assignments keep an unchanged outer draft when the outer recipe returns a replacement: %s',
+  (replace) => {
+    const base = { item: { count: 0 } };
+    let inner: any;
+    create(base, (draft) => {
+      inner = create(
+        { value: null as object | null, items: new Set<object>() },
+        (other) => {
+          other.value = draft.item;
+          other.items.add(draft.item);
+        },
+        { enableAutoFreeze: true }
+      );
+      return replace ? rawReturn({ item: { count: 2 } }) : undefined;
+    });
+    expect(inner.value).toBe(base.item);
+    expect([...inner.items][0]).toBe(base.item);
+    expect(Object.isFrozen(base.item)).toBe(false);
+  }
+);

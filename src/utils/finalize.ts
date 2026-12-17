@@ -177,24 +177,25 @@ export function finalizeNode(
     // !case: handle the root draft
     finalizePatches(node, generatePatches, patches, inversePatches);
   }
-  // !case: handle the deleted key
-  const callbacks = node.callbacks;
-  if (callbacks) {
-    for (let index = 0; index < callbacks.length; index += 1) {
-      callbacks[index](patches, inversePatches);
-    }
-  }
+  if (node.callbacks) for (const write of node.callbacks) write();
   return attached;
+}
+
+// A draft of another producer must remain live until its owner finishes,
+// even if that producer makes no changes and skips node finalization.
+function externalWrites(owner: Finalities, receiver: Finalities) {
+  receiver.canAutoFreeze = false;
+  return (owner.external ||= []);
 }
 
 export function markFinalization(target: ProxyDraft, key: any, value: any) {
   const proxyDraft = getProxyDraft(value);
   if (proxyDraft) {
-    // !case: assign the draft value
-    if (!proxyDraft.callbacks) {
-      proxyDraft.callbacks = [];
-    }
-    proxyDraft.callbacks.push(() => {
+    const foreign = proxyDraft.finalities !== target.finalities;
+    const writes = foreign
+      ? externalWrites(proxyDraft.finalities, target.finalities)
+      : (proxyDraft.callbacks ||= []);
+    writes.push(() => {
       const copy = target.type === DraftType.Set ? target.setMap : target.copy;
       if (get(copy, key) === value) {
         // Drafts are finalized in reverse order of creation, so a target
@@ -202,21 +203,10 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         // and they carry the value written here. A target created after it
         // has already generated its patches, which carry a snapshot of the
         // draft from `cloneIfNeeded()` in place of this value.
-        const updatedValue = finalValue(proxyDraft);
-        // The drafts of a Set's own producer are done changing when it rebuilds
-        // the Set; a draft of another producer may change after that.
-        if (proxyDraft.finalities !== target.finalities)
-          finalizeSetValue(target, true);
-        // final update value
-        set(copy, key, updatedValue);
+        if (foreign) finalizeSetValue(target, true);
+        set(copy, key, finalValue(proxyDraft));
       }
     });
-    if (target.finalities.canAutoFreeze) {
-      // !case: assign the draft value in cross draft tree
-      if (proxyDraft.finalities !== target.finalities) {
-        target.finalities.canAutoFreeze = false;
-      }
-    }
   } else if (
     isObject(value) &&
     !Object.isFrozen(value) &&

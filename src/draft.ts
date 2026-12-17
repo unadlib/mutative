@@ -477,6 +477,8 @@ export function finalizeDraft<T>(
       ? finalValue(proxyDraft)
       : result;
   if (proxyDraft) {
+    // Even an unchanged or replaced producer can have drafts in other states.
+    if (finalities.external) for (const write of finalities.external) write();
     revokeProxy(finalities);
   }
   if (finalities.canAutoFreeze) {
