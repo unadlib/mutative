@@ -1,8 +1,8 @@
-import { DraftType, Finalities, Patches, ProxyDraft } from '../interface';
+import { DraftType, Finalities, ProxyDraft } from '../interface';
 import {
-  getPath,
   get,
   getProxyDraft,
+  safeGetProxyDraft,
   getValue,
   getType,
   finalValue,
@@ -25,13 +25,14 @@ export function replaceSetItems(set: Set<any>, replacements: Map<any, any>) {
 
 // An assignment can hold the root itself or drafts of another producer,
 // even when this producer has created no child drafts.
+// Only the initial walk needs options. When an owner finishes, revisit just
+// this container. Another producer may already have revoked its drafts.
 function handleValue(
   target: any,
   finalities: Finalities,
-  options: ProxyDraft['options'],
-  external = false
+  options?: ProxyDraft['options']
 ) {
-  if (!external) {
+  if (options) {
     const seen = finalities.handledSet;
     if (
       (seen && seen.has(target)) ||
@@ -45,17 +46,17 @@ function handleValue(
   let owners: Set<Finalities> | undefined;
   const visit = (key: PropertyKey, value: any) => {
     if (!isObject(value)) return;
-    const draft = getProxyDraft(value);
-    if (!external) {
+    const draft = options ? getProxyDraft(value) : safeGetProxyDraft(value);
+    if (options) {
       finalities.handledSet ||= new Set([target]);
       if (!draft) return handleValue(value, finalities, options);
       const owner = draft.finalities;
-      if (owner !== finalities && (!owners || !owners.has(owner))) {
+      if (owner !== finalities && !(owners ||= new Set()).has(owner)) {
         // Resolve all slots of this owner in one pass when it finishes.
         // This preserves later writes and rebuilds a Set only once per owner.
-        (owners ||= new Set()).add(owner);
+        owners.add(owner);
         externalWrites(owner, finalities).push(() =>
-          handleValue(target, owner, options, true)
+          handleValue(target, owner)
         );
       }
     }
@@ -68,20 +69,13 @@ function handleValue(
   // A lone root used to skip the walk. Keep getters out of that path,
   // including when looking up the remaining references to an outer draft.
   if (
-    (external || finalities.revoke.length === 1) &&
+    (!options || finalities.revoke.length === 1) &&
     getType(target) < DraftType.Map
   )
     dataValues(target, visit);
   else forEach(target, visit);
   if (setMap) replaceSetItems(target, setMap);
 }
-
-export type GeneratePatches = (
-  proxyState: ProxyDraft,
-  basePath: any[],
-  patches: Patches,
-  inversePatches: Patches
-) => void;
 
 // The copy of a Set draft holds its items in order, so only items that a draft
 // stands for may need their final value: the Set is rebuilt in order once one
@@ -116,7 +110,7 @@ export function finalizeSetValue(target: ProxyDraft, again?: boolean) {
   copy.clear();
   items.forEach((item) => {
     const value = setMap.get(item);
-    copy.add(value === undefined ? item : getValue(value));
+    copy.add(value === undefined ? item : getValue(value, again));
   });
 }
 
@@ -125,7 +119,7 @@ export function finalizeSetValue(target: ProxyDraft, again?: boolean) {
 // assignment at its new location.
 export function finalizeNode(
   node: ProxyDraft,
-  generatePatches: GeneratePatches
+  generatePatches: (node: ProxyDraft) => void
 ) {
   finalizeSetValue(node);
   const { parent, key, finalities } = node;
@@ -140,11 +134,7 @@ export function finalizeNode(
       ((node.arrayState && node.arrayState.relocated) || node.assignedMap!.size)
     ) {
       // A Map key drafted by apply() has no independent patch path.
-      const { patches, inversePatches } = finalities;
-      if (patches && inversePatches && node.options.enablePatches) {
-        const path = getPath(node);
-        if (path) generatePatches(node, path, patches, inversePatches);
-      }
+      if (node.options.enablePatches) generatePatches(node);
       node.finalized = true;
     }
     if (parent) set(copy, key!, finalValue(node));

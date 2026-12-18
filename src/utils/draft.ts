@@ -71,8 +71,9 @@ export function assertDraftActive(target: ProxyDraft) {
   if (target.finalities.revoke.length === 0) getProxyDraft(target.proxy);
 }
 
-export function getValue<T extends object>(value: T): T {
-  const proxyDraft = getProxyDraft(value);
+// A Set rebuilt for an outer producer may still hold a revoked sibling.
+export function getValue<T extends object>(value: T, external?: boolean): T {
+  const proxyDraft = external ? safeGetProxyDraft(value) : getProxyDraft(value);
   return proxyDraft ? finalValue(proxyDraft) : value;
 }
 

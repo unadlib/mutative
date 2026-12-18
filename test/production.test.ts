@@ -1130,6 +1130,39 @@ test('production auto-freeze resolves wrapped drafts before revocation', () => {
   expect(Object.isFrozen(state.wrapper)).toBe(true);
 });
 
+test('a caught rejection leaves the outer producer free to freeze and emit patches', async () => {
+  const { create, apply } = mutative;
+  const options = { enablePatches: true, enableAutoFreeze: true } as const;
+  const base = { count: 0 };
+  const error = new Error('aborted');
+  const [state, patches, inverse] = await create(
+    base,
+    async (outer) => {
+      const pending = create({}, async (other) => {
+        // Even if the result is discarded, each owner still has pending writes.
+        create(
+          { wrapper: {}, items: new Set<object>() },
+          (inner) => {
+            inner.wrapper = { outer, other };
+            inner.items.add(outer);
+            inner.items.add(other);
+          },
+          options
+        );
+        await Promise.resolve();
+        throw error;
+      });
+      await expect(pending).rejects.toBe(error);
+      outer.count++;
+    },
+    options
+  );
+  expect(state.count).toBe(1);
+  expect(Object.isFrozen(state)).toBe(true);
+  expect(apply(base, patches)).toEqual(state);
+  expect(apply(state, inverse)).toEqual(base);
+});
+
 test('production only searches assigned data while another draft can be present', async () => {
   const { create } = mutative;
   const assign = (item: object) =>

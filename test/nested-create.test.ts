@@ -162,7 +162,57 @@ test.each([false, true])(
   }
 );
 
+test.each(['wrapper', 'Set draft'])(
+  'a failed producer does not prevent another draft in the same %s from finalizing',
+  (container) => {
+    type State = { count: number };
+    const error = new Error('aborted');
+    let failed: State;
+    let refs: Iterable<State>;
+    const state = create({ count: 0 }, (outer) => {
+      expect(() =>
+        create({ count: 0 }, (other) => {
+          failed = other;
+          if (container === 'wrapper') {
+            refs = create({ refs: [] as State[] }, (inner) => {
+              inner.refs = [other, outer];
+            }).refs;
+          } else {
+            refs = create(new Set<State>(), (inner) => {
+              inner.add(other);
+              inner.add(outer);
+            });
+          }
+          throw error;
+        })
+      ).toThrow(error);
+      outer.count++;
+    });
+    expect(() => failed.count).toThrow(TypeError);
+    expect([...refs!][1]).toBe(state);
+    expect(state.count).toBe(1);
+  }
+);
+
 describe('drafts inside a newly assigned wrapper', () => {
+  test('the initial walk propagates errors reading a draft marker', () => {
+    const error = new Error('symbol access denied');
+    const item = new Proxy(
+      {},
+      {
+        get(target, key) {
+          if (typeof key === 'symbol') throw error;
+          return Reflect.get(target, key);
+        },
+      }
+    );
+    expect(() =>
+      create({ refs: [] as object[] }, (draft) => {
+        draft.refs = [item];
+      })
+    ).toThrow(error);
+  });
+
   test.each([false, true])(
     'an outer draft remains live until its owner finishes (change %s)',
     (change) => {

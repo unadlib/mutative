@@ -9,6 +9,7 @@ import {
 } from './interface';
 import {
   arrayDraftKey,
+  getPath,
   hasOwn,
   checkPathKey,
   get,
@@ -308,12 +309,11 @@ function generateSetPatches(
   difference(copy!, original, ADD, REMOVE);
 }
 
-export function generatePatches(
-  proxyState: ProxyDraft,
-  basePath: any[],
-  patches: Patches,
-  inversePatches: Patches
-) {
+export function generatePatches(proxyState: ProxyDraft) {
+  const basePath = getPath(proxyState);
+  if (!basePath) return;
+  // The producer allocates both lists together when patches are enabled.
+  const { patches, inversePatches } = proxyState.finalities;
   const { pathAsArray = true } = proxyState.options.enablePatches;
   const generate =
     proxyState.type === DraftType.Array
@@ -321,5 +321,5 @@ export function generatePatches(
       : proxyState.type === DraftType.Set
         ? generateSetPatches
         : generatePatchesFromAssigned;
-  generate(proxyState, basePath, patches, inversePatches, pathAsArray);
+  generate(proxyState, basePath, patches!, inversePatches!, pathAsArray);
 }
