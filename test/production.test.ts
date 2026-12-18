@@ -1118,16 +1118,50 @@ test('production auto-freeze freezes a value returned after a mark copied a valu
   expect(Object.isFrozen(next.fresh)).toBe(true);
 });
 
-test('production auto-freeze resolves wrapped drafts before revocation', () => {
+test('production auto-freeze resolves a child put into a wrapper after assignment', () => {
+  const wrapper = { child: { count: 0 } };
   const state = mutative.create(
-    { wrapper: null as any },
+    { child: { count: 0 }, wrapper },
     (draft) => {
-      draft.wrapper = { self: draft };
+      const fresh = { ...wrapper };
+      draft.wrapper = fresh;
+      fresh.child = draft.child;
+      draft.child.count++;
     },
     { enableAutoFreeze: true }
   );
-  expect(state.wrapper.self).toBe(state);
+  expect(state.wrapper.child).toBe(state.child);
+  expect(state.wrapper.child.count).toBe(1);
   expect(Object.isFrozen(state.wrapper)).toBe(true);
+});
+
+test('production freezes fresh rows without first scanning them for drafts', () => {
+  let scans = 0;
+  const row = new Proxy(
+    { nested: { count: 1 } },
+    {
+      ownKeys(target) {
+        // Object.freeze prevents extensions before enumerating the keys.
+        if (Object.isExtensible(target)) scans++;
+        return Reflect.ownKeys(target);
+      },
+    }
+  );
+  const rows = [row];
+  const base = { rows: [] as typeof rows };
+  const [state, patches, inverse] = mutative.create(
+    base,
+    (draft) => {
+      draft.rows = rows;
+    },
+    { enableAutoFreeze: true, enablePatches: true }
+  );
+  expect(scans).toBe(0);
+  expect(state.rows).toBe(rows);
+  expect(patches[0].value).toBe(rows);
+  expect(inverse[0].value).toBe(base.rows);
+  for (const value of [state, rows, row, row.nested])
+    expect(Object.isFrozen(value)).toBe(true);
 });
 
 test('a caught rejection leaves the outer producer free to freeze and emit patches', async () => {
@@ -1203,4 +1237,24 @@ test('production only searches assigned data while another draft can be present'
     })
   ).rejects.toThrow('reject');
   expect(assign(data).wrapper.nested[0]).toBe(data);
+});
+
+test('independently loaded copies resolve drafts held by the other producer', async () => {
+  vi.resetModules();
+  const other = await import('../src');
+  expect(other.create).not.toBe(mutative.create);
+  for (const enableAutoFreeze of [false, true]) {
+    const [outer, finish] = other.create({ count: 0 });
+    const state = mutative.create(
+      { rows: [] as { count: number }[] },
+      (draft) => {
+        draft.rows = [outer];
+      },
+      { enableAutoFreeze }
+    );
+    outer.count++;
+    const result = finish();
+    expect(state.rows[0]).toBe(result);
+    expect(state.rows[0].count).toBe(1);
+  }
 });

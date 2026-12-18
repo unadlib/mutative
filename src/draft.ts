@@ -32,7 +32,7 @@ import {
   latest,
   markChanged,
   prepareCopy,
-  registerDraft,
+  liveDrafts,
   revokeProxy,
   markFinalization,
   finalizeNode,
@@ -378,7 +378,8 @@ export function createDraft<T extends object>(
     type === DraftType.Array
       ? Proxy.revocable<any>([proxyDraft], arrayHandler)
       : Proxy.revocable<any>(proxyDraft, objectHandler);
-  registerDraft(finalities, revoke);
+  liveDrafts().count++;
+  finalities.revoke.push(revoke);
   proxyDraft.proxy = proxy;
   finalities.draft.push(proxyDraft);
   return proxy;
@@ -428,7 +429,7 @@ export function finalizeDraft<T>(
   hasReturnedValue?: boolean,
   returnedValue?: any
 ): any {
-  if (__DEV__ && proxyDraft?.options.strict && !unchangedDraftsWarned) {
+  if (__DEV__ && proxyDraft && options.strict && !unchangedDraftsWarned) {
     warnUnchangedDrafts(finalities);
   }
   const original = proxyDraft ? proxyDraft.original : result;
@@ -438,11 +439,16 @@ export function finalizeDraft<T>(
   if (proxyDraft && proxyDraft.operated && !hasReturnedValue) {
     const list = finalities.draft;
     if (!__DEV__ && finalities.canAutoFreeze) changes = [];
-    while (list.length > 0) {
+    while (list.length) {
       const entry = list.pop()!;
       if (typeof entry === 'function') {
-        direct = false;
-        entry();
+        // Search assignments at finalization, since a draft may have been
+        // added after the assignment. A lone root could only form a cycle,
+        // so resolve it for the development auto-freeze diagnostic.
+        if (liveDrafts().count > 1 || (__DEV__ && finalities.canAutoFreeze)) {
+          direct = false;
+          entry();
+        }
       } else {
         const attached = finalizeNode(entry, generatePatches);
         if (changes && entry.operated) {
@@ -481,13 +487,11 @@ export function finalizeDraft<T>(
     if (changes) freezeChanges(state, changes, direct);
     else deepFreeze(state);
   }
-  if (!options.enablePatches) {
+  if (!patches) {
     return state;
   }
   if (!hasReturnedValue) return [state, patches, inversePatches];
-  const pathAsArray =
-    typeof options.enablePatches !== 'object' ||
-    options.enablePatches.pathAsArray !== false;
+  const { pathAsArray = true } = options.enablePatches;
   const replacement = (value: unknown) => [
     valuePatch(REPLACE, pathAsArray ? [] : '', value),
   ];

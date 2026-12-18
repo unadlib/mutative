@@ -9,7 +9,6 @@ import {
   isObject,
   isDraftable,
   iterateSet,
-  hasOtherDrafts,
   set,
 } from './draft';
 import { dataValues, forEach } from './forEach';
@@ -33,37 +32,34 @@ function handleValue(
   options?: ProxyDraft['options']
 ) {
   if (options) {
-    const seen = finalities.handledSet;
+    const seen = (finalities.handledSet ||= new Set());
     if (
-      (seen && seen.has(target)) ||
+      seen.has(target) ||
       Object.isFrozen(target) ||
       !isDraftable(target, options)
     )
       return;
-    if (seen) seen.add(target);
+    seen.add(target);
   }
   let setMap: Map<any, any> | undefined;
   let owners: Set<Finalities> | undefined;
   const visit = (key: PropertyKey, value: any) => {
     if (!isObject(value)) return;
     const draft = options ? getProxyDraft(value) : safeGetProxyDraft(value);
-    if (options) {
-      finalities.handledSet ||= new Set([target]);
-      if (!draft) return handleValue(value, finalities, options);
-      const owner = draft.finalities;
-      if (owner !== finalities && !(owners ||= new Set()).has(owner)) {
-        // Resolve all slots of this owner in one pass when it finishes.
-        // This preserves later writes and rebuilds a Set only once per owner.
-        owners.add(owner);
-        externalWrites(owner, finalities).push(() =>
-          handleValue(target, owner)
-        );
-      }
+    if (!draft) {
+      if (options) handleValue(value, finalities, options);
+      return;
     }
-    if (draft && draft.finalities === finalities) {
+    const owner = draft.finalities;
+    if (owner === finalities) {
       const updated = finalValue(draft);
       if (target instanceof Set) (setMap ||= new Map()).set(key, updated);
       else set(target, key, updated);
+    } else if (options && !(owners ||= new Set()).has(owner)) {
+      // Resolve all slots of this owner in one pass when it finishes.
+      // This preserves later writes and rebuilds a Set only once per owner.
+      owners.add(owner);
+      externalWrites(owner, finalities).push(() => handleValue(target, owner));
     }
   };
   // A lone root used to skip the walk. Keep getters out of that path,
@@ -161,13 +157,14 @@ function externalWrites(owner: Finalities, receiver: Finalities) {
 export function markFinalization(target: ProxyDraft, key: any, value: any) {
   if (!isObject(value)) return;
   const proxyDraft = getProxyDraft(value);
+  const copy = target.setMap || target.copy;
+  const { finalities, options } = target;
   if (proxyDraft) {
-    const foreign = proxyDraft.finalities !== target.finalities;
+    const foreign = proxyDraft.finalities !== finalities;
     const writes = foreign
-      ? externalWrites(proxyDraft.finalities, target.finalities)
+      ? externalWrites(proxyDraft.finalities, finalities)
       : (proxyDraft.callbacks ||= []);
     writes.push(() => {
-      const copy = target.setMap || target.copy;
       if (get(copy, key) === value) {
         // Drafts are finalized in reverse order of creation, so a target
         // created before this draft generates its patches after this callback
@@ -178,16 +175,10 @@ export function markFinalization(target: ProxyDraft, key: any, value: any) {
         set(copy, key, finalValue(proxyDraft));
       }
     });
-  } else if (!Object.isFrozen(value) && isDraftable(value, target.options)) {
-    // !case: assign the non-draft value
-    target.finalities.draft.push(() => {
-      // The only live draft would introduce an unsupported cycle. Keep the
-      // walk for development diagnostics and before freezing the result.
-      if (!__DEV__ && !hasOtherDrafts() && !target.options.enableAutoFreeze)
-        return;
-      const copy = target.setMap || target.copy;
-      if (copy && target.assignedMap!.get(key) && get(copy, key) === value) {
-        handleValue(value, target.finalities, target.options);
+  } else if (!Object.isFrozen(value)) {
+    finalities.draft.push(() => {
+      if (target.assignedMap!.get(key) && get(copy, key) === value) {
+        handleValue(value, finalities, options);
       }
     });
   }

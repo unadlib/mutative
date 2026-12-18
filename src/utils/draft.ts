@@ -190,24 +190,30 @@ export function set(target: any, key: PropertyKey, value: any) {
 
 export const isEqual = Object.is;
 
-// Count live drafts without retaining them. This also covers manual drafts
-// and overlapping async recipes, which can outlive the current call stack.
-let liveDrafts = 0;
-
-export function hasOtherDrafts() {
-  return liveDrafts > 1;
-}
-
-export function registerDraft(finalities: Finalities, revoke: () => void) {
-  liveDrafts++;
-  finalities.revoke.push(revoke);
+// Like the draft marker, the count must be shared by independent bundles.
+// Count proxies, without retaining them, until manual or async producers end.
+let counter: { count: number };
+export function liveDrafts() {
+  if (!counter) {
+    const key = Symbol.for('__MUTATIVE_DRAFTS__');
+    try {
+      const scope = globalThis as typeof globalThis & { [key]: typeof counter };
+      counter =
+        scope[key] ||
+        Object.defineProperty(scope, key, { value: { count: 0 } })[key];
+    } catch {
+      // Without an extensible global, always search assignments for drafts.
+      counter = { count: Infinity };
+    }
+  }
+  return counter;
 }
 
 // Revokes every draft of a producer without reading any of them.
 export function revokeProxy(finalities: Finalities) {
-  const revoke = finalities.revoke;
-  liveDrafts -= revoke.length;
-  while (revoke.length > 0) revoke.pop()!();
+  const { revoke } = finalities;
+  liveDrafts().count -= revoke.length;
+  while (revoke.length) revoke.pop()!();
 }
 
 export function unescapePath(path: string | (string | number)[]) {

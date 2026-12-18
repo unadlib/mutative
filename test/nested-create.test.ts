@@ -195,6 +195,23 @@ test.each(['wrapper', 'Set draft'])(
 );
 
 describe('drafts inside a newly assigned wrapper', () => {
+  test('a lone root leaves fresh data untouched without auto-freeze', () => {
+    const row = new Proxy(
+      {},
+      {
+        ownKeys() {
+          throw new Error('unexpected traversal');
+        },
+      }
+    );
+    const rows = [row];
+    const next = create({ rows: [] as object[] }, (draft) => {
+      draft.rows = rows;
+    });
+    expect(next.rows).toBe(rows);
+    expect(Object.isFrozen(row)).toBe(false);
+  });
+
   test('the initial walk propagates errors reading a draft marker', () => {
     const error = new Error('symbol access denied');
     const item = new Proxy(
@@ -207,8 +224,8 @@ describe('drafts inside a newly assigned wrapper', () => {
       }
     );
     expect(() =>
-      create({ refs: [] as object[] }, (draft) => {
-        draft.refs = [item];
+      create({ child: {}, refs: [] as object[] }, (draft) => {
+        draft.refs = [draft.child, item];
       })
     ).toThrow(error);
   });
@@ -246,8 +263,9 @@ describe('drafts inside a newly assigned wrapper', () => {
     }
   );
 
-  test('the only draft can occur inside a data property without reading getters', () => {
+  test('resolves an outer draft inside a data property without reading getters', () => {
     const key = Symbol('ref');
+    const [outer, finish] = create({ count: 0 });
     const state = create({ wrapper: null as any }, (draft) => {
       draft.wrapper = Object.defineProperty(
         {
@@ -256,10 +274,12 @@ describe('drafts inside a newly assigned wrapper', () => {
           },
         },
         key,
-        { value: [{ ref: draft }] }
+        { value: [{ ref: outer }] }
       );
     });
-    expect(state.wrapper[key][0].ref).toBe(state);
+    outer.count++;
+    const result = finish();
+    expect(state.wrapper[key][0].ref).toBe(result);
   });
 
   test('auto-freeze diagnoses a wrapped root like a direct circular reference', () => {
