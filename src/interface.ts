@@ -59,7 +59,7 @@ export interface Finalities {
   revoke: (() => void)[];
   // References to this producer's drafts held by other producers.
   external?: (() => void)[];
-  handledSet: Set<any> | undefined;
+  handledSet?: Set<any>;
   patches: Patches | undefined;
   inversePatches: Patches | undefined;
   // Whether the producer runs a recipe inside `create`, which then sees it end

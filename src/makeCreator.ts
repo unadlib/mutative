@@ -17,7 +17,6 @@ import {
   isObject,
   isDraftable,
   isMarkedMutable,
-  isEqual,
   revokeProxy,
 } from './utils';
 import { current, handleReturnValue } from './current';
@@ -234,20 +233,6 @@ function normalizeOptions(options: any): Options<any, any> {
   };
 }
 
-function createFinalities(options: Options<any, any>): Finalities {
-  const enablePatches = !!options.enablePatches;
-  return {
-    draft: [],
-    revoke: [],
-    handledSet: undefined,
-    patches: enablePatches ? [] : undefined,
-    inversePatches: enablePatches ? [] : undefined,
-    scoped: true,
-    mutated: false,
-    canAutoFreeze: !!options.enableAutoFreeze,
-  };
-}
-
 // A failed producer revokes its drafts, without reading the root draft,
 // which finalization may already have revoked, and releases the array
 // method cache, which must not keep it alive.
@@ -265,38 +250,24 @@ function finalizeReturnValue(
   options: Options<any, any>
 ) {
   try {
-    if (value === undefined || (proxyDraft !== null && value === draft)) {
-      return finalizeDraft(draft, proxyDraft, finalities, options);
-    }
-    const returnedProxyDraft = getProxyDraft(value);
-    let returned = value;
-    if (!returnedProxyDraft) {
-      if (!isEqual(value, draft) && finalities.mutated) {
-        die(ErrorCode.MutateAndReturn);
-      }
-      const rawReturnValue = value?.[RAW_RETURN_SYMBOL] as [any] | undefined;
-      if (rawReturnValue) {
-        // In strict mode, drafts in the value, the value itself included,
-        // are replaced before it is read.
-        if (options.strict && isObject(value)) {
-          handleReturnValue(proxyDraft, value, true);
-        }
-        returned = rawReturnValue[0];
-      } else if (isObject(value)) {
-        handleReturnValue(proxyDraft, value);
-      }
-    } else {
-      if (
-        finalities === returnedProxyDraft.finalities &&
-        returnedProxyDraft.operated
-      ) {
+    const replaced = value !== undefined && (!proxyDraft || value !== draft);
+    if (replaced) {
+      const returned = getProxyDraft(value);
+      const own = returned && returned.finalities === finalities;
+      if (own && returned.operated)
         die(ErrorCode.CannotReturnModifiedChildDraft);
-      }
-      if (finalities.mutated) {
-        die(ErrorCode.MutateAndReturn);
-      }
-      if (finalities === returnedProxyDraft.finalities) {
-        returned = current(value);
+      // Only a draft can record mutations. Returning the draft itself
+      // keeps those changes, while any replacement conflicts with them.
+      if (finalities.mutated) die(ErrorCode.MutateAndReturn);
+      if (own) {
+        value = current(value);
+      } else if (!returned && isObject(value)) {
+        const raw = (value as { [RAW_RETURN_SYMBOL]?: [unknown] })[
+          RAW_RETURN_SYMBOL
+        ];
+        // Strict mode resolves drafts in the wrapper before reading its value.
+        if (!raw || options.strict) handleReturnValue(proxyDraft, value, !!raw);
+        if (raw) value = raw[0];
       }
     }
     return finalizeDraft(
@@ -304,8 +275,8 @@ function finalizeReturnValue(
       proxyDraft,
       finalities,
       options,
-      true,
-      returned
+      replaced,
+      value
     );
   } catch (error) {
     return failProducer(finalities, error);
@@ -367,12 +338,19 @@ export const makeCreator: MakeCreator = (arg) => {
     }
     const state = draftBase ? current(base) : base;
     const draftable = isDraftable(state, _options);
-    if (!draftable) {
-      if (!hasMutate || isObject(state)) {
-        die(ErrorCode.InvalidBaseState);
-      }
+    if (!draftable && (!hasMutate || isObject(state))) {
+      die(ErrorCode.InvalidBaseState);
     }
-    const finalities = createFinalities(_options);
+    const { enablePatches } = _options;
+    const finalities: Finalities = {
+      draft: [],
+      revoke: [],
+      patches: enablePatches ? [] : undefined,
+      inversePatches: enablePatches ? [] : undefined,
+      scoped: hasMutate,
+      mutated: false,
+      canAutoFreeze: _options.enableAutoFreeze,
+    };
     const isMutable = !draftable || isMarkedMutable(_options, state);
     const draft = isMutable
       ? state
@@ -381,7 +359,6 @@ export const makeCreator: MakeCreator = (arg) => {
       ? null
       : (finalities.draft[0] as ProxyDraft);
     if (!hasMutate) {
-      finalities.scoped = false;
       return [
         draft,
         () => finalizeDraft(draft, getProxyDraft(draft), finalities, _options),
