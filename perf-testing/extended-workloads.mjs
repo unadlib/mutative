@@ -84,6 +84,7 @@ export function createExtendedScenarios(config) {
     return { entities, stable: stable() };
   };
   const rowsState = () => ({ rows: range(size).map(row), stable: stable() });
+  const emptyRows = () => ({ rows: [], stable: stable() });
   const entry = (name, createBase, steps, options = {}) => ({
     name,
     createBase,
@@ -237,6 +238,14 @@ export function createExtendedScenarios(config) {
         value: row(size - 1 - index),
       }))
     ),
+    // Assign at the root without reading a child draft. The prepared payload
+    // is frozen with the fixture. The fresh one must be new on every call.
+    entry('assign-prepared', emptyRows, [
+      { type: 'bench/assign-prepared', payload: range(size).map(row) },
+    ]),
+    entry('assign-fresh', emptyRows, [
+      { type: 'bench/assign-fresh', payload: range(size).map(row) },
+    ]),
     // Both libraries search a returned value for drafts; rawReturn() tells
     // Mutative that it holds none. Immer has no equivalent.
     entry('return-replace', rowsState, [
@@ -384,6 +393,12 @@ export function applyExtendedRecipe(
     case 'bench/push-and-insert':
       draft.largeArray.push(action.payload);
       draft.largeObject1[action.key] = { id: action.index };
+      break;
+    case 'bench/assign-prepared':
+      draft.rows = action.payload;
+      break;
+    case 'bench/assign-fresh':
+      draft.rows = freshRows(action.payload);
       break;
     case 'bench/return-replace':
       return { ...state, rows: action.payload };
@@ -541,9 +556,11 @@ export function reduceExtended(state, action) {
         (result, patch) => applyPatchImmutably(result, patch, 0),
         state
       );
+    case 'bench/assign-prepared':
     case 'bench/return-replace':
     case 'bench/return-replace-raw':
       return { ...state, rows: action.payload };
+    case 'bench/assign-fresh':
     case 'bench/return-fresh':
     case 'bench/return-fresh-raw':
       return { ...state, rows: freshRows(action.payload) };

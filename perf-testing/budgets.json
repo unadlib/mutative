@@ -73,6 +73,7 @@
         "apply-update-10pct",
         "apply-array-ops",
         "apply-reverse",
+        "assign-fresh",
         "return-replace",
         "return-replace-raw",
         "return-filter",

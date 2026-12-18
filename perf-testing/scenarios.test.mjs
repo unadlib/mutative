@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { applyExtendedRecipe } from './extended-workloads.mjs';
 import { isFrozenValue } from './graph.mjs';
 import {
   createScenarios,
@@ -89,4 +90,30 @@ test('prepared scenarios own fresh fixtures, frozen only on request', () => {
   assert.equal(isFrozenValue(unfrozen.base.map), false);
   assert.equal(Object.isFrozen(unfrozen.steps[0]), false);
   assert.equal(unfrozen.base.map.size, DEFAULT_CONFIG.arraySize);
+});
+
+test('root assignments distinguish fresh rows from the prepared payload on every call', () => {
+  for (const name of ['assign-fresh', 'assign-prepared']) {
+    const {
+      steps: [action],
+    } = prepareScenario(DEFAULT_CONFIG, name, true);
+    const assign = () => {
+      const draft = {};
+      applyExtendedRecipe(draft, action);
+      return draft.rows;
+    };
+    const first = assign();
+    const second = assign();
+    assert.deepEqual(second, action.payload);
+    if (name === 'assign-prepared') {
+      assert.equal(second, action.payload);
+      assert.equal(Object.isFrozen(second[0].nested), true);
+    } else {
+      assert.notEqual(second, first);
+      assert.notEqual(second[0], first[0]);
+      assert.notEqual(second[0].nested, first[0].nested);
+      for (const value of [second, second[0], second[0].nested])
+        assert.equal(Object.isFrozen(value), false);
+    }
+  }
 });
