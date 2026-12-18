@@ -9,7 +9,7 @@ description: 从 npm 安装 Mutative 或通过 CDN 加载，并了解支持的�
 npm install mutative
 ```
 
-Mutative 没有依赖。仅包含 `create` 的生产构建经 Brotli 压缩后约为 8.7 kB；包含 `create`、`apply`、`current` 和 `original` 时约为 9.8 kB。其中已包含补丁、`Map`、`Set` 和原生数组方法支持，无需插件。
+Mutative 没有依赖。使用 esbuild 构建浏览器生产包并经 Brotli 压缩后，仅导出 `create` 时约为 8.8 kB，同时导出 `create`、`apply`、`current` 和 `original` 时约为 9.8 kB。两种构建均支持补丁、`Map`、`Set` 和原生数组方法，无需插件。
 
 ```ts
 import { create } from 'mutative';

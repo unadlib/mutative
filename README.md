@@ -112,12 +112,12 @@ Immer's optional `enableArrayMethods()` plugin passes original elements to callb
 <details>
 <summary><strong>Bundle size compared with Immer</strong></summary>
 
-These browser bundles use the ESM entries of Immer 11.2.14 and Mutative 2.1.0 at [`f6dc0872`](https://github.com/unadlib/mutative/commit/f6dc0872e824d65b39d8d0ad86a585259817bc19). We re-exported the listed functions with esbuild 0.28.2 and `--bundle --minify --platform=browser --target=es2018 --format=esm --legal-comments=none`, set `process.env.NODE_ENV` to `production`, and measured the output with Node's default Brotli compression. The first row exports `create`, `apply`, `current` and `original` for Mutative. For Immer it exports `produce`, `applyPatches`, `current`, `original`, `enablePatches`, `enableMapSet` and `enableArrayMethods`.
+These browser bundles use the ESM entries of Immer 11.2.14 and Mutative 2.1.0 at [`05f26c25`](https://github.com/unadlib/mutative/commit/05f26c2532cd21a08e244b49755d6dddcbd56e6e). We re-exported the listed functions with esbuild 0.28.2 and `--bundle --minify --platform=browser --target=es2018 --format=esm --legal-comments=none`, set `process.env.NODE_ENV` to `production`, and measured the output with Node's default Brotli compression. The first row exports `create`, `apply`, `current` and `original` for Mutative. For Immer it exports `produce`, `applyPatches`, `current`, `original`, `enablePatches`, `enableMapSet` and `enableArrayMethods`.
 
 | Bundle                                      |  Immer | Mutative |
 | ------------------------------------------- | -----: | -------: |
 | With patches, `Map`/`Set` and array methods | 6.9 kB |   9.8 kB |
-| `produce` / `create` only                   | 4.1 kB |   8.7 kB |
+| `produce` / `create` only                   | 4.1 kB |   8.8 kB |
 
 Mutative's `create` includes patches, `Map`/`Set` support and native array methods. See the [array methods FAQ](#faqs) for the supported fast paths and the [Immer regression cases](./test/immer-array-methods.md) for the behavior of its array-method plugin.
 
@@ -168,7 +168,7 @@ CDN
 
 The package's other ESM files read `process.env.NODE_ENV`, which bundlers and Node.js provide; a browser without a bundler needs the production file above.
 
-Mutative has no dependencies. A production bundle of `create` alone is about 8.7 kB after Brotli compression, and one of `create`, `apply`, `current` and `original` about 9.8 kB, including patches, `Map` and `Set` support and native array methods, which need no plugins.
+Mutative has no dependencies. After Brotli compression, a production browser bundle built with esbuild is about 8.8 kB for `create` alone and 9.8 kB for `create`, `apply`, `current` and `original` together. Both bundles include patches, `Map` and `Set` support and native array methods without plugins.
 
 ## Usage
 
