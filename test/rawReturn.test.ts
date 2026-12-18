@@ -800,6 +800,33 @@ test('returned frozen values are kept and drafts outside them are replaced', () 
   expect(reads).toBe(1);
 });
 
+test('a frozen cycle in a returned value does not prevent resolving sibling drafts', () => {
+  const payload: Record<string, unknown> = {};
+  payload.self = payload;
+  Object.freeze(payload);
+  const base = { payload, item: { value: 1 } };
+  const state = create(base, (draft) => ({ payload, item: draft.item }), {
+    enableAutoFreeze: true,
+  });
+  expect(state.payload).toBe(payload);
+  expect(state.item).toBe(base.item);
+});
+
+test('development still detects a draft after a cycle below a frozen return value', () => {
+  expect(() =>
+    create(
+      { item: {} },
+      (draft) => {
+        const child: Record<string, unknown> = {};
+        child.self = child;
+        child.item = draft.item;
+        return Object.freeze({ item: child });
+      },
+      { enableAutoFreeze: true }
+    )
+  ).toThrow(/holds a draft in a frozen object or in a value it holds/);
+});
+
 test('development builds fail on drafts that frozen returned values hold', () => {
   const message = /holds a draft in a frozen object or in a value it holds/;
   const baseState = { a: { value: 1 }, held: {} as Record<string, unknown> };

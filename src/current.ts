@@ -49,6 +49,9 @@ export function handleReturnValue(
       if (!__DEV__) return;
       frozen = true;
     }
+    // A frozen subtree can contain a cycle even through an unfrozen child.
+    // Record each object before descending during this diagnostic walk.
+    if (__DEV__ && frozen) parents.add(target);
     // The values of the drafts that a Set holds, which replace them once its
     // items are searched, so that the Set is rebuilt only once.
     let values: Map<any, any> | undefined;
@@ -83,8 +86,8 @@ export function handleReturnValue(
         if (!parents.has(item)) replaceDrafts(item, frozen);
       }
     });
-    // Only completed subtrees can be skipped. Repeated draft references
-    // themselves still need to be replaced in every slot.
+    // For ordinary returns, remember completed branches. Repeated draft
+    // references themselves still need to be replaced in every slot.
     if (branching) parents.add(target);
     if (values) replaceSetItems(target as Set<any>, values);
   };
