@@ -2637,8 +2637,8 @@ packages:
       webpack:
         optional: true
 
-  semver@7.7.2:
-    resolution: {integrity: sha512-RF0Fw+rO5AMf9MAyaRXI4AV0Ulj5lMHqVxxdSgiVbixSCXoEmmX/jk0CuJw4+3SqroYO9VoUh+HcuJivvtJemA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -3065,7 +3065,7 @@ snapshots:
       commander: 10.0.1
       marked: 9.1.6
       marked-terminal: 7.3.0(marked@9.1.6)
-      semver: 7.7.2
+      semver: 7.8.6
 
   '@arethetypeswrong/core@0.18.5':
     dependencies:
@@ -3074,7 +3074,7 @@ snapshots:
       cjs-module-lexer: 1.4.3
       fflate: 0.8.3
       lru-cache: 11.1.0
-      semver: 7.7.2
+      semver: 7.8.6
       typescript: 5.6.1-rc
       validate-npm-package-name: 5.0.1
 
@@ -3764,7 +3764,7 @@ snapshots:
       '@types/semver': 7.5.8
       archy: 1.0.0
       jora: 1.0.0-beta.8
-      semver: 7.7.2
+      semver: 7.8.6
 
   '@statoscope/report-writer@5.28.1':
     dependencies:
@@ -5225,7 +5225,7 @@ snapshots:
     optionalDependencies:
       webpack: 5.112.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)
 
-  semver@7.7.2: {}
+  semver@7.8.6: {}
 
   signal-exit@3.0.7: {}
 
