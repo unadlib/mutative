@@ -1,6 +1,6 @@
 ---
 title: 性能
-description: 比较 Mutative 与 Immer 在 81 项选定基准工作负载和全部 101 项工作负载中的性能，并了解如何复现基准测试。
+description: 比较 Mutative 与 Immer 在 83 项选定基准工作负载和全部 103 项工作负载中的性能，并了解如何复现基准测试。
 ---
 
 import {
@@ -9,17 +9,19 @@ import {
   PerformanceOverview,
 } from '@/components/docs/performance-charts';
 
-在 81 项选定工作负载中，按 Immer 与 Mutative 的耗时比计算，配置相同时的几何平均值为 **3.5 倍**，各自使用默认配置时为 **5.25 倍**。在全部 101 项中，两者分别为 3.34 倍和 4.04 倍。
+在 83 项选定工作负载中，按 Immer 与 Mutative 的耗时比计算，配置相同时的几何平均值为 **3.3 倍**，各自使用默认配置时为 **4.78 倍**。在全部 103 项中，两者分别为 2.94 倍和 3.48 倍。
 
 ## 基准测试套件 [#benchmark-suite]
 
-[基准测试套件](https://github.com/unadlib/mutative/tree/main/perf-testing)测量 101 项工作负载，并通过手写 reducer 验证每个测量案例。[选定工作负载的对比](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads)取其中 81 项，排除排序、使用 `find` 或 `findIndex` 的更新函数，以及整体替换状态的场景。这些场景和开启 Immer 插件的测量见[完整结果](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results)。
+[基准测试套件](https://github.com/unadlib/mutative/tree/main/perf-testing)测量 103 项工作负载，并通过手写 reducer 验证每个测量案例。[选定工作负载的对比](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads)取其中 83 项，排除排序、使用 `find` 或 `findIndex` 的更新函数，以及整体替换状态的场景。这些场景和开启 Immer 插件的测量见[完整结果](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results)。
 
 ## Mutative 与 Immer 对比 [#mutative-vs-immer]
 
-测试使用 Mutative 2.1.0（[`f6dc0872`](https://github.com/unadlib/mutative/commit/f6dc0872e824d65b39d8d0ad86a585259817bc19)）和 Immer 11.2.14 的生产构建。主对比关闭 Immer 的 `enableArrayMethods()`。开启自动冻结的测试预先冻结输入和待插入的数据。默认配置下只有 Immer 开启自动冻结，两者均关闭补丁。
+测试使用 Mutative 2.1.0（[`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1)）和 Immer 11.2.26 的生产构建。主对比关闭 Immer 的 `enableArrayMethods()`。开启自动冻结的测试预先冻结输入和预先构建的载荷。默认配置下只有 Immer 开启自动冻结，两者均关闭补丁。
 
-全部 101 项工作负载在相同配置下共 624 组，Mutative 在 557 组中更快，57 组差距在 5% 以内，10 组更慢。各自使用默认配置时，Mutative 在 159 组中有 5 组更慢。例如，返回 10,000 行预先构建的数据时，Immer 跳过已冻结的数据，耗时 0.73 µs。Mutative 在未冻结的数据中搜索草稿，耗时 1.62 ms。确认返回值不含草稿时，可用 [`rawReturn()`](/zh/docs/api-reference/rawreturn#performance-compared-with-immer) 跳过搜索，耗时 0.20 µs。
+全部 103 项工作负载在相同配置下共 648 组，Mutative 在 450 组中更快，109 组差距在 5% 以内，89 组更慢。各自使用默认配置时，Mutative 在 165 组中有 16 组更慢。例如，返回 10,000 行预先构建的数据时，Immer 跳过已冻结的数据，耗时 0.35 µs。Mutative 在未冻结的数据中搜索草稿，耗时 1.55 ms。确认返回值不含草稿时，可用 [`rawReturn()`](/zh/docs/api-reference/rawreturn#performance-compared-with-immer) 跳过搜索，耗时 0.19 µs。
+
+在相同配置的 44 组读取测试中，27 组差距在 5% 以内，17 组 Immer 更快。Mutative 的优势在大数组元素移动中最明显。
 
 <PerformanceOverview />
 
@@ -27,38 +29,40 @@ import {
 
 | 工作负载 | 行数 | Mutative | Immer | Immer，自动冻结 | 手写实现 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 更新小对象的一个字段 | — | 0.49 | 0.61 | 0.91 | 0.03 |
-| 200 次 RTK Query 风格更新 | — | 1,107 | 1,199 | 1,528 | 390 |
-| 按索引读取每一行 | 10,000 | 6,037 | 12,140 | 12,304 | 77.0 |
-| 删除第一行 | 10,000 | 8.00 | 9,108 | 9,976 | 1.68 |
-| 更新每一行 | 10,000 | 8,411 | 9,875 | 13,273 | 241 |
-| 更新 10,000 条记录中的一条 | 10,000 | 1,360 | 2,498 | 2,643 | 2,464 |
-| 向含 1,000 个属性的对象插入属性 | — | 57.6 | 178 | 182 | 145 |
-| 更新 Map 中的值 | 10,000 | 616 | 620 | 622 | 612 |
-| 向 Set 添加一个数字 | 10,000 | 50.3 | 1,065 | 1,119 | 84.6 |
-| 更新类实例 | 10,000 | 3.36 | 3.40 | 4.06 | 1.78 |
-| 更新十层嵌套的值 | — | 2.73 | 4.37 | 5.80 | 0.81 |
-| 对 10% 的行应用补丁 | 10,000 | 816 | 1,141 | 1,452 | — |
-| 返回 `draft.filter()` | 10,000 | 3,168 | 3,149 | 3,391 | 85.2 |
+| 更新小对象的一个字段 | — | 0.47 | 0.56 | 0.82 | 0.02 |
+| 200 次 RTK Query 风格更新 | — | 997 | 1,045 | 1,274 | 362 |
+| 按索引读取每一行 | 10,000 | 4,940 | 5,055 | 5,166 | 50.4 |
+| 删除第一行 | 10,000 | 7.33 | 6,629 | 6,886 | 1.47 |
+| 更新每一行 | 10,000 | 6,767 | 7,939 | 10,995 | 207 |
+| 更新 10,000 条记录中的一条 | 10,000 | 1,191 | 2,182 | 2,314 | 2,178 |
+| 向含 1,000 个属性的对象插入属性 | — | 52.0 | 156 | 160 | 131 |
+| 更新 Map 中的值 | 10,000 | 542 | 542 | 548 | 540 |
+| 向 Set 添加一个数字 | 10,000 | 35.5 | 928 | 993 | 68.2 |
+| 更新类实例 | 10,000 | 3.02 | 2.87 | 3.42 | 1.50 |
+| 更新十层嵌套的值 | — | 2.65 | 4.00 | 5.35 | 0.76 |
+| 对 10% 的行应用补丁 | 10,000 | 757 | 991 | 1,249 | — |
+| 赋入预先构建的数组 | 10,000 | 0.31 | 0.35 | 0.55 | 0.02 |
+| 新建并赋入数组 | 10,000 | 220 | 219 | 2,278 | 189 |
+| 返回 `draft.filter()` | 10,000 | 2,898 | 2,392 | 2,544 | 79.9 |
 
 ## 大数组 [#large-arrays]
 
-在 1,000 行和 10,000 行的选定工作负载中，配置相同的测试共 184 组，Mutative 在 167 组中更快，16 组差距在 5% 以内，1 组更慢。Immer 与 Mutative 耗时比的几何平均值为 4.87 倍。
+在 1,000 行和 10,000 行的选定工作负载中，配置相同的测试共 200 组，Mutative 在 151 组中更快，30 组差距在 5% 以内，19 组更慢。Immer 与 Mutative 耗时比的几何平均值为 4.45 倍。
 
 <ArrayScalingChart />
 
 | 自动冻结 | 补丁 | 选定场景，1,000 行 | 选定场景，10,000 行 | 元素移动，1,000 行 | 元素移动，10,000 行 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 关闭 | 关闭 | 6.5x | 7.9x | 171x | 427x |
-| 关闭 | 开启 | 2.9x | 3.0x | 6.1x | 7.5x |
-| 开启 | 关闭 | 7.3x | 9.0x | 230x | 702x |
-| 开启 | 开启 | 3.1x | 3.0x | 6.6x | 7.8x |
+| 关闭 | 关闭 | 5.4x | 6.1x | 173x | 360x |
+| 关闭 | 开启 | 3.1x | 3.0x | 15.7x | 18.9x |
+| 开启 | 关闭 | 6.1x | 6.9x | 232x | 600x |
+| 开启 | 开启 | 3.4x | 3.1x | 16.8x | 19.7x |
 
-表中单独列出了 `shift`、`unshift`、`splice` 插入和 `reverse` 的结果。Mutative 在副本上执行原生数组方法。关闭插件后，Immer 通过草稿代理逐个移动元素。在 10,000 行的数组中删除第一行，关闭自动冻结和补丁后，Mutative 耗时 8.00 µs，Immer 耗时 9,108 µs。只开启自动冻结时，分别耗时 3.29 µs 和 9,976 µs。详见[各场景的结果](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#large-arrays)。
+表中单独列出了 `shift`、`unshift`、`splice` 插入和 `reverse` 的结果。Mutative 在副本上执行原生数组方法。关闭插件后，Immer 通过草稿代理逐个移动元素。在 10,000 行的数组中删除第一行，关闭自动冻结和补丁后，Mutative 耗时 7.33 µs，Immer 耗时 6,629 µs。只开启自动冻结时，分别耗时 2.83 µs 和 6,886 µs。详见[各场景的结果](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#large-arrays)。
 
 ## 开启补丁 [#with-patches]
 
-开启补丁、关闭自动冻结时，选定工作负载共 120 组，Mutative 在 116 组中更快，其余 4 组差距在 5% 以内。Immer 与 Mutative 耗时比的几何平均值为 2.70 倍。在 10,000 行的测试中追加一行并插入一个属性，开启补丁时 Mutative 耗时 71.6 µs，关闭时为 71.3 µs。删除第一行则会产生 10,000 个正向补丁和 10,000 个逆向补丁。
+开启补丁、关闭自动冻结时，选定工作负载共 126 组，Mutative 在 100 组中更快，16 组差距在 5% 以内，10 组更慢。Immer 与 Mutative 耗时比的几何平均值为 2.72 倍。在 10,000 行的测试中追加一行并插入一个属性，开启补丁时 Mutative 耗时 60.7 µs，关闭时为 61.2 µs。删除第一行则会产生 10,000 个正向补丁和 10,000 个逆向补丁。
 
 下表单位为单次工作负载的微秒数，开启补丁、关闭自动冻结。
 
@@ -66,24 +70,24 @@ import {
 
 | 工作负载 | 行数 | Mutative | Immer | Mutative 1.3.0 |
 | --- | ---: | ---: | ---: | ---: |
-| 追加一行并插入一个属性 | 10,000 | 71.6 | 415 | 240 |
-| 200 次 RTK Query 风格更新 | — | 1,268 | 1,584 | 2,407 |
-| 用 `splice` 删除第一行 | 100 | 11.8 | 75.7 | 3,418 |
-| 在中间插入一行 | 100 | 8.47 | 42.1 | 1,297 |
-| 用 `shift` 删除第一行 | 10,000 | 1,319 | 9,681 | 296,350 |
-| 反转行顺序 | 10,000 | 1,210 | 11,703 | 313,999 |
-| 更新每一行 | 10,000 | 10,636 | 19,844 | 23,491 |
-| 更新 10,000 条记录中的一条 | 10,000 | 1,356 | 2,514 | 1,392 |
+| 追加一行并插入一个属性 | 10,000 | 60.7 | 173 | 220 |
+| 200 次 RTK Query 风格更新 | — | 1,119 | 1,316 | 2,179 |
+| 用 `splice` 删除第一行 | 100 | 4.71 | 68.7 | 3,012 |
+| 在中间插入一行 | 100 | 4.40 | 35.9 | 1,202 |
+| 用 `shift` 删除第一行 | 10,000 | 382 | 7,723 | 276,615 |
+| 反转行顺序 | 10,000 | 387 | 8,460 | 276,376 |
+| 更新每一行 | 10,000 | 8,860 | 14,160 | 23,072 |
+| 更新 10,000 条记录中的一条 | 10,000 | 1,185 | 2,188 | 1,234 |
 
 ## Immer 的数组方法插件 [#immer-array-methods-plugin]
 
-单独开启 Immer 的 `enableArrayMethods()` 插件后，Immer 在 328 组中有 111 组更快。Immer 与 Mutative 耗时比的几何平均值为 1.06 倍。对 100 行嵌套数据排序，Immer 耗时 6.96 µs，Mutative 耗时 100 µs。插件将原始元素传给断言函数和比较函数。
+单独开启 Immer 的 `enableArrayMethods()` 插件后，Immer 在 328 组中有 141 组更快。Immer 与 Mutative 耗时比的几何平均值为 1.46 倍。关闭自动冻结和补丁时，对 100 行嵌套数据排序，Immer 耗时 6.43 µs，Mutative 耗时 95.0 µs。
 
-该插件也可能从 `shift`、`pop` 和 `splice` 返回原始对象。修改这些对象可能改变之前的状态，对冻结对象执行写入则可能抛错。[插件基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods)中的更新函数只读取回调参数。写入时的行为见[正确性审计](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)。
+插件会将原始元素传给优化过的谓词和比较函数。[插件基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods)中的更新函数只读取回调参数。Immer 11.2.26 已通过修改移出元素和重排嵌套草稿的[回归测试](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md)。
 
 ## Mutative 与手写 reducer 对比 [#mutative-vs-hand-written-reducers]
 
-手写 reducer 在 154 组中有 131 组更快。复制成本取决于数据结构。向含 10,000 个数字的 Set 添加一个数字时，Mutative 耗时 50.3 µs，手写 reducer 耗时 84.6 µs。只更新小对象的一个字段时，两者分别耗时 0.49 µs 和 0.03 µs。
+手写 reducer 在 160 组中有 136 组更快。复制成本取决于数据结构。向含 10,000 个数字的 Set 添加一个数字时，Mutative 耗时 35.5 µs，手写 reducer 耗时 68.2 µs。只更新小对象的一个字段时，两者分别耗时 0.47 µs 和 0.02 µs。
 
 如果代码反复复制同一结构，展开语法也会变慢。无论更新函数修改多少次，Mutative 每次更新最多复制每个对象一次。
 
@@ -96,7 +100,7 @@ import {
 ```sh
 pnpm install --frozen-lockfile
 pnpm benchmark:immer:check
-pnpm benchmark:immer
+pnpm benchmark:immer --isolate --patches both
 ```
 
-[基准测试指南](https://github.com/unadlib/mutative/blob/main/perf-testing/README.md)介绍了工作负载、选项、内存测量和 CI 回归预算。
+[基准测试指南](https://github.com/unadlib/mutative/blob/main/perf-testing/README.md)介绍了工作负载、选项、内存测量和 CI 回归预算。 大规模、插件和内存测试的完整命令见[复现步骤](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#reproduce)。

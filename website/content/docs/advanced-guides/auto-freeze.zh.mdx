@@ -61,7 +61,7 @@ expect(() => {
 
 ## 成本与建议 [#cost-and-recommendation]
 
-复制宽对象或大数组、赋入新对象时，冻结会增加更新开销。[基准测试](/zh/docs/getting-started/performance)在开启自动冻结的测量中预先冻结基础状态和载荷，模拟对已冻结数据的持续更新。基准分别报告相同配置和各自默认配置的结果。Immer 默认开启自动冻结，Mutative 默认关闭。新建数据的冻结成本见[整体替换状态的测量](/zh/docs/api-reference/rawreturn#performance-compared-with-immer)。
+复制宽对象或大数组、赋入新对象时，冻结会增加更新开销。[基准测试](/zh/docs/getting-started/performance)在开启自动冻结的测量中预先冻结基础状态和预先构建的载荷，模拟对已冻结数据的持续更新。基准分别报告相同配置和各自默认配置的结果。Immer 默认开启自动冻结，Mutative 默认关闭。新建数据的冻结成本见[整体替换状态的测量](/zh/docs/api-reference/rawreturn#performance-compared-with-immer)。 [根属性赋值测试](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#root-assignments)分别测量赋入预先构建的数组和在更新函数内创建数组的成本。
 
 生产环境中，首次修改已冻结的数组或对象时，Mutative 会检查自有属性中是否存在能产生新值的 getter。再次修改同一份冻结数据时，Mutative 可以复用检查结果，包括密集数组和只有可枚举数据属性的标记实例。如果应用每次更新都收到一份全新的快照，建议分别测量首次修改和重复修改的耗时。
 

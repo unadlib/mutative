@@ -182,6 +182,10 @@ describe('website/lib/benchmarks.ts', () => {
   test('holds the run and the speedups of the performance summary', async () => {
     const { allSpeedups, benchmarkRun, speedups } =
       await import('../website/lib/benchmarks');
+    const manifest = JSON.parse(read('package.json'));
+    expect(benchmarkRun.immer).toBe(manifest.devDependencies.immer);
+    const readme = section(read('README.md'), '## Performance');
+    expect(readme).toContain(`Immer ${benchmarkRun.immer}`);
     const scope = section(summary, '## Scope and method');
     expect(scope).toContain(`${benchmarkRun.machine},`);
     expect(scope).toContain(`Node ${benchmarkRun.node},`);
@@ -198,20 +202,32 @@ describe('website/lib/benchmarks.ts', () => {
       [`${all}, matched, all modes`, allSpeedups.matched],
       [`${all}, each library's defaults`, allSpeedups.defaults],
     ] as const) {
-      const row = results
-        .split('\n')
-        .find((line) => line.startsWith(`| ${settings} |`));
-      expect(
-        row
+      const counts = `${speedup.faster} / ${speedup.within} / ${speedup.slower} of ${speedup.cases}`;
+      expect(speedup.faster + speedup.within + speedup.slower).toBe(
+        speedup.cases
+      );
+      const label = settings.startsWith(all)
+        ? `All ${benchmarkRun.workloads}`
+        : `${benchmarkRun.selectedWorkloads} selected`;
+      const mode = settings.includes('defaults')
+        ? "each library's defaults"
+        : 'matched auto-freeze and patches';
+      for (const [table, key, unit] of [
+        [results, settings, '×'],
+        [readme, `${label}, ${mode}`, 'x'],
+      ]) {
+        const cells = table
+          .split('\n')
+          .find((line) => line.startsWith(`| ${key} `))
           ?.split('|')
           .slice(2, 5)
-          .map((cell) => cell.trim()),
-        settings
-      ).toEqual([
-        `${speedup.faster} / ${speedup.within} / ${speedup.slower} of ${speedup.cases}`,
-        `${speedup.factor}×`,
-        `${speedup.median}×`,
-      ]);
+          .map((cell) => cell.trim());
+        expect(cells, key).toEqual([
+          counts,
+          `${speedup.factor}${unit}`,
+          `${speedup.median}${unit}`,
+        ]);
+      }
     }
   });
 
@@ -255,6 +271,36 @@ describe('website/lib/benchmarks.ts', () => {
             workload.immerAutoFreeze,
           ],
         });
+      }
+    }
+  });
+
+  test('patch chart uses the patch-enabled rows in both tables', async () => {
+    const { patchWorkloads } = await import('../website/lib/benchmarks');
+    for (const path of [
+      'README.md',
+      'website/content/docs/getting-started/performance.mdx',
+    ]) {
+      const rows = read(path)
+        .split('\n')
+        .filter((line) => line.startsWith('|'))
+        .map((line) =>
+          line
+            .split('|')
+            .slice(1, -1)
+            .map((cell) => cell.trim())
+        )
+        .filter((row) => row.length === 5);
+      for (const workload of patchWorkloads) {
+        const row = rows.find(
+          ([label, size]) =>
+            label.replaceAll('`', '') === workload.name &&
+            size === workload.rows
+        );
+        expect(
+          row?.slice(2).map((cell) => Number(cell.replaceAll(',', ''))),
+          `${path}: ${workload.name}`
+        ).toEqual([workload.mutative, workload.immer, workload.mutativeV1]);
       }
     }
   });

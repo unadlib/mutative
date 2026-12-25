@@ -8,9 +8,9 @@
 export const benchmarkRun = {
   machine: 'Apple M1 Max',
   node: '24.16.0',
-  immer: '11.2.14',
-  workloads: 101,
-  selectedWorkloads: 81,
+  immer: '11.2.26',
+  workloads: 103,
+  selectedWorkloads: 83,
 };
 
 /**
@@ -20,50 +20,50 @@ export const benchmarkRun = {
 export const speedups = {
   /** Both libraries freezing or not, and both generating patches or not. */
   matched: {
-    factor: 3.5,
-    median: 1.93,
-    faster: 451,
-    within: 36,
-    slower: 9,
-    cases: 496,
+    factor: 3.3,
+    median: 1.52,
+    faster: 386,
+    within: 77,
+    slower: 57,
+    cases: 520,
   },
   /** Mutative without auto-freeze, and Immer with it, both without patches. */
   defaults: {
-    factor: 5.25,
-    median: 1.94,
-    faster: 123,
-    within: 2,
-    slower: 2,
-    cases: 127,
+    factor: 4.78,
+    median: 1.76,
+    faster: 114,
+    within: 10,
+    slower: 9,
+    cases: 133,
   },
 };
 
 /** The same figures over all workloads of the suite, omitting none. */
 export const allSpeedups = {
   matched: {
-    factor: 3.34,
-    median: 1.89,
-    faster: 557,
-    within: 57,
-    slower: 10,
-    cases: 624,
+    factor: 2.94,
+    median: 1.35,
+    faster: 450,
+    within: 109,
+    slower: 89,
+    cases: 648,
   },
   defaults: {
-    factor: 4.04,
-    median: 1.85,
-    faster: 148,
-    within: 6,
-    slower: 5,
-    cases: 159,
+    factor: 3.48,
+    median: 1.66,
+    faster: 131,
+    within: 18,
+    slower: 16,
+    cases: 165,
   },
 };
 
 /** Rounded geometric means from the performance page's large-array table. */
 export const arraySpeedups = [
-  { freeze: false, patches: false, selected: [6.5, 7.9], moves: [171, 427] },
-  { freeze: false, patches: true, selected: [2.9, 3.0], moves: [6.1, 7.5] },
-  { freeze: true, patches: false, selected: [7.3, 9.0], moves: [230, 702] },
-  { freeze: true, patches: true, selected: [3.1, 3.0], moves: [6.6, 7.8] },
+  { freeze: false, patches: false, selected: [5.4, 6.1], moves: [173, 360] },
+  { freeze: false, patches: true, selected: [3.1, 3.0], moves: [15.7, 18.9] },
+  { freeze: true, patches: false, selected: [6.1, 6.9], moves: [232, 600] },
+  { freeze: true, patches: true, selected: [3.4, 3.1], moves: [16.8, 19.7] },
 ] as const;
 
 /** Selected rows of the performance page's patches-on, freeze-off table, in µs. */
@@ -71,30 +71,30 @@ export const patchWorkloads = [
   {
     name: 'Push a row and insert a property',
     rows: '10,000',
-    mutative: 71.6,
-    immer: 415,
-    mutativeV1: 240,
+    mutative: 60.7,
+    immer: 173,
+    mutativeV1: 220,
   },
   {
     name: 'Remove the first row with shift',
     rows: '10,000',
-    mutative: 1319,
-    immer: 9681,
-    mutativeV1: 296350,
+    mutative: 382,
+    immer: 7723,
+    mutativeV1: 276615,
   },
   {
     name: 'Update every row',
     rows: '10,000',
-    mutative: 10636,
-    immer: 19844,
-    mutativeV1: 23491,
+    mutative: 8860,
+    immer: 14160,
+    mutativeV1: 23072,
   },
   {
     name: 'Update one of 10,000 records',
     rows: '10,000',
-    mutative: 1356,
-    immer: 2514,
-    mutativeV1: 1392,
+    mutative: 1185,
+    immer: 2188,
+    mutativeV1: 1234,
   },
 ] as const;
 
@@ -123,32 +123,32 @@ export const chartWorkloads: ChartWorkload[] = [
     name: '200 RTK Query-style updates',
     rows: '—',
     detail: '100 pending and 100 resolved requests',
-    mutative: '1,107',
-    immer: '1,199',
-    immerAutoFreeze: '1,528',
+    mutative: '997',
+    immer: '1,045',
+    immerAutoFreeze: '1,274',
   },
   {
     name: 'Update one field of a small object',
     rows: '—',
     detail: 'A tiny plain object',
-    mutative: '0.49',
-    immer: '0.61',
-    immerAutoFreeze: '0.91',
+    mutative: '0.47',
+    immer: '0.56',
+    immerAutoFreeze: '0.82',
   },
   {
     name: 'Add a number to a Set',
     rows: '10,000',
     detail: 'A Set of 10,000 numbers',
-    mutative: '50.3',
-    immer: '1,065',
-    immerAutoFreeze: '1,119',
+    mutative: '35.5',
+    immer: '928',
+    immerAutoFreeze: '993',
   },
   {
     name: 'Remove the first row',
     rows: '10,000',
     detail: 'An array of 10,000 rows, with shift()',
-    mutative: '8.00',
-    immer: '9,108',
-    immerAutoFreeze: '9,976',
+    mutative: '7.33',
+    immer: '6,629',
+    immerAutoFreeze: '6,886',
   },
 ];

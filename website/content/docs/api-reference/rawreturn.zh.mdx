@@ -56,13 +56,13 @@ const state = create(baseState, () => rawReturn(initialState));
 expect(state).toBe(initialState);
 ```
 
-关闭自动冻结时，普通返回含 10,000 行预先构建数据的状态耗时 1.62 ms，使用 `rawReturn()` 为 0.20 µs。开发构建发现返回对象不含草稿时会建议使用此方法。
+关闭自动冻结时，普通返回含 10,000 行预先构建数据的状态耗时 1.55 ms，使用 `rawReturn()` 为 0.19 µs。开发构建发现返回对象不含草稿时会建议使用此方法。
 
 ## 与 Immer 的性能对比 [#performance-compared-with-immer]
 
-[整体替换状态基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings)单独测量返回预先构建的数据。各自默认配置下，Immer 跳过预冻结的替换值，10,000 行耗时 0.73 µs。Mutative 搜索未冻结的替换值中的草稿，耗时 1.62 ms。普通返回值在相同配置下，关闭自动冻结时 Mutative 为 1.62 ms、Immer 为 3.77 ms，开启时分别为 0.47 µs 和 0.73 µs。开启自动冻结后，双方的生产构建在这个基准中都会跳过已冻结值。
+[整体替换状态基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings)单独测量返回预先构建的数据。各自默认配置下，Immer 跳过预冻结的替换值，10,000 行耗时 0.35 µs。Mutative 搜索未冻结的替换值中的草稿，耗时 1.55 ms。普通返回值在相同配置下，关闭自动冻结时 Mutative 为 1.55 ms、Immer 为 1.07 ms，开启时分别为 0.45 µs 和 0.35 µs。开启自动冻结后，双方的生产构建在这个基准中都会跳过已冻结值。
 
-每次调用都新建并返回 10,000 行时，Immer 按默认设置冻结数据，耗时 6.31 ms。Mutative 普通返回耗时 1.89 ms，使用 `rawReturn()` 为 0.23 ms，这些数字均包含创建数据的时间。[新建数据基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#fresh-data-returned-with-default-freeze-settings)列出了两种冻结模式的结果。
+每次调用都新建并返回 10,000 行时，Immer 按默认设置冻结数据，耗时 1.29 ms。Mutative 普通返回耗时 1.80 ms，使用 `rawReturn()` 为 0.22 ms，这些数字均包含创建数据的时间。[新建数据基准](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#fresh-data-returned-with-default-freeze-settings)列出了两种冻结模式的结果。
 
 ## 使用规则 [#rules]
 

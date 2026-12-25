@@ -1,19 +1,19 @@
 # Performance summary
 
-Measurements from 2026-12-13 and 2026-12-14 UTC cover Mutative 2.1.0 and the benchmark harness at [`f6dc0872`](https://github.com/unadlib/mutative/commit/f6dc0872e824d65b39d8d0ad86a585259817bc19). Immer is pinned to 11.2.14 and Mitata to 1.0.34. The main comparison covers all 101 scenarios with Immer’s array-method plugin off. It also includes the pinned npm release of Mutative 1.3.0 and a hand-written reducer. A [separate comparison](#immer-with-enablearraymethods) enables Immer's `enableArrayMethods`. The [history](#history) covers earlier batches.
+Measurements from 2026-12-25 UTC cover Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) on Node.js 24.16.0. Immer is pinned to 11.2.26 and Mitata to 1.0.34. The main comparison runs all 103 workloads with Immer’s array-method plugin off. The [plugin comparison](#immer-with-enablearraymethods) uses separate processes. See [History](#history) for earlier batches.
 
-On the [81 selected workloads](#selected-workloads), Immer time divided by Mutative time had a geometric mean of **3.5×** with matched settings and **5.25×** with each library's defaults. The medians were 1.93× and 1.94×. Across all 101 workloads, the geometric means were 3.34× and 4.04×. The medians were 1.89× and 1.85×.
+Across all 103 workloads, the geometric mean of Immer time divided by Mutative time was **2.94×** with matched settings and **3.48×** with each library’s defaults. The medians were 1.35× and 1.66×. On the [83 selected workloads](#selected-workloads), the geometric means were **3.3×** and **4.78×**, with medians of 1.52× and 1.76×.
 
 ## Scope and method
 
-Apple M1 Max, 64 GiB RAM, darwin/arm64 (kernel 27.0.0), Node 24.16.0, V8 13.6.233.17-node.49. Jobs ran sequentially with normal desktop activity.
+Apple M1 Max, 64 GiB RAM, darwin/arm64 (kernel 27.2.0), Node 24.16.0, V8 13.6.233.17-node.49. Jobs ran sequentially on one machine.
 
-- **Workloads.** 101 scenarios at 100 rows, of which 30 also ran at 1,000 and 10,000 rows. The [benchmark guide](../README.md#workloads-and-units) describes each one.
-- **Libraries.** Mutative 2.1.0 built from the measured source, pinned npm Mutative 1.3.0, Immer 11.2.14, and the hand-written reducer that is every scenario's reference result. Each library runs both freeze modes and both patch modes, except that the hand-written reducer runs only without either, and patch application only without patch generation.
-- **Timing.** Every scenario ran with every library in processes of its own (`--isolate`), three runs each, covering both freeze and patch modes in each process. Each benchmark first runs its workload for 30 ms on a throwaway fixture. The three main datasets hold 6,102 trials from 1,911 processes, and the fresh-return comparison 252 trials from 144 processes.
+- **Workloads.** 103 scenarios at 100 rows, of which 32 also ran at 1,000 and 10,000 rows. The [benchmark guide](../README.md#workloads-and-units) describes each one.
+- **Libraries.** Mutative 2.1.0 built from the measured source, pinned npm Mutative 1.3.0, Immer 11.2.26, and the hand-written reducer that is every scenario's reference result. Each library runs both freeze modes and both patch modes, except that the hand-written reducer runs only without either, and patch application only without patch generation.
+- **Timing.** Each supported scenario and library combination ran in its own process (`--isolate`), three runs each, covering both freeze and patch modes in each process. Each benchmark first runs its workload for 30 ms on a throwaway fixture. The three main datasets hold 6,336 trials from 1,983 processes, and the fresh-return comparison 252 trials from 144 processes.
 - **Isolation.** Each library and scenario runs in its own process. Both freeze modes and patch modes share a process. V8 optimizations, object shapes and other work on the machine can affect timings. Application workloads can differ substantially.
-- **Memory.** 1,110 isolated workers for 13 scenarios at 100 rows and 8 at 1,000 and 10,000 rows.
-- **Sparse arrays.** Immer 11.2.14 copies a frozen array with spread, which turns its holes into `undefined`. The `sparse-*` scenarios therefore run without Immer when auto-freeze is on. The matched matrix has 624 cells.
+- **Memory.** 1,344 isolated workers for 15 scenarios at 100 rows and 10 at 1,000 and 10,000 rows.
+- **Sparse arrays.** Immer 11.2.26 copies a frozen array with spread, which turns its holes into `undefined`. The two `sparse-*` scenarios therefore run without Immer when auto-freeze is on. Only Mutative 2.1.0 runs these scenarios with patch generation because the other libraries cannot replay the holes. This leaves 648 matched pairs and 165 default pairs across all sizes.
 
 Each timing cell covers one scenario, size and mode. Mutative times below 95% of the comparator's count as faster, above 105% as slower, and all others as within 5%. A ratio above 1 favors Mutative. The geometric mean and the median give equal weight to each case.
 
@@ -27,31 +27,31 @@ Both libraries run production builds, as in the full suite, with Immer's array-m
 | Searching and updates that search | `read-missing`, `remove-high`, `remove-high-reuse`, `search-draft`, `search-current`, `search-current-shifted`, `update`, `update-high`, `update-multiple`, `update-reuse`, `update-high-reuse`, `mixed-sequence` |
 | Whole-state replacement | `return-replace`, `return-replace-raw`, `return-fresh`, `return-fresh-raw` |
 
-To reproduce these aggregates, use the three main isolated reports under [Reproduce](#reproduce). Take the per-library `medianMeanNs` from their `summary` entries and omit the scenario names above. For matched settings, pair entries at the same size, freeze mode, and patch mode. For defaults, pair freeze-off Mutative with freeze-on Immer at the same size, with patches off. Count only pairs that have a time for both libraries. Compute the geometric mean and median of the individual Immer/Mutative time ratios. The selection includes `return-filter`, whose output comes from the draft. The last two rows apply the same method to all 101 workloads, omitting none.
+To reproduce these aggregates, use the three main isolated reports under [Reproduce](#reproduce). Take the per-library `medianMeanNs` from their `summary` entries and omit the scenario names above. For matched settings, pair entries at the same size, freeze mode, and patch mode. For defaults, pair freeze-off Mutative with freeze-on Immer at the same size, with patches off. Count only pairs that have a time for both libraries. Compute the geometric mean and median of the individual Immer/Mutative time ratios. The selection includes `return-filter`, whose output comes from the draft. The last two rows apply the same method to all 103 workloads, omitting none.
 
 | Settings | Faster / within 5% / slower | Geometric mean | Median |
 | --- | ---: | ---: | ---: |
-| Matched, all modes | 451 / 36 / 9 of 496 | 3.5× | 1.93× |
-| Matched, freeze off, patches off | 113 / 15 / 1 of 129 | 4.57× | 1.79× |
-| Matched, freeze off, patches on | 116 / 4 / 0 of 120 | 2.70× | 2.32× |
-| Matched, freeze on, patches off | 104 / 15 / 8 of 127 | 4.51× | 1.65× |
-| Matched, freeze on, patches on | 118 / 2 / 0 of 120 | 2.61× | 2.00× |
-| Each library's defaults | 123 / 2 / 2 of 127 | 5.25× | 1.94× |
-| All 101 workloads, matched, all modes | 557 / 57 / 10 of 624 | 3.34× | 1.89× |
-| All 101 workloads, each library's defaults | 148 / 6 / 5 of 159 | 4.04× | 1.85× |
+| Matched, all modes | 386 / 77 / 57 of 520 | 3.3× | 1.52× |
+| Matched, freeze off, patches off | 92 / 24 / 19 of 135 | 3.91× | 1.32× |
+| Matched, freeze off, patches on | 100 / 16 / 10 of 126 | 2.72× | 1.61× |
+| Matched, freeze on, patches off | 90 / 23 / 20 of 133 | 4.01× | 1.34× |
+| Matched, freeze on, patches on | 104 / 14 / 8 of 126 | 2.71× | 1.58× |
+| Each library's defaults | 114 / 10 / 9 of 133 | 4.78× | 1.76× |
+| All 103 workloads, matched, all modes | 450 / 109 / 89 of 648 | 2.94× | 1.35× |
+| All 103 workloads, each library's defaults | 131 / 18 / 16 of 165 | 3.48× | 1.66× |
 
-With each library's defaults, Immer freezes the result, Mutative leaves auto-freeze off and neither generates patches. Freeze-on runs use pre-frozen inputs and payloads. For `return-replace`, this lets Immer skip a traversal that Mutative performs to find drafts. See [replacement returns](#replacement-returns-with-rawreturn-and-default-freeze-settings) and [cases where Immer was faster](#where-immer-was-faster).
+With each library's defaults, Immer freezes the result, Mutative leaves auto-freeze off and neither generates patches. Freeze-on runs use pre-frozen inputs and prepared payloads. For `return-replace`, this lets Immer skip a traversal that Mutative performs to find drafts. See [replacement returns](#replacement-returns-with-rawreturn-and-default-freeze-settings) and [cases where Immer was faster](#where-immer-was-faster).
 
-At 100 rows, Mutative was faster in 284 of 312 cases, within 5% in 20 and slower in 8. The geometric mean was 2.88×. At 1,000 and 10,000 rows combined, Mutative was faster in 167 of 184 cases, within 5% in 16 and slower in 1. The geometric mean was 4.87×. Omitting `return-filter` as well leaves 484 selected matched cases, with a median of 1.98× and a geometric mean of 3.61×.
+At 100 rows, Mutative was faster in 235 of 320 cases, within 5% in 47 and slower in 38 (geometric mean 2.74×). At 1,000 and 10,000 rows combined, Mutative was faster in 151 of 200 cases, within 5% in 30 and slower in 19 (geometric mean 4.45×).
 
 | Auto-freeze | Patches | Selected, 1,000 rows | Selected, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
 | --- | --- | ---: | ---: | ---: | ---: |
-| off | off | 6.5× | 7.9× | 171× | 427× |
-| off | on | 2.9× | 3.0× | 6.1× | 7.5× |
-| on | off | 7.3× | 9.0× | 230× | 702× |
-| on | on | 3.1× | 3.0× | 6.6× | 7.8× |
+| off | off | 5.4× | 6.1× | 173× | 360× |
+| off | on | 3.1× | 3.0× | 15.7× | 18.9× |
+| on | off | 6.1× | 6.9× | 232× | 600× |
+| on | on | 3.4× | 3.1× | 16.8× | 19.7× |
 
-At each of the two larger sizes, these geometric means cover 24 selected scenarios, or 22 with patches because patch application runs only with patch generation off. The five [moves](#large-arrays) raise the average. Excluding them gives a geometric mean of 2.58× and a median of 1.80× across 436 selected matched cases over all three sizes.
+At each larger size, the selected columns cover 26 scenarios, or 24 with patches because patch application runs only with patch generation off. Excluding the five [moves](#large-arrays) gives a geometric mean of 2.32× and a median of 1.34× across 460 selected matched cases over all three sizes.
 
 ## Full benchmark results
 
@@ -61,55 +61,146 @@ Each cell gives counts of faster / within 5% / slower, then the geometric mean o
 
 | Comparator | 100 rows | 1,000 and 10,000 rows | All |
 | --- | ---: | ---: | ---: |
-| Immer 11.2.14 | 346 / 37 / 9 of 392, 2.65 | 211 / 20 / 1 of 232, 4.93 | 557 / 57 / 10 of 624, 3.34 |
-| Immer 11.2.14 with its defaults | 92 / 4 / 3 of 99, 3.46 | 56 / 2 / 2 of 60, 5.20 | 148 / 6 / 5 of 159, 4.04 |
-| Pinned npm Mutative 1.3.0 | 383 / 8 / 3 of 394, 4.40 | 215 / 14 / 3 of 232, 8.75 | 598 / 22 / 6 of 626, 5.67 |
-| Hand-written reducer | 7 / 0 / 91 of 98, 0.12 | 11 / 5 / 40 of 56, 0.14 | 18 / 5 / 131 of 154, 0.13 |
+| Immer 11.2.26 | 281 / 67 / 52 of 400, 2.41 | 169 / 42 / 37 of 248, 4.06 | 450 / 109 / 89 of 648, 2.94 |
+| Immer 11.2.26 with its defaults | 83 / 9 / 9 of 101, 3.06 | 48 / 9 / 7 of 64, 4.26 | 131 / 18 / 16 of 165, 3.48 |
+| Pinned npm Mutative 1.3.0 | 389 / 10 / 3 of 402, 4.74 | 220 / 22 / 6 of 248, 8.52 | 609 / 32 / 9 of 650, 5.93 |
+| Hand-written reducer | 7 / 0 / 93 of 100, 0.12 | 11 / 6 / 43 of 60, 0.15 | 18 / 6 / 136 of 160, 0.13 |
 
 The next table breaks down matched comparisons against Immer by workload group, using the same order of counts and ratios.
 
 | Group | 100 rows | 1,000 rows | 10,000 rows |
 | --- | ---: | ---: | ---: |
-| Upstream workloads | 75 / 8 / 1, 2.05 | — | — |
-| Reads | 16 / 4 / 0, 1.26 | 9 / 3 / 0, 1.21 | 12 / 0 / 0, 1.57 |
-| No-op producers | 8 / 0 / 0, 1.36 | — | — |
-| Small state | 10 / 2 / 0, 1.30 | — | — |
-| Sparse arrays | 1 / 1 / 0, 1.02 | — | — |
-| Mutation density | 11 / 1 / 0, 1.54 | 4 / 0 / 0, 1.60 | 4 / 0 / 0, 1.41 |
-| Array methods | 109 / 16 / 7, 4.44 | 20 / 0 / 0, 35.49 | 20 / 0 / 0, 64.87 |
-| Moved elements | 4 / 0 / 0, 12.98 | 4 / 0 / 0, 37.65 | 4 / 0 / 0, 95.44 |
-| Map and Set | 46 / 2 / 0, 2.39 | 24 / 4 / 0, 3.00 | 24 / 4 / 0, 2.91 |
-| Object records | 10 / 2 / 0, 1.19 | 8 / 0 / 0, 2.53 | 8 / 0 / 0, 1.81 |
-| Class instances | 6 / 1 / 1, 1.46 | 6 / 1 / 1, 2.34 | 6 / 2 / 0, 1.22 |
-| Deep path | 4 / 0 / 0, 1.90 | — | — |
-| Push and insert | 8 / 0 / 0, 2.28 | 4 / 0 / 0, 2.88 | 4 / 0 / 0, 3.73 |
-| Patch application | 6 / 0 / 0, 3.35 | 4 / 0 / 0, 1.30 | 4 / 0 / 0, 1.30 |
-| Returned values | 20 / 0 / 0, 3.42 | 9 / 3 / 0, 4.88 | 10 / 2 / 0, 7.54 |
-| Searches | 12 / 0 / 0, 2.63 | 11 / 1 / 0, 4.04 | 12 / 0 / 0, 4.69 |
+| Upstream workloads | 57 / 17 / 10, 2.02 | — | — |
+| Reads | 0 / 12 / 8, 0.97 | 0 / 7 / 5, 0.94 | 0 / 8 / 4, 0.99 |
+| No-op producers | 4 / 4 / 0, 1.10 | — | — |
+| Small state | 10 / 0 / 2, 1.23 | — | — |
+| Sparse arrays | 0 / 1 / 1, 0.94 | — | — |
+| Mutation density | 11 / 1 / 0, 1.32 | 4 / 0 / 0, 1.33 | 4 / 0 / 0, 1.35 |
+| Array methods | 107 / 11 / 14, 4.53 | 20 / 0 / 0, 56.97 | 20 / 0 / 0, 94.71 |
+| Moved elements | 4 / 0 / 0, 19.42 | 4 / 0 / 0, 61.15 | 4 / 0 / 0, 139.91 |
+| Map and Set | 39 / 9 / 0, 2.31 | 17 / 11 / 0, 2.83 | 22 / 6 / 0, 2.67 |
+| Object records | 9 / 3 / 0, 1.14 | 8 / 0 / 0, 2.56 | 8 / 0 / 0, 1.80 |
+| Class instances | 6 / 0 / 2, 1.35 | 6 / 0 / 2, 2.19 | 6 / 0 / 2, 1.17 |
+| Deep path | 4 / 0 / 0, 1.65 | — | — |
+| Push and insert | 8 / 0 / 0, 2.26 | 4 / 0 / 0, 2.76 | 4 / 0 / 0, 2.66 |
+| Patch application | 6 / 0 / 0, 3.35 | 4 / 0 / 0, 1.28 | 4 / 0 / 0, 1.28 |
+| Returned values | 6 / 3 / 11, 1.44 | 4 / 1 / 7, 2.64 | 4 / 0 / 8, 3.82 |
+| Searches | 4 / 4 / 4, 1.69 | 4 / 3 / 5, 2.12 | 6 / 2 / 4, 2.64 |
+| Root assignments | 6 / 2 / 0, 1.23 | 6 / 2 / 0, 1.22 | 6 / 2 / 0, 1.21 |
 
-Within the 5% band, Mutative took less time in 35 of 57 cases. Small differences can vary between runs.
+Across the 44 read cases, 27 were within 5% and 17 favored Immer. The five large-array moves listed [below](#large-arrays) favored Mutative in all 40 matched cases at 1,000 and 10,000 rows.
 
 ### Where Immer was faster
 
-The table lists every case across the 101 workloads where Mutative took more than 5% longer. Matched rows use the same freeze setting in both libraries. With the defaults, only Immer auto-freezes. The last column uses the unrounded medians.
+The table lists every case across the 103 workloads where Mutative took more than 5% longer. Matched rows use the same freeze setting in both libraries. With the defaults, only Immer auto-freezes. The last column uses the unrounded medians.
 
 | Settings | Workload | Rows | Freeze | Patches | Mutative (µs) | Immer (µs) | Extra time (µs) |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: |
-| Matched | `array-fill-primitive` | 100 | on | off | 1.82 | 1.50 | 0.33 |
-| Matched | `array-copyWithin-shallow` | 100 | on | off | 2.86 | 2.42 | 0.44 |
-| Matched | `array-copyWithin-nested` | 100 | on | off | 2.78 | 2.44 | 0.34 |
-| Matched | `array-copyWithin-primitive` | 100 | on | off | 2.12 | 1.90 | 0.22 |
-| Matched | `array-push-primitive` | 100 | on | off | 1.69 | 1.52 | 0.17 |
-| Matched | `class-update` | 100 | on | off | 2.29 | 2.08 | 0.21 |
-| Matched | `array-pop-primitive` | 100 | on | off | 1.77 | 1.63 | 0.14 |
-| Matched | `array-fill-shallow` | 100 | off | off | 1.68 | 1.57 | 0.11 |
-| Matched | `class-update` | 1,000 | on | off | 2.44 | 2.30 | 0.14 |
-| Matched | `sortById-reverse` | 100 | off | off | 61.1 | 57.9 | 3.19 |
-| Defaults | `return-replace` | 10,000 | Immer only | off | 1,620 | 0.73 | 1,619 |
-| Defaults | `return-replace` | 1,000 | Immer only | off | 163 | 0.73 | 162 |
-| Defaults | `return-replace` | 100 | Immer only | off | 16.9 | 0.72 | 16.2 |
-| Defaults | `array-push-nested` | 100 | Immer only | off | 2.85 | 1.73 | 1.12 |
-| Defaults | `array-fill-nested` | 100 | Immer only | off | 3.25 | 1.97 | 1.27 |
+| Matched | `search-current` | 100 | off | off | 12.2 | 3.51 | 8.67 |
+| Matched | `search-current` | 100 | on | off | 13.2 | 4.18 | 9.01 |
+| Matched | `search-current` | 100 | off | on | 12.5 | 4.65 | 7.85 |
+| Matched | `return-fresh` | 100 | on | off | 34.1 | 13.0 | 21.1 |
+| Matched | `return-fresh` | 100 | on | on | 33.9 | 13.1 | 20.8 |
+| Matched | `search-current` | 100 | on | on | 13.6 | 5.32 | 8.29 |
+| Matched | `search-current` | 1,000 | off | off | 25.1 | 11.2 | 13.8 |
+| Matched | `search-current` | 1,000 | off | on | 24.4 | 12.4 | 11.9 |
+| Matched | `search-current` | 1,000 | on | off | 25.6 | 13.1 | 12.5 |
+| Matched | `search-current` | 1,000 | on | on | 25.1 | 13.5 | 11.6 |
+| Matched | `return-replace` | 1,000 | off | on | 153 | 97.8 | 55.3 |
+| Matched | `return-replace` | 1,000 | off | off | 153 | 97.8 | 55.1 |
+| Matched | `return-replace` | 100 | off | on | 15.9 | 10.4 | 5.50 |
+| Matched | `return-replace` | 100 | off | off | 15.9 | 10.6 | 5.25 |
+| Matched | `return-fresh` | 100 | off | off | 18.2 | 12.2 | 5.96 |
+| Matched | `array-fill-nested` | 100 | off | off | 2.82 | 1.90 | 0.92 |
+| Matched | `return-fresh` | 100 | off | on | 18.3 | 12.3 | 5.91 |
+| Matched | `return-replace` | 10,000 | off | off | 1,552 | 1,073 | 479 |
+| Matched | `return-replace` | 10,000 | off | on | 1,541 | 1,081 | 460 |
+| Matched | `array-push-nested` | 100 | off | off | 2.54 | 1.82 | 0.73 |
+| Matched | `return-replace` | 10,000 | on | off | 0.45 | 0.35 | 0.10 |
+| Matched | `return-replace` | 100 | on | off | 0.45 | 0.35 | 0.10 |
+| Matched | `return-fresh-raw` | 100 | on | off | 16.6 | 12.9 | 3.70 |
+| Matched | `return-fresh-raw` | 100 | on | on | 16.7 | 13.1 | 3.54 |
+| Matched | `search-current` | 10,000 | off | off | 182 | 146 | 36.2 |
+| Matched | `search-current` | 10,000 | on | on | 182 | 147 | 34.6 |
+| Matched | `search-current` | 10,000 | on | off | 181 | 147 | 34.2 |
+| Matched | `search-current` | 10,000 | off | on | 181 | 147 | 34.0 |
+| Matched | `return-replace` | 1,000 | on | off | 0.45 | 0.37 | 0.08 |
+| Matched | `array-push-nested` | 100 | off | on | 2.76 | 2.26 | 0.50 |
+| Matched | `mapNested` | 100 | off | off | 42.9 | 35.2 | 7.73 |
+| Matched | `array-fill-primitive` | 100 | on | off | 1.64 | 1.35 | 0.29 |
+| Matched | `return-filter` | 10,000 | off | off | 2,898 | 2,392 | 506 |
+| Matched | `mapNested` | 100 | off | on | 43.0 | 35.8 | 7.21 |
+| Matched | `class-update` | 100 | on | off | 2.09 | 1.76 | 0.33 |
+| Matched | `mapNested` | 100 | on | off | 45.3 | 38.1 | 7.18 |
+| Matched | `array-fill-nested` | 100 | off | on | 3.13 | 2.65 | 0.49 |
+| Matched | `mapNested` | 100 | on | on | 45.4 | 38.4 | 6.95 |
+| Matched | `array-copyWithin-shallow` | 100 | on | off | 2.57 | 2.20 | 0.37 |
+| Matched | `return-filter` | 10,000 | off | on | 2,807 | 2,407 | 400 |
+| Matched | `array-copyWithin-nested` | 100 | on | off | 2.56 | 2.21 | 0.35 |
+| Matched | `read-forEach` | 1,000 | off | on | 376 | 324 | 51.6 |
+| Matched | `read-forEach` | 1,000 | off | off | 377 | 326 | 51.4 |
+| Matched | `sparse-append-gap` | 100 | off | off | 0.89 | 0.77 | 0.12 |
+| Matched | `read-forEach` | 1,000 | on | on | 377 | 330 | 46.7 |
+| Matched | `array-push-primitive` | 100 | on | off | 1.49 | 1.31 | 0.18 |
+| Matched | `array-copyWithin-primitive` | 100 | on | off | 1.91 | 1.68 | 0.23 |
+| Matched | `return-filter` | 10,000 | on | off | 2,874 | 2,544 | 330 |
+| Matched | `read-forEach` | 100 | off | off | 37.1 | 32.8 | 4.22 |
+| Matched | `read-forEach` | 1,000 | on | off | 376 | 334 | 41.4 |
+| Matched | `return-filter` | 10,000 | on | on | 2,864 | 2,555 | 309 |
+| Matched | `read-forEach` | 100 | off | on | 36.8 | 32.9 | 3.93 |
+| Matched | `class-update` | 1,000 | on | off | 2.20 | 1.97 | 0.23 |
+| Matched | `rtkq-sequence` | 100 | on | off | 1,419 | 1,274 | 145 |
+| Matched | `array-fill-primitive` | 100 | off | off | 1.13 | 1.02 | 0.12 |
+| Matched | `read-forEach` | 10,000 | off | off | 3,806 | 3,423 | 383 |
+| Matched | `return-replace` | 100 | on | on | 0.46 | 0.42 | 0.05 |
+| Matched | `return-replace` | 1,000 | on | on | 0.47 | 0.42 | 0.05 |
+| Matched | `read-forEach` | 10,000 | off | on | 3,792 | 3,426 | 366 |
+| Matched | `class-update` | 100 | off | off | 1.38 | 1.25 | 0.13 |
+| Matched | `read-forEach` | 100 | on | on | 36.9 | 33.4 | 3.50 |
+| Matched | `read-forEach` | 100 | on | off | 37.0 | 33.5 | 3.47 |
+| Matched | `return-replace` | 10,000 | on | on | 0.48 | 0.44 | 0.04 |
+| Matched | `class-update` | 10,000 | on | off | 3.74 | 3.42 | 0.32 |
+| Matched | `read-iterator` | 100 | off | off | 37.4 | 34.2 | 3.12 |
+| Matched | `read-iterator` | 100 | off | on | 37.4 | 34.4 | 3.06 |
+| Matched | `array-copyWithin-shallow` | 100 | off | off | 1.99 | 1.84 | 0.16 |
+| Matched | `small-array-1-update` | 100 | on | off | 1.30 | 1.20 | 0.10 |
+| Matched | `concat` | 100 | on | off | 4.58 | 4.24 | 0.34 |
+| Matched | `filter` | 100 | off | off | 23.5 | 21.8 | 1.74 |
+| Matched | `return-filter` | 1,000 | off | off | 255 | 236 | 18.7 |
+| Matched | `read-iterator` | 100 | on | off | 37.6 | 34.9 | 2.70 |
+| Matched | `return-filter` | 1,000 | off | on | 254 | 236 | 18.1 |
+| Matched | `read-forEach` | 10,000 | on | off | 3,798 | 3,529 | 269 |
+| Matched | `read-iterator` | 100 | on | on | 37.5 | 34.9 | 2.61 |
+| Matched | `small-array-10-update` | 100 | on | off | 1.29 | 1.21 | 0.09 |
+| Matched | `filter` | 100 | off | on | 23.7 | 22.2 | 1.50 |
+| Matched | `return-filter` | 1,000 | on | on | 263 | 247 | 16.5 |
+| Matched | `return-filter` | 100 | off | off | 25.5 | 23.9 | 1.56 |
+| Matched | `read-forEach` | 10,000 | on | on | 3,771 | 3,551 | 219 |
+| Matched | `search-draft` | 1,000 | off | off | 218 | 205 | 12.6 |
+| Matched | `array-pop-primitive` | 100 | on | off | 1.56 | 1.47 | 0.09 |
+| Matched | `class-update` | 1,000 | off | off | 1.55 | 1.46 | 0.09 |
+| Matched | `concat` | 100 | on | on | 4.66 | 4.40 | 0.26 |
+| Matched | `array-copyWithin-nested` | 100 | off | off | 1.97 | 1.86 | 0.11 |
+| Matched | `array-splice-replace-nested` | 100 | off | off | 2.32 | 2.19 | 0.13 |
+| Matched | `filter` | 100 | on | off | 25.1 | 23.7 | 1.36 |
+| Matched | `class-update` | 10,000 | off | off | 3.02 | 2.87 | 0.16 |
+| Matched | `read-missing` | 1,000 | off | on | 192 | 183 | 9.23 |
+| Defaults | `return-replace` | 10,000 | Immer only | off | 1,552 | 0.35 | 1,552 |
+| Defaults | `return-replace` | 1,000 | Immer only | off | 153 | 0.37 | 153 |
+| Defaults | `return-replace` | 100 | Immer only | off | 15.9 | 0.35 | 15.5 |
+| Defaults | `search-current` | 100 | Immer only | off | 12.2 | 4.18 | 8.00 |
+| Defaults | `search-current` | 1,000 | Immer only | off | 25.1 | 13.1 | 12.0 |
+| Defaults | `array-fill-nested` | 100 | Immer only | off | 2.82 | 1.78 | 1.04 |
+| Defaults | `array-push-nested` | 100 | Immer only | off | 2.54 | 1.61 | 0.93 |
+| Defaults | `return-fresh` | 100 | Immer only | off | 18.2 | 13.0 | 5.21 |
+| Defaults | `search-current` | 10,000 | Immer only | off | 182 | 147 | 35.1 |
+| Defaults | `array-splice-replace-nested` | 100 | Immer only | off | 2.32 | 1.98 | 0.34 |
+| Defaults | `return-filter` | 10,000 | Immer only | off | 2,898 | 2,544 | 354 |
+| Defaults | `read-forEach` | 1,000 | Immer only | off | 377 | 334 | 42.7 |
+| Defaults | `mapNested` | 100 | Immer only | off | 42.9 | 38.1 | 4.78 |
+| Defaults | `read-forEach` | 100 | Immer only | off | 37.1 | 33.5 | 3.57 |
+| Defaults | `read-forEach` | 10,000 | Immer only | off | 3,806 | 3,529 | 277 |
+| Defaults | `read-iterator` | 100 | Immer only | off | 37.4 | 34.9 | 2.50 |
 
 ### Replacement returns with `rawReturn()` and default freeze settings
 
@@ -119,11 +210,11 @@ Microseconds per call, using the same batch's medians of three independent-proce
 
 | Rows | Mutative `rawReturn()`, freeze off | Immer ordinary return, freeze on | Immer/Mutative | Mutative time reduction |
 | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.197 | 0.716 | 3.63 | 72.5% |
-| 1,000 | 0.200 | 0.730 | 3.64 | 72.6% |
-| 10,000 | 0.195 | 0.732 | 3.75 | 73.3% |
+| 100 | 0.18 | 0.35 | 1.89× | 47.2% |
+| 1,000 | 0.19 | 0.37 | 1.99× | 49.7% |
+| 10,000 | 0.19 | 0.35 | 1.87× | 46.4% |
 
-With ordinary returns at 10,000 rows and freezing off, Mutative took 1,620 µs and Immer took 3,773 µs. With freezing on, both libraries skipped the frozen value, taking 0.47 µs and 0.73 µs respectively. The [rawReturn documentation](https://mutative.js.org/docs/api-reference/rawreturn) explains when a replacement is safe to return this way.
+With ordinary returns at 10,000 rows and freezing off, Mutative took 1,552 µs and Immer took 1,073 µs. With freezing on and pre-frozen data, they took 0.45 µs and 0.35 µs. See the [rawReturn documentation](https://mutative.js.org/docs/api-reference/rawreturn).
 
 ### Fresh data returned with default freeze settings
 
@@ -133,106 +224,119 @@ Microseconds per call, medians of three runs:
 
 | Scenario | Rows | Freeze | Mutative 2.1.0 | Mutative 1.3.0 | Immer | Hand-written |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| return-fresh | 100 | off | 19.3 | 30.9 | 36.9 | 1.51 |
-| return-fresh | 1,000 | off | 187 | 308 | 353 | 16.2 |
-| return-fresh | 10,000 | off | 1,886 | 3,148 | 3,882 | 199 |
-| return-fresh | 100 | on | 36.6 | 47.4 | 60.6 | — |
-| return-fresh | 1,000 | on | 361 | 468 | 586 | — |
-| return-fresh | 10,000 | on | 3,597 | 4,741 | 6,305 | — |
-| return-fresh-raw | 100 | off | 2.04 | 2.22 | 36.9 | 1.52 |
-| return-fresh-raw | 1,000 | off | 20.1 | 20.5 | 354 | 16.0 |
-| return-fresh-raw | 10,000 | off | 234 | 235 | 3,826 | 200 |
-| return-fresh-raw | 100 | on | 18.3 | 18.9 | 60.8 | — |
-| return-fresh-raw | 1,000 | on | 179 | 183 | 586 | — |
-| return-fresh-raw | 10,000 | on | 1,797 | 1,834 | 6,155 | — |
+| return-fresh | 100 | off | 18.0 | 29.0 | 11.8 | 1.41 |
+| return-fresh | 1,000 | off | 175 | 284 | 116 | 14.9 |
+| return-fresh | 10,000 | off | 1,804 | 2,942 | 1,245 | 188 |
+| return-fresh | 100 | on | 34.3 | 44.4 | 13.0 | — |
+| return-fresh | 1,000 | on | 331 | 431 | 128 | — |
+| return-fresh | 10,000 | on | 3,401 | 4,442 | 1,290 | — |
+| return-fresh-raw | 100 | off | 1.90 | 2.02 | 11.8 | 1.42 |
+| return-fresh-raw | 1,000 | off | 18.8 | 18.7 | 116 | 14.9 |
+| return-fresh-raw | 10,000 | off | 220 | 222 | 1,255 | 187 |
+| return-fresh-raw | 100 | on | 16.8 | 17.5 | 13.0 | — |
+| return-fresh-raw | 1,000 | on | 163 | 170 | 128 | — |
+| return-fresh-raw | 10,000 | on | 1,677 | 1,730 | 1,282 | — |
 
-At 10,000 fresh rows with each library's defaults, Immer took 6,305 µs including freezing. Mutative took 1,886 µs including the search for drafts and 234 µs using `rawReturn()`.
+At 10,000 fresh rows with each library’s defaults, Immer took 1,290 µs including freezing. Mutative took 1,804 µs including the search for drafts and 220 µs using `rawReturn()`.
+
+### Root assignments
+
+Both recipes assign an array to `draft.rows`. The prepared case reuses an array built outside timing and pre-frozen in freeze-on runs. The fresh case creates rows inside the recipe. The table gives microseconds per call at 10,000 rows.
+
+| Scenario | Freeze | Patches | Mutative 2.1.0 | Immer | Mutative 1.3.0 | Hand-written |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| assign-prepared | off | off | 0.31 | 0.35 | 0.53 | 0.02 |
+| assign-prepared | off | on | 0.39 | 0.53 | 0.69 | — |
+| assign-prepared | on | off | 0.44 | 0.55 | 0.61 | — |
+| assign-prepared | on | on | 0.53 | 0.74 | 0.80 | — |
+| assign-fresh | off | off | 220 | 219 | 220 | 189 |
+| assign-fresh | off | on | 220 | 220 | 221 | — |
+| assign-fresh | on | off | 1,701 | 2,278 | 1,727 | — |
+| assign-fresh | on | on | 1,702 | 2,282 | 1,734 | — |
 
 ### Large arrays
 
-All 30 scaling scenarios ran at both larger sizes. Patch generation excludes patch application, leaving 28 scenarios. The five moves are `array-shift-nested`, `array-unshift-nested`, `array-splice-insert-nested`, `array-reverse-nested` and `array-reverse-primitive`.
+All 32 scaling scenarios ran at both larger sizes. Patch generation excludes patch application, leaving 30 scenarios. The five moves are `array-shift-nested`, `array-unshift-nested`, `array-splice-insert-nested`, `array-reverse-nested` and `array-reverse-primitive`.
 
 | Rows | Freeze | Patches | All scenarios | Geometric mean | Moves, geometric mean | Moves, range |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 1,000 | off | off | 25 / 5 / 0 | 6.92 | 171 | 67.5–394 |
-| 1,000 | off | on | 25 / 3 / 0 | 3.45 | 6.1 | 4.9–6.7 |
-| 1,000 | on | off | 27 / 2 / 1 | 6.04 | 230 | 119–435 |
-| 1,000 | on | on | 26 / 2 / 0 | 2.87 | 6.6 | 4.9–7.3 |
-| 10,000 | off | off | 27 / 3 / 0 | 8.93 | 427 | 186–1139 |
-| 10,000 | off | on | 26 / 2 / 0 | 4.00 | 7.5 | 4.2–9.7 |
-| 10,000 | on | off | 28 / 2 / 0 | 7.33 | 702 | 267–3030 |
-| 10,000 | on | on | 27 / 1 / 0 | 2.87 | 7.8 | 4.3–9.9 |
+| 1,000 | off | off | 20 / 6 / 6 | 5.1 | 173 | 66.9–393 |
+| 1,000 | off | on | 19 / 6 / 5 | 3.2 | 15.7 | 12.5–17.0 |
+| 1,000 | on | off | 21 / 7 / 4 | 4.71 | 232 | 114–444 |
+| 1,000 | on | on | 21 / 5 / 4 | 2.85 | 16.8 | 14.1–18.1 |
+| 10,000 | off | off | 21 / 6 / 5 | 6.22 | 360 | 153–905 |
+| 10,000 | off | on | 21 / 5 / 4 | 3.48 | 18.9 | 15.6–21.8 |
+| 10,000 | on | off | 23 / 4 / 5 | 5.35 | 600 | 222–2437 |
+| 10,000 | on | on | 23 / 3 / 4 | 2.71 | 19.7 | 16.6–22.4 |
 
 For each move at 10,000 rows, the following columns give Immer time divided by Mutative time. The first switch is auto-freeze and the second is patches.
 
 | Scenario | Off, off | Off, on | On, off | On, on |
 | --- | ---: | ---: | ---: | ---: |
-| array-shift-nested | 1139 | 7.3 | 3030 | 7.9 |
-| array-unshift-nested | 512 | 9.5 | 851 | 9.9 |
-| array-splice-insert-nested | 186 | 8.7 | 267 | 9.0 |
-| array-reverse-nested | 647 | 9.7 | 853 | 9.7 |
-| array-reverse-primitive | 202 | 4.2 | 291 | 4.3 |
+| array-shift-nested | 905 | 20.2 | 2437 | 21.2 |
+| array-unshift-nested | 445 | 20.4 | 736 | 20.7 |
+| array-splice-insert-nested | 153 | 17.1 | 222 | 18.3 |
+| array-reverse-nested | 502 | 21.8 | 679 | 22.4 |
+| array-reverse-primitive | 196 | 15.6 | 288 | 16.6 |
 
-Mutative moves elements natively on a copy. With the plugin off, Immer moves elements through the draft proxy. For the five moves with freeze off, the geometric mean at 10,000 rows was 427× without patches and 7.5× with them. Both libraries generate patches for moved indices.
+Mutative moves elements natively on a copy. With the plugin off, Immer moves elements through the draft proxy. Both libraries generate patches for moved indices.
 
 ### Freeze off, patches on
 
-Mutative was faster in 143 of 152 cases. The other 9 were within 5%. The geometric mean of the Immer/Mutative ratios was 2.89× and the median was 2.04×.
+Across all workloads, Mutative was faster in 117 of 158 cases, within 5% in 23 and slower in 18. The geometric mean of the Immer/Mutative ratios was 2.68× and the median was 1.56×.
 
-The median of the per-case ratios of Mutative time with patches to time without patches was 1.23× at 100 rows, 1.01× at 1,000 and 1.01× at 10,000. Pushing a row and inserting one property at 10,000 rows took 71.6 µs with patches and 71.3 µs without. Moving every element can produce 10,000 patches in each direction.
+Pushing a row and inserting one property at 10,000 rows took 60.7 µs with patches and 61.2 µs without. Moving every element can produce 10,000 patches in each direction.
 
 The table shows microseconds per call for array methods on nested rows at 100 rows. The last two columns give the time ratios.
 
 | Operation | Mutative 2.1.0 | Immer | Mutative 1.3.0 | Immer/Mutative | 1.3.0/Mutative |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| push | 3.21 | 6.00 | 6.00 | 1.87 | 1.87 |
-| pop | 1.69 | 6.12 | 4.00 | 3.62 | 2.37 |
-| shift | 11.6 | 72.5 | 2,531 | 6.22 | 217.33 |
-| unshift | 13.6 | 75.1 | 2,638 | 5.53 | 194.39 |
-| splice, insert | 8.47 | 42.1 | 1,297 | 4.96 | 153.03 |
-| splice, remove | 6.37 | 39.4 | 1,258 | 6.19 | 197.59 |
-| splice, replace | 2.73 | 8.53 | 6.77 | 3.13 | 2.48 |
-| fill | 3.80 | 6.81 | 7.30 | 1.79 | 1.92 |
-| copyWithin | 2.68 | 5.30 | 82.2 | 1.98 | 30.64 |
-| sort | 114 | 116 | 2,679 | 1.02 | 23.53 |
-| reverse | 11.2 | 71.8 | 2,641 | 6.39 | 234.91 |
+| push | 2.76 | 2.26 | 5.66 | 0.82 | 2.05 |
+| pop | 1.40 | 1.88 | 3.63 | 1.35 | 2.60 |
+| shift | 4.59 | 68.1 | 2,288 | 14.84 | 498.47 |
+| unshift | 6.26 | 69.2 | 2,421 | 11.06 | 386.64 |
+| splice, insert | 4.40 | 35.9 | 1,202 | 8.17 | 273.31 |
+| splice, remove | 2.72 | 34.9 | 1,201 | 12.85 | 442.12 |
+| splice, replace | 2.44 | 2.57 | 6.36 | 1.05 | 2.61 |
+| fill | 3.13 | 2.65 | 6.97 | 0.84 | 2.22 |
+| copyWithin | 2.27 | 2.58 | 79.5 | 1.14 | 34.97 |
+| sort | 101 | 115 | 2,504 | 1.14 | 24.88 |
+| reverse | 4.51 | 69.9 | 2,372 | 15.51 | 526.22 |
 
 The same comparison covers these upstream array workloads at 100 rows.
 
 | Scenario | Mutative 2.1.0 | Immer | Mutative 1.3.0 | Immer/Mutative | 1.3.0/Mutative |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| add | 1.78 | 4.18 | 3.78 | 2.35 | 2.12 |
-| remove | 11.8 | 75.7 | 3,418 | 6.43 | 290.27 |
-| filter | 24.3 | 26.2 | 38.4 | 1.08 | 1.58 |
-| concat | 0.82 | 1.07 | 1.15 | 1.29 | 1.40 |
-| mapNested | 44.5 | 56.5 | 85.4 | 1.27 | 1.92 |
-| sortById-reverse | 73.9 | 72.7 | 3,320 | 0.98 | 44.95 |
-| reverse-array | 11.3 | 73.5 | 3,319 | 6.50 | 293.69 |
-| update-multiple | 7.81 | 15.1 | 17.5 | 1.94 | 2.25 |
-| remove-high | 21.5 | 43.1 | 678 | 2.00 | 31.45 |
-| remove-reuse | 139 | 691 | 31,055 | 4.96 | 223.17 |
-| mixed-sequence | 56.1 | 84.2 | 155 | 1.50 | 2.76 |
+| add | 1.45 | 1.77 | 3.59 | 1.22 | 2.48 |
+| remove | 4.71 | 68.7 | 3,012 | 14.57 | 638.86 |
+| filter | 23.7 | 22.2 | 36.1 | 0.94 | 1.52 |
+| concat | 0.73 | 0.92 | 1.05 | 1.26 | 1.45 |
+| mapNested | 43.0 | 35.8 | 79.1 | 0.83 | 1.84 |
+| sortById-reverse | 65.2 | 74.3 | 2,986 | 1.14 | 45.77 |
+| reverse-array | 4.60 | 70.2 | 3,070 | 15.25 | 666.64 |
+| update-multiple | 6.73 | 11.5 | 16.3 | 1.71 | 2.41 |
+| remove-high | 19.5 | 37.2 | 626 | 1.91 | 32.17 |
+| remove-reuse | 50.9 | 655 | 27,980 | 12.88 | 550.22 |
+| mixed-sequence | 52.4 | 63.6 | 140 | 1.22 | 2.68 |
 
 For larger moves, the last column gives Immer times with the array-method plugin in the corresponding plugin run.
 
 | Scenario | Rows | Mutative | Immer | Mutative 1.3.0 | Immer + plugin |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| array-shift-nested | 1,000 | 112 | 713 | 29,745 | 110 |
-| array-unshift-nested | 1,000 | 115 | 736 | 29,625 | 113 |
-| array-splice-insert-nested | 1,000 | 59.6 | 399 | 14,840 | 62.8 |
-| array-reverse-nested | 1,000 | 111 | 726 | 30,703 | 110 |
-| array-reverse-primitive | 1,000 | 94.5 | 466 | 528 | 152 |
-| array-shift-nested | 10,000 | 1,319 | 9,681 | 296,350 | 1,332 |
-| array-unshift-nested | 10,000 | 1,138 | 10,759 | 290,096 | 1,280 |
-| array-splice-insert-nested | 10,000 | 622 | 5,431 | 149,744 | 783 |
-| array-reverse-nested | 10,000 | 1,210 | 11,703 | 313,999 | 1,195 |
-| array-reverse-primitive | 10,000 | 1,241 | 5,160 | 5,948 | 1,797 |
+| array-shift-nested | 1,000 | 40.7 | 668 | 25,779 | 100 |
+| array-unshift-nested | 1,000 | 43.5 | 700 | 25,551 | 102 |
+| array-splice-insert-nested | 1,000 | 27.2 | 341 | 12,765 | 338 |
+| array-reverse-nested | 1,000 | 41.4 | 703 | 27,063 | 99.5 |
+| array-reverse-primitive | 1,000 | 27.6 | 465 | 488 | 141 |
+| array-shift-nested | 10,000 | 382 | 7,723 | 276,615 | 978 |
+| array-unshift-nested | 10,000 | 401 | 8,168 | 277,250 | 978 |
+| array-splice-insert-nested | 10,000 | 225 | 3,850 | 136,818 | 4,193 |
+| array-reverse-nested | 10,000 | 387 | 8,460 | 276,376 | 976 |
+| array-reverse-primitive | 10,000 | 318 | 4,955 | 5,331 | 1,646 |
 
 #### Immer's array-method plugin
 
-In the [separate plugin dataset](#immer-with-enablearraymethods), Mutative was faster in 172 of 328 cases, within 5% in 45 and slower in 111. The geometric mean of Immer/Mutative time was 1.06×.
-
-In Immer 11.2.14, enabling the plugin changes how some callbacks and removed elements behave. A recipe that writes to an object returned by `shift`, `pop` or `splice` can modify the original state or throw on a frozen object. The [correctness audit](../../test/immer-array-methods.md) covers these cases.
+In the [separate plugin dataset](#immer-with-enablearraymethods), Mutative was faster in 163 of 328 cases, within 5% in 24 and slower in 141. The geometric mean of Immer/Mutative time was 1.46×. The [correctness audit](../../test/immer-array-methods.md) covers the removal and reordering cases that now pass in Immer 11.2.26.
 
 ### Searches of changed arrays
 
@@ -240,26 +344,26 @@ Each recipe finds the last row in an array of nested rows and updates it. `searc
 
 | Scenario | Rows | Freeze | Mutative 2.1.0 | Mutative 1.3.0 | Immer | Hand-written | Immer/Mutative |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| search-draft | 100 | off | 22.9 | 39.9 | 25.1 | 0.16 | 1.10 |
-| search-draft | 100 | on | 24.1 | 43.1 | 26.9 | — | 1.11 |
-| search-current | 100 | off | 13.9 | 48.6 | 19.7 | 0.16 | 1.42 |
-| search-current | 100 | on | 15.0 | 51.5 | 20.6 | — | 1.37 |
-| search-current-shifted | 100 | off | 3.96 | 161 | 82.9 | 0.14 | 20.96 |
-| search-current-shifted | 100 | on | 5.00 | 168 | 86.9 | — | 17.38 |
-| search-draft | 1,000 | off | 226 | 375 | 235 | 1.00 | 1.04 |
-| search-draft | 1,000 | on | 228 | 397 | 244 | — | 1.07 |
-| search-current | 1,000 | off | 27.2 | 373 | 111 | 0.98 | 4.08 |
-| search-current | 1,000 | on | 27.0 | 397 | 114 | — | 4.20 |
-| search-current-shifted | 1,000 | off | 25.5 | 1,570 | 803 | 0.97 | 31.47 |
-| search-current-shifted | 1,000 | on | 26.6 | 1,579 | 833 | — | 31.34 |
-| search-draft | 10,000 | off | 2,151 | 3,785 | 2,377 | 70.5 | 1.10 |
-| search-draft | 10,000 | on | 2,151 | 4,033 | 2,501 | — | 1.16 |
-| search-current | 10,000 | off | 195 | 3,902 | 1,008 | 69.7 | 5.18 |
-| search-current | 10,000 | on | 194 | 4,117 | 1,011 | — | 5.21 |
-| search-current-shifted | 10,000 | off | 285 | 20,021 | 10,821 | 70.0 | 37.98 |
-| search-current-shifted | 10,000 | on | 283 | 19,941 | 11,221 | — | 39.71 |
+| search-draft | 100 | off | 22.2 | 37.3 | 22.0 | 0.15 | 0.99 |
+| search-draft | 100 | on | 23.3 | 40.2 | 23.2 | — | 1.00 |
+| search-current | 100 | off | 12.2 | 44.5 | 3.51 | 0.15 | 0.29 |
+| search-current | 100 | on | 13.2 | 46.8 | 4.18 | — | 0.32 |
+| search-current-shifted | 100 | off | 3.65 | 148 | 71.3 | 0.13 | 19.54 |
+| search-current-shifted | 100 | on | 4.51 | 152 | 77.6 | — | 17.20 |
+| search-draft | 1,000 | off | 218 | 346 | 205 | 0.90 | 0.94 |
+| search-draft | 1,000 | on | 219 | 367 | 213 | — | 0.97 |
+| search-current | 1,000 | off | 25.1 | 341 | 11.2 | 0.93 | 0.45 |
+| search-current | 1,000 | on | 25.6 | 364 | 13.1 | — | 0.51 |
+| search-current-shifted | 1,000 | off | 24.1 | 1,424 | 705 | 0.91 | 29.20 |
+| search-current-shifted | 1,000 | on | 24.9 | 1,447 | 730 | — | 29.29 |
+| search-draft | 10,000 | off | 2,046 | 3,482 | 2,075 | 66.2 | 1.01 |
+| search-draft | 10,000 | on | 2,039 | 3,709 | 2,151 | — | 1.06 |
+| search-current | 10,000 | off | 182 | 3,563 | 146 | 22.8 | 0.80 |
+| search-current | 10,000 | on | 181 | 3,742 | 147 | — | 0.81 |
+| search-current-shifted | 10,000 | off | 269 | 16,722 | 8,620 | 65.9 | 32.02 |
+| search-current-shifted | 10,000 | on | 264 | 17,035 | 8,983 | — | 34.02 |
 
-With freeze off, the draft search took 1.6×, 8.3× and 11.1× as long as a snapshot search at 100, 1,000 and 10,000 rows respectively. Each `current()` copies changed parts again, so reuse a snapshot for multiple reads if the draft has stayed the same.
+Each call of `current()` copies changed parts again. Reuse a snapshot for multiple reads while the draft stays the same.
 
 ### Map and Set values
 
@@ -267,14 +371,14 @@ The following workloads use 100 entries with patches and freeze off.
 
 | Scenario | Mutative 2.1.0 | Immer | Mutative 1.3.0 | Hand-written | Immer/Mutative |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| map-update | 4.87 | 5.17 | 5.72 | 3.97 | 1.06 |
-| map-read | 31.7 | 42.9 | 53.5 | 0.27 | 1.35 |
-| map-forEach | 2.63 | 6.74 | 9.80 | 0.62 | 2.56 |
-| map-set-beside | 8.51 | 15.3 | 18.3 | 4.63 | 1.79 |
-| set-add | 0.62 | 5.99 | 7.31 | 0.49 | 9.71 |
-| set-delete | 0.63 | 5.90 | 7.24 | 0.53 | 9.44 |
-| set-read | 0.53 | 0.63 | 5.29 | 0.03 | 1.19 |
-| set-update | 3.58 | 43.3 | 9.98 | 2.30 | 12.09 |
+| map-update | 4.58 | 4.82 | 5.32 | 3.72 | 1.05 |
+| map-read | 30.7 | 31.1 | 49.2 | 0.26 | 1.01 |
+| map-forEach | 2.45 | 6.21 | 9.34 | 0.59 | 2.53 |
+| map-set-beside | 7.90 | 14.3 | 17.1 | 4.41 | 1.81 |
+| set-add | 0.58 | 5.55 | 6.80 | 0.45 | 9.54 |
+| set-delete | 0.58 | 5.46 | 6.74 | 0.49 | 9.43 |
+| set-read | 0.51 | 0.51 | 4.90 | 0.03 | 1.02 |
+| set-update | 3.37 | 39.8 | 9.04 | 2.16 | 11.83 |
 
 ### Patch application
 
@@ -282,20 +386,20 @@ The following workloads use 100 entries with patches and freeze off.
 
 | Scenario | Rows | Freeze | Mutative 2.1.0 | Mutative 1.3.0 | Immer | Immer/Mutative |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| apply-update-10pct | 100 | off | 8.11 | 21.9 | 11.2 | 1.38 |
-| apply-array-ops | 100 | off | 2.92 | 127 | 81.0 | 27.72 |
-| apply-reverse | 100 | off | 86.6 | 144 | 100 | 1.16 |
-| apply-update-10pct | 100 | on | 11.0 | 26.3 | 14.2 | 1.29 |
-| apply-array-ops | 100 | on | 4.21 | 129 | 85.5 | 20.31 |
-| apply-reverse | 100 | on | 110 | 165 | 135 | 1.23 |
-| apply-update-10pct | 1,000 | off | 77.4 | 204 | 111 | 1.43 |
-| apply-update-10pct | 1,000 | on | 100 | 245 | 139 | 1.38 |
-| apply-reverse | 1,000 | off | 850 | 1,447 | 1,007 | 1.19 |
-| apply-reverse | 1,000 | on | 1,065 | 1,628 | 1,316 | 1.24 |
-| apply-update-10pct | 10,000 | off | 816 | 2,091 | 1,141 | 1.40 |
-| apply-update-10pct | 10,000 | on | 1,042 | 2,510 | 1,452 | 1.39 |
-| apply-reverse | 10,000 | off | 9,413 | 15,873 | 11,307 | 1.20 |
-| apply-reverse | 10,000 | on | 11,695 | 17,763 | 14,397 | 1.23 |
+| apply-update-10pct | 100 | off | 7.72 | 20.0 | 10.1 | 1.30 |
+| apply-array-ops | 100 | off | 2.65 | 116 | 74.5 | 28.09 |
+| apply-reverse | 100 | off | 77.9 | 135 | 104 | 1.33 |
+| apply-update-10pct | 100 | on | 10.3 | 24.2 | 12.9 | 1.25 |
+| apply-array-ops | 100 | on | 3.76 | 119 | 78.6 | 20.92 |
+| apply-reverse | 100 | on | 98.5 | 153 | 110 | 1.12 |
+| apply-update-10pct | 1,000 | off | 73.5 | 193 | 97.2 | 1.32 |
+| apply-update-10pct | 1,000 | on | 94.0 | 229 | 123 | 1.31 |
+| apply-reverse | 1,000 | off | 752 | 1,336 | 1,021 | 1.36 |
+| apply-reverse | 1,000 | on | 955 | 1,510 | 1,099 | 1.15 |
+| apply-update-10pct | 10,000 | off | 757 | 1,941 | 991 | 1.31 |
+| apply-update-10pct | 10,000 | on | 965 | 2,305 | 1,249 | 1.29 |
+| apply-reverse | 10,000 | off | 8,116 | 14,190 | 11,005 | 1.36 |
+| apply-reverse | 10,000 | on | 10,120 | 16,127 | 11,807 | 1.17 |
 
 ### Selected times
 
@@ -303,103 +407,117 @@ Microseconds per complete scenario, medians of three runs.
 
 | Scenario | Rows | Freeze | Patches | Mutative 2.1.0 | Mutative 1.3.0 | Immer | Hand-written | Immer/Mutative |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| small-object-update | 100 | off | off | 0.49 | 0.88 | 0.61 | 0.03 | 1.25 |
-| read-index | 100 | off | off | 50.3 | 66.2 | 77.4 | 0.15 | 1.54 |
-| rtkq-sequence | 100 | off | off | 1,107 | 2,103 | 1,199 | 390 | 1.08 |
-| sortById-reverse | 100 | off | off | 61.1 | 100 | 57.9 | 1.27 | 0.95 |
-| array-shift-nested | 100 | off | off | 0.73 | 85.8 | 56.5 | 0.06 | 77.29 |
-| update-largeObject1 | 100 | off | off | 57.6 | 61.8 | 178 | 145 | 3.09 |
-| update-largeObject1 | 100 | on | off | 70.2 | 171 | 182 | — | 2.60 |
-| object-update | 100 | off | off | 3.44 | 6.73 | 3.64 | 2.35 | 1.06 |
-| map-update | 100 | off | off | 4.87 | 5.72 | 5.17 | 3.97 | 1.06 |
-| set-update | 100 | off | off | 3.58 | 9.98 | 43.3 | 2.30 | 12.09 |
-| class-update | 100 | on | off | 2.29 | 5.78 | 2.08 | — | 0.91 |
-| apply-array-ops | 100 | off | off | 2.92 | 127 | 81.0 | — | 27.72 |
-| return-filter | 100 | off | off | 26.0 | 29.1 | 27.4 | 0.21 | 1.05 |
-| return-fresh | 100 | off | off | 19.4 | 31.4 | 36.8 | 1.51 | 1.89 |
-| return-fresh-raw | 100 | off | off | 2.57 | 2.66 | 37.2 | 1.52 | 14.46 |
-| search-current | 100 | off | off | 13.9 | 48.6 | 19.7 | 0.16 | 1.42 |
-| array-splice-insert-nested | 1,000 | off | off | 4.51 | 445 | 305 | 2.35 | 67.55 |
-| object-update | 1,000 | off | off | 57.6 | 64.8 | 150 | 147 | 2.61 |
-| class-wide-update | 1,000 | on | off | 22.9 | 473 | 251 | — | 10.97 |
-| map-update | 1,000 | off | off | 44.3 | 45.3 | 44.9 | 42.5 | 1.01 |
-| read-index | 10,000 | off | off | 6,037 | 7,381 | 12,140 | 77.0 | 2.01 |
-| array-shift-nested | 10,000 | off | off | 8.00 | 11,156 | 9,108 | 1.68 | 1,138.52 |
-| array-unshift-nested | 10,000 | off | off | 16.8 | 10,158 | 8,614 | 31.7 | 511.72 |
-| array-reverse-nested | 10,000 | off | off | 15.0 | 11,331 | 9,725 | 10.7 | 647.00 |
-| array-reverse-nested | 10,000 | off | on | 1,210 | 313,999 | 11,703 | — | 9.67 |
-| set-update | 10,000 | off | off | 629 | 1,220 | 7,257 | 469 | 11.54 |
-| object-update | 10,000 | off | off | 1,360 | 1,407 | 2,498 | 2,464 | 1.84 |
-| apply-reverse | 10,000 | off | off | 9,413 | 15,873 | 11,307 | — | 1.20 |
-| push-and-insert | 10,000 | off | on | 71.6 | 240 | 415 | — | 5.80 |
-| return-replace | 10,000 | on | off | 0.47 | 2,905 | 0.73 | — | 1.54 |
-| return-filter | 10,000 | off | off | 3,168 | 3,126 | 3,149 | 85.2 | 0.99 |
-| search-current-shifted | 10,000 | off | off | 285 | 20,021 | 10,821 | 70.0 | 37.98 |
+| small-object-update | 100 | off | off | 0.47 | 0.82 | 0.56 | 0.02 | 1.19 |
+| read-index | 100 | off | off | 48.5 | 62.8 | 49.1 | 0.15 | 1.01 |
+| rtkq-sequence | 100 | off | off | 997 | 1,901 | 1,045 | 362 | 1.05 |
+| sortById-reverse | 100 | off | off | 58.9 | 94.5 | 60.8 | 1.22 | 1.03 |
+| array-shift-nested | 100 | off | off | 0.69 | 81.3 | 54.1 | 0.05 | 78.30 |
+| update-largeObject1 | 100 | off | off | 52.0 | 55.9 | 156 | 131 | 3.01 |
+| update-largeObject1 | 100 | on | off | 61.1 | 160 | 160 | — | 2.61 |
+| object-update | 100 | off | off | 3.22 | 6.13 | 3.35 | 2.21 | 1.04 |
+| map-update | 100 | off | off | 4.58 | 5.32 | 4.82 | 3.72 | 1.05 |
+| set-update | 100 | off | off | 3.37 | 9.04 | 39.8 | 2.16 | 11.83 |
+| class-update | 100 | on | off | 2.09 | 5.35 | 1.76 | — | 0.84 |
+| apply-array-ops | 100 | off | off | 2.65 | 116 | 74.5 | — | 28.09 |
+| return-filter | 100 | off | off | 25.5 | 26.7 | 23.9 | 0.19 | 0.94 |
+| return-fresh | 100 | off | off | 18.2 | 29.0 | 12.2 | 1.41 | 0.67 |
+| return-fresh-raw | 100 | off | off | 2.38 | 2.49 | 12.2 | 1.41 | 5.12 |
+| search-current | 100 | off | off | 12.2 | 44.5 | 3.51 | 0.15 | 0.29 |
+| array-splice-insert-nested | 1,000 | off | off | 4.11 | 401 | 275 | 2.10 | 66.88 |
+| object-update | 1,000 | off | off | 52.1 | 56.1 | 135 | 132 | 2.59 |
+| class-wide-update | 1,000 | on | off | 21.7 | 427 | 228 | — | 10.51 |
+| map-update | 1,000 | off | off | 40.7 | 41.5 | 41.0 | 39.5 | 1.01 |
+| read-index | 10,000 | off | off | 4,940 | 6,545 | 5,055 | 50.4 | 1.02 |
+| array-shift-nested | 10,000 | off | off | 7.33 | 8,664 | 6,629 | 1.47 | 904.81 |
+| array-unshift-nested | 10,000 | off | off | 15.3 | 8,371 | 6,795 | 29.0 | 445.24 |
+| array-reverse-nested | 10,000 | off | off | 14.0 | 8,692 | 7,017 | 9.91 | 502.24 |
+| array-reverse-nested | 10,000 | off | on | 387 | 276,376 | 8,460 | — | 21.84 |
+| set-update | 10,000 | off | off | 565 | 1,069 | 5,862 | 416 | 10.38 |
+| object-update | 10,000 | off | off | 1,191 | 1,231 | 2,182 | 2,178 | 1.83 |
+| apply-reverse | 10,000 | off | off | 8,116 | 14,190 | 11,005 | — | 1.36 |
+| push-and-insert | 10,000 | off | on | 60.7 | 220 | 173 | — | 2.84 |
+| return-replace | 10,000 | on | off | 0.45 | 2,669 | 0.35 | — | 0.77 |
+| return-filter | 10,000 | off | off | 2,898 | 2,673 | 2,392 | 79.9 | 0.83 |
+| search-current-shifted | 10,000 | off | off | 269 | 16,722 | 8,620 | 65.9 | 32.02 |
 
 ### Against a hand-written reducer
 
-The hand-written reducer was faster in 131 of 154 cases, within 5% in 5 and slower in 18. The geometric mean of Mutative time divided by hand-written time was 7.7×. At 10,000 entries, adding to a Set took 50.3 µs in Mutative and 84.6 µs with the hand-written reducer. Updating one Map value took 616 µs and 612 µs respectively.
+The hand-written reducer was faster in 136 of 160 cases, within 5% in 6 and slower in 18. The geometric mean of Mutative time divided by hand-written time was 7.62×. At 10,000 entries, adding to a Set took 35.5 µs in Mutative and 68.2 µs with the hand-written reducer.
 
 ### Memory
 
-Mutative 2.1.0 allocated less per iteration than 1.3.0 in 105 of 114 sampled cases. The remaining 9 were within 5%. Against Immer, it was lower in 78 of 114 cells, within 5% in 14 and higher in 22. The table shows KiB allocated per iteration with freezing off, using medians of three isolated workers.
+Compared with Mutative 1.3.0, Mutative 2.1.0 allocated less in 120 of 138 cases, within 5% in 12 and more in 6.
+
+Compared with Immer, Mutative 2.1.0 allocated less in 62 of 138 cases, within 5% in 34 and more in 42.
+
+The table shows sampled KiB allocated per iteration with freezing off, using medians of three isolated workers.
 
 | Scenario | Rows | Patches | Mutative 2.1.0 | Mutative 1.3.0 | Immer | Hand-written |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| read-index | 100 | off | 98.6 | 152.6 | 170.2 | 1.7 |
-| push-and-insert | 100 | off | 112.7 | 1,367.6 | 64.6 | 19.8 |
-| object-update | 1,000 | off | 112.2 | 1,315.1 | 15.0 | 11.3 |
-| set-add | 10,000 | off | 329.6 | 2,877.1 | 1,612.2 | 325.5 |
-| array-reverse-nested | 10,000 | off | 87.1 | 11,058.4 | 10,896.3 | 84.1 |
-| array-reverse-nested | 10,000 | on | 2,890.6 | 268,850.3 | 13,757.0 | — |
+| read-index | 100 | off | 97.9 | 151.2 | 112.3 | 1.9 |
+| push-and-insert | 100 | off | 113.2 | 1,365.8 | 64.5 | 19.7 |
+| object-update | 1,000 | off | 112.1 | 1,315.2 | 15.1 | 11.5 |
+| set-add | 10,000 | off | 329.4 | 2,881.3 | 1,612.8 | 326.1 |
+| array-reverse-nested | 10,000 | off | 87.1 | 11,055.6 | 9,228.2 | 84.0 |
+| array-reverse-nested | 10,000 | on | 2,356.3 | 268,650.7 | 12,229.9 | — |
+| assign-prepared | 10,000 | off | 9.5 | 10.9 | 9.5 | 6.2 |
+| assign-fresh | 10,000 | off | 859.6 | 869.2 | 868.7 | 866.4 |
 
-With patches and freezing off, allocation includes work that can be collected right away. With patches on and freezing off, reversing 10,000 nested rows retained about 1,797 KiB per output in Mutative 2.1.0, 9,883 KiB in Mutative 1.3.0 and 1,797 KiB in Immer. Retained heap includes the result and patches held during measurement.
+With patches on and freezing off, reversing 10,000 nested rows retained about 1,797 KiB per output in Mutative 2.1.0, 9,883 KiB in Mutative 1.3.0 and 1,797 KiB in Immer. Retained heap includes the result and patches held during measurement.
 
 ### Immer with `enableArrayMethods`
 
-The plugin reports run only Mutative and Immer with `--library both --immer-array-methods` in separate processes. The three reports contain 1,968 timing trials from 504 processes. These results are separate from the main comparison.
+The plugin reports run only Mutative and Immer with `--library both --immer-array-methods` in separate processes. The three reports contain 1,968 timing trials from 504 processes. Across these 328 pairs, the median Immer/Mutative ratio was 1.04×. These results are separate from the main comparison.
 
 | Comparator | Faster / within 5% / slower | Geometric mean Immer/Mutative |
 | --- | ---: | ---: |
-| Immer 11.2.14 with `enableArrayMethods`, all plugin cells | 172 / 45 / 111 of 328 | 1.06× |
-| Array-method scenarios only | 79 / 40 / 53 of 172 | 1.08× |
+| Immer 11.2.26 with `enableArrayMethods`, all plugin cells | 163 / 24 / 141 of 328 | 1.46× |
+| Array-method scenarios only | 97 / 13 / 62 of 172 | 1.99× |
 
 | Scenario | Rows | Freeze | Patches | Mutative 2.1.0 | Immer + plugin | Immer/Mutative |
 | --- | ---: | --- | --- | ---: | ---: | ---: |
-| array-shift-nested | 10,000 | off | off | 8.02 | 2.87 | 0.36 |
-| array-shift-nested | 10,000 | off | on | 1,309 | 1,332 | 1.02 |
-| array-shift-nested | 10,000 | on | off | 3.28 | 3.08 | 0.94 |
-| array-reverse-nested | 10,000 | off | off | 15.0 | 10.4 | 0.69 |
-| array-reverse-nested | 10,000 | off | on | 1,203 | 1,195 | 0.99 |
-| array-splice-insert-nested | 10,000 | off | off | 22.4 | 18.0 | 0.80 |
-| array-splice-insert-nested | 10,000 | off | on | 616 | 783 | 1.27 |
-| array-reverse-primitive | 10,000 | off | on | 1,228 | 1,797 | 1.46 |
-| array-shift-nested | 1,000 | off | on | 113 | 110 | 0.98 |
-| array-shift-nested | 100 | off | off | 0.74 | 0.64 | 0.87 |
-| array-push-primitive | 100 | off | off | 1.07 | 0.72 | 0.67 |
-| array-sort-nested | 100 | off | off | 100 | 6.96 | 0.07 |
-| search-draft | 10,000 | off | off | 2,133 | 98.1 | 0.05 |
-| read-missing | 10,000 | off | off | 1,987 | 108 | 0.05 |
+| array-shift-nested | 10,000 | off | off | 7.36 | 5.44 | 0.74 |
+| array-shift-nested | 10,000 | off | on | 384 | 978 | 2.55 |
+| array-shift-nested | 10,000 | on | off | 2.83 | 5.77 | 2.04 |
+| array-reverse-nested | 10,000 | off | off | 14.1 | 9.43 | 0.67 |
+| array-reverse-nested | 10,000 | off | on | 389 | 976 | 2.51 |
+| array-splice-insert-nested | 10,000 | off | off | 20.5 | 3,333 | 162.40 |
+| array-splice-insert-nested | 10,000 | off | on | 225 | 4,193 | 18.64 |
+| array-reverse-primitive | 10,000 | off | on | 316 | 1,646 | 5.22 |
+| array-shift-nested | 1,000 | off | on | 40.3 | 100 | 2.48 |
+| array-shift-nested | 100 | off | off | 0.69 | 0.86 | 1.24 |
+| array-push-primitive | 100 | off | off | 1.01 | 0.60 | 0.59 |
+| array-sort-nested | 100 | off | off | 95.0 | 6.43 | 0.07 |
+| search-draft | 10,000 | off | off | 2,034 | 90.9 | 0.04 |
+| read-missing | 10,000 | off | off | 1,845 | 95.7 | 0.05 |
 
-In this dataset, sorting 100 nested rows took 100 µs in Mutative and 6.96 µs in Immer. Removing the first of 10,000 rows took 8.02 µs and 2.87 µs respectively, all with freezing and patches off. These recipes do not write to callback arguments or removed objects.
+The plugin passes base elements to optimized predicates and comparators. These recipes only read callback arguments. See the [array regression tests](../../test/immer-array-methods.md).
 
 ### Upgrading from 2.0.2
 
-A separate local run compared this build with the [v2.0.2 tag](https://github.com/unadlib/mutative/tree/v2.0.2) using the [regression budgets](../README.md#ci-regression-budgets). It covered 38 workloads at 1,000 rows. For each build, the timing check takes the fastest of five runs per case. For memory it uses three pairs of runs.
+A separate local run compared this build with the [v2.0.2 tag](https://github.com/unadlib/mutative/tree/v2.0.2) using the [regression budgets](../README.md#ci-regression-budgets). It covered 39 workloads at 1,000 rows. For each build, the timing check takes the fastest of five runs per case. For memory it uses three pairs of runs.
 
-All 146 latency, 38 allocation and 38 retained heap checks passed. Using the 5% bands from this report, 2.1.0 was faster in 90 timing cases, within 5% in 51 and slower in 5. The median of the 146 time ratios shows a drop of 7.8%. The largest relative slowdown was `search-current-shifted` with auto-freeze off and patches on, from 150.88 to 175.42 µs. The latency budget flags a case when the increase exceeds both 30% and 500 ns per call.
-
-The table lists all five cases that took over 5% longer in 2.1.0 by the fastest-run measure. For `search-current-shifted` with freeze off, the medians of those same runs were within 5% (181.60 µs in 2.0.2 and 179.69 µs in 2.1.0).
+All 150 latency, 38 allocation and 38 retained heap checks passed. Using the 5% bands, 2.1.0 was faster in 90 of 150 cases, within 5% in 45 and slower in 15. The median change in elapsed time was a 12.2% decrease. The table lists every case that took over 5% longer. A latency budget failure requires an increase over both 30% and 500 ns.
 
 | Workload | Freeze | Patches | 2.0.2 (µs) | 2.1.0 (µs) | Increase |
 | --- | --- | --- | ---: | ---: | ---: |
-| `search-current-shifted` | off | on | 150.883 | 175.420 | 16.26% |
-| `class-wide-update` | off | off | 104.199 | 118.701 | 13.92% |
-| `class-wide-update` | off | on | 107.201 | 118.533 | 10.57% |
-| `search-current-shifted` | on | on | 167.115 | 176.645 | 5.70% |
-| `deep-update` | off | on | 4.248 | 4.462 | 5.04% |
+| `class-wide-update` | off | off | 97.358 | 108.404 | 11.35% |
+| `class-wide-update` | off | on | 98.466 | 109.108 | 10.81% |
+| `search-draft` | off | on | 209.399 | 231.092 | 10.36% |
+| `search-draft` | off | off | 210.404 | 229.925 | 9.28% |
+| `map-forEach` | on | off | 26.529 | 28.961 | 9.17% |
+| `set-update` | off | off | 29.978 | 32.670 | 8.98% |
+| `map-forEach` | on | on | 26.628 | 28.992 | 8.88% |
+| `set-update` | off | on | 30.169 | 32.493 | 7.70% |
+| `return-filter` | off | on | 244.085 | 261.016 | 6.94% |
+| `return-filter` | on | on | 255.397 | 271.085 | 6.14% |
+| `set-update-10pct` | on | off | 91.636 | 97.148 | 6.01% |
+| `return-filter` | off | off | 244.503 | 258.761 | 5.83% |
+| `return-filter` | on | off | 256.133 | 270.704 | 5.69% |
+| `apply-update-10pct` | off | off | 86.973 | 91.466 | 5.17% |
+| `deep-update` | off | off | 3.650 | 3.834 | 5.05% |
 
-With the [README's browser bundle settings](../../README.md#performance), Brotli size for `create` grew from 8,293 to 8,701 bytes. With `apply`, `current` and `original` included it grew from 8,916 to 9,763 bytes.
+With the [README browser bundle settings](../../README.md#performance), Brotli size for `create` went from 8,293 to 8,801 bytes. With `apply`, `current` and `original` included, it went from 8,916 to 9,834 bytes.
 
 #### First and repeated edits of frozen inputs
 
@@ -409,22 +527,26 @@ These additional measurements show microseconds per edit with auto-freeze on and
 
 | Input | Version | First edit | Same input again | Edit previous result |
 | --- | ---: | ---: | ---: | ---: |
-| 10,000-row array | 2.0.2 | 174.90 | 171.92 | 168.09 |
-| 10,000-row array | 2.1.0 | 469.85 | 5.85 | 5.56 |
-| 1,000-property object | 2.0.2 | 103.76 | 102.79 | 101.44 |
-| 1,000-property object | 2.1.0 | 149.75 | 60.90 | 64.18 |
-| 1,000-property marked instance | 2.0.2 | 494.21 | 486.11 | 539.64 |
-| 1,000-property marked instance | 2.1.0 | 307.63 | 23.28 | 166.09 |
+| 10,000-row array | 2.0.2 | 166.89 | 162.05 | 161.58 |
+| 10,000-row array | 2.1.0 | 451.69 | 6.27 | 6.09 |
+| 1,000-property object | 2.0.2 | 174.93 | 174.41 | 99.69 |
+| 1,000-property object | 2.1.0 | 243.17 | 107.55 | 71.84 |
+| 1,000-property marked instance | 2.0.2 | 455.37 | 456.06 | 508.80 |
+| 1,000-property marked instance | 2.1.0 | 280.57 | 26.28 | 135.61 |
 
 For each input, freeze rows of the form `{ i }`, then freeze an array of those rows or an object with properties `field0` through `field999`. For the marked case, use an otherwise empty class with the same properties and mark its instances as `immutable`. Prebuild 64 containers with shared rows and a separate starting container for the sequence. After 15 warmup edits, time each call with `performance.now()` and take the median of 64 edits per column. The table gives the median of six such runs in separate Node processes, rotating the build order.
 
-In a separate test, each recipe took the previous result as its input, with auto-freeze on and patches off. A `small-object-update` took about 0.74 µs in both versions. A `deep-update` took 5.27 µs in 2.0.2 and 4.79 µs in 2.1.0. Changing all 1,000 rows in each successive edit (`mutation-density-100pct`) took 818.80 µs in 2.0.2 and 929.68 µs in 2.1.0. Each process warmed up for 108 ms, then measured five 25 ms batches. These are medians of the batch medians across six processes per build. The upgrade measurements are separate from the comparisons with Immer above.
+A separate sequence fed each result into the next edit with auto-freeze on and patches off. Each process warmed up for 108 ms and measured five 25 ms batches. The table shows microseconds per edit, using the median of the batch medians across six processes per build.
+
+| Scenario | 2.0.2 | 2.1.0 |
+| --- | ---: | ---: |
+| small-object-update | 0.70 | 0.69 |
+| deep-update | 4.99 | 4.39 |
+| mutation-density-100pct (1,000 rows) | 776.51 | 885.14 |
 
 ### Changes since the previous batch
 
-The previous batch measured `94028be` on 2026-12-08. The three tables in [Freeze off, patches on](#freeze-off-patches-on) now use patch-enabled measurements for all 32 rows. The earlier report showed patch-disabled times there. This candidate preserves marked Map key identity for recognized patch keys, binds extracted collection methods to their drafts, and limits production freezing to changes reachable from the result. It also checks the descriptors of external frozen inputs before reusing that information. The benchmark does not include the first edit of every external input.
-
-Immer 11.2.14, Mutative 1.3.0 and Mitata 1.0.34 stayed fixed. The matched geometric mean against Immer was 3.34× in this batch and 3.47× in the previous one. With the defaults it was 4.04× and 4.12× respectively. Separate batches are sensitive to machine load. Use the [paired regression checks](../README.md) to compare two Mutative revisions.
+The December 13–14 batch used Immer 11.2.14 and Mutative at `f6dc0872`. The new batch uses Immer 11.2.26 and adds `assign-prepared` and `assign-fresh` at all three sizes to both latency and memory measurements. Both scenarios are included in the selected and full aggregates. Changes in the inputs and the two libraries limit comparisons between batches. Use the paired results above to compare Mutative versions.
 
 ## Tradeoffs and limits
 
@@ -432,11 +554,10 @@ Immer 11.2.14, Mutative 1.3.0 and Mitata 1.0.34 stayed fixed. The matched geomet
 - A Set draft copies the Set on its first change and rebuilds order when a draft item changes. Its cost can grow with the number of items even for a single edit.
 - Finding the original position of a moved element may require searching the original array, for example after `reverse()`. Editing such an element can cost more than reordering alone.
 - Production auto-freeze can reuse information about verified frozen data properties. The first edit of an externally frozen array or wide object may need to check every descriptor. Accessors and inherited array elements can yield fresh values, so they still require checks.
-- The optional Immer array-method plugin changes callback and removal semantics. A plugin timing alone cannot tell you whether the behavior is appropriate for your recipe.
-- Across the 2,034 main timing cells for individual libraries, 55 had a slowest process mean more than 20% above their fastest. The largest ratio was 2.19× for `mutative-v1` on `class-wide-update` at 1,000 rows with freezing off and patches on. The tables use medians.
+- Optimized callbacks in the optional Immer array-method plugin receive base values. Benchmark recipes only read callback arguments.
+- Across the 2,112 main timing cells for individual libraries, 23 had a slowest process mean more than 20% above their fastest. The largest ratio was 2.96×. The tables use medians.
 - The suite isolates libraries in separate processes on one machine and one Node.js version. Application code, JavaScript engines and data shapes can change relative performance.
-- Freeze-on inputs are already frozen. The fresh-return workloads include the cost of creating and, when enabled, freezing the new payload. Allocation sampling and small retained heap differences can be noisy.
-- With the [README's esbuild configuration](../../README.md#performance), a browser bundle exporting only `create` measured 8.7 kB after Brotli compression. Exporting `create`, `apply`, `current` and `original` measured 9.8 kB.
+- Freeze-on runs pre-freeze the input and prepared payloads. Fresh assignments and returns include the cost of creating and, when enabled, freezing the new payload. Allocation sampling and small retained heap differences can be noisy.
 
 ## Native array method contract
 
@@ -454,18 +575,17 @@ The fast paths target data arrays. On these arrays, values, own-property presenc
 
 ## Source and artifact identity
 
-Commit [`f6dc0872`](https://github.com/unadlib/mutative/commit/f6dc0872e824d65b39d8d0ad86a585259817bc19) supplied both the Mutative 2.1.0 source and the benchmark harness. All process metadata records a clean Git worktree at that commit. The documentation update follows that measurement.
 
-The benchmark records SHA-256 hashes. The source hash uses sorted paths and contents as in [`build.mjs`](../build.mjs). Production hashes cover the exact distributed JavaScript files loaded by the benchmark.
+Commit [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) supplied the clean benchmark harness and production build. Its Mutative sources match `ef1a9e34`, the main branch before the Immer upgrade. The benchmark records SHA-256 hashes over the production inputs and sorted source paths and contents as in [build.mjs](../build.mjs).
 
 ```text
-Measured source:      89c6d5de889d42a82389f822fbf89dbf509d036ab462e2ac95743f3c838ef1f1
-Measured production:  41245a143b55f4a4b4411cca0430f8a14eaf5e6b4488df642dea9219bc22c86a
+Measured source:      99c9806a69dabc337c1cfd14dc451a827a8424093a88d17950fc1eb9b6c7ee1f
+Measured production:  5af1355700c92e897b62d5e0529e26b7c08978927d68e63ed820a58250f329e2
 Pinned v1 production: 15ad9df11178c64f80e66797ffe784a4eeedfb03759ca59ef61a64f4142fde41
-Immer production:     e299680f75273662fd6a0bda63734ebba00b1e01b9375caf836bfc64a115db74
+Immer production:     91954354b5a12938ea222ebe63268ec668bea9315b07ab092388b53b42b738bd
 ```
 
-The pinned v1 and Immer hashes match the previous batch. To verify the candidate production file, run the following at the measured commit.
+To verify the production file, run the following at the measured commit.
 
 ```sh
 pnpm build
@@ -474,16 +594,15 @@ shasum -a 256 dist/mutative.cjs.production.min.js
 
 ## Reproduce
 
-Use Node 24.16.0 and the frozen lockfile at `f6dc0872e824d65b39d8d0ad86a585259817bc19`. Run the commands sequentially from the repository root. The [benchmark guide](../README.md) explains options and workload semantics.
+Use Node 24.16.0 and the frozen lockfile at `b7e0989f800a8f51329e53ac97b8c2c0f67986f1`. Run the commands sequentially from the repository root. The [benchmark guide](../README.md) explains options and workload semantics.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-pnpm benchmark:immer:build
+pnpm benchmark:immer:check
 
-SCALE='^(read-index|read-forEach|read-missing|mutation-density-100pct|array-shift-nested|array-unshift-nested|array-splice-insert-nested|array-reverse-nested|array-reverse-primitive|shift-and-update|map-update|map-read|map-forEach|map-set-beside|set-add|set-read|set-update|object-update|object-delete|class-update|class-wide-update|apply-update-10pct|apply-reverse|return-replace|return-replace-raw|return-filter|search-draft|search-current|search-current-shifted|push-and-insert)$'
-MEMORY='^(small-object-update|noop-empty|read-index|mutation-density-100pct|array-reverse-primitive|array-reverse-nested|map-update|set-add|object-update|class-update|apply-update-10pct|return-filter|push-and-insert)$'
-MEMORY_SCALE='^(read-index|mutation-density-100pct|array-reverse-primitive|array-reverse-nested|map-update|set-add|object-update|push-and-insert)$'
+SCALE='^(read-index|read-forEach|read-missing|mutation-density-100pct|array-shift-nested|array-unshift-nested|array-splice-insert-nested|array-reverse-nested|array-reverse-primitive|shift-and-update|map-update|map-read|map-forEach|map-set-beside|set-add|set-read|set-update|object-update|object-delete|class-update|class-wide-update|apply-update-10pct|apply-reverse|return-replace|return-replace-raw|return-filter|search-draft|search-current|search-current-shifted|push-and-insert|assign-fresh|assign-prepared)$'
+MEMORY='^(small-object-update|noop-empty|read-index|mutation-density-100pct|array-reverse-primitive|array-reverse-nested|map-update|set-add|object-update|class-update|apply-update-10pct|return-filter|push-and-insert|assign-fresh|assign-prepared)$'
+MEMORY_SCALE='^(read-index|mutation-density-100pct|array-reverse-primitive|array-reverse-nested|map-update|set-add|object-update|push-and-insert|assign-fresh|assign-prepared)$'
 PLUGIN='^(array-|shift-and-update|sortById-reverse|reverse-array|add$|remove$|remove-high$|update-multiple|concat|filter|mapNested|remove-reuse|remove-high-reuse|apply-array-ops|apply-reverse|return-filter|search-|push-and-insert$)'
 PLUGIN_SCALE='^(read-index|read-forEach|read-missing|mutation-density-100pct|array-shift-nested|array-unshift-nested|array-splice-insert-nested|array-reverse-nested|array-reverse-primitive|shift-and-update|apply-reverse|return-filter|search-draft|search-current|search-current-shifted|push-and-insert)$'
 
@@ -505,12 +624,13 @@ for rows in 1000 10000; do
 done
 ```
 
-These commands ran in order without simultaneous tests or other benchmarks in this checkout. Raw reports were written under the ignored `perf-testing/results/2.1.0-f6dc0872/` directory. The commands above use shorter filenames in `perf-testing/results/`.
+The original reports are under the ignored `perf-testing/results/2.1.0-ef1a9e34-immer-11.2.26/` directory. These commands use shorter output paths. To reproduce the paired budgets, build a separate checkout of `v2.0.2` with its frozen lockfile and run `pnpm benchmark:ci --base-dir /path/to/v2.0.2` here.
 
 ## History
 
 Earlier versions of this summary in Git history describe each round. Cell counts list Mutative faster, within 5%, and slower, in that order.
 
+- 2026-12-13 and 2026-12-14, [`f6dc0872` report](https://github.com/unadlib/mutative/blob/ef1a9e3436f467ff5983113bb44061165300d864/perf-testing/reports/SUMMARY.md), 101 workloads against Immer 11.2.14. Matched settings gave 557 / 57 / 10 of 624 (3.34×), defaults 148 / 6 / 5 of 159 (4.04×). The 81 selected workloads gave 3.5× and 5.25×.
 - 2026-12-08, `main` at `94028be`, 101 workloads against Immer 11.2.14. With matched settings the result was 593 / 31 / 0 of 624 (geometric mean 3.47×). With the defaults it was 152 / 2 / 5 of 159 (4.12×). Across 81 selected workloads the ratios were 3.62× and 5.33× respectively.
 - 2026-12-06 and 2026-12-07, `main` at `d14b6f1`, 101 scenarios against Immer 11.2.14: 465 / 72 / 87 of 624 (geometric mean 2.49), 146 / 6 / 7 of 159 with each library's defaults (3.70), 542 / 80 / 4 against 1.3.0 (4.23), 18 / 4 / 132 of 154 against the hand-written reducer, and 156 / 39 / 133 of 328 against Immer 11.2.14 with `enableArrayMethods` (0.78).
 - 2026-12-06, `main` at `d14b6f1`, 101 scenarios against Immer 11.1.18: 604 / 19 / 3 of 626 (geometric mean 3.62), 158 / 0 / 3 of 161 with each library's defaults (6.58), 541 / 83 / 2 against 1.3.0 (4.22), and 18 / 3 / 133 of 154 against the hand-written reducer.
