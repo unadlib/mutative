@@ -8,11 +8,6 @@ import {
   type ArrayState,
 } from './immer-array-methods-cases';
 
-// Disable expected-failure handling to run the original correctness assertions.
-const reproduce = process.env.IMMER_ARRAY_METHODS_REPRO === '1';
-const contractTest = (knownFailure: boolean) =>
-  knownFailure && !reproduce ? test.fails : test;
-
 function replayJson<T>(base: T, patches: Patch[]): T {
   const operations: Operation[] = patches.map((patch) => {
     const path = patch.path.length
@@ -115,16 +110,11 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
         producer = new immer.Immer({ autoFreeze });
       });
 
-      describe.each(arrayMethodCases)('$name', ({ recipe, failure }) => {
+      describe.each(arrayMethodCases)('$name', ({ recipe }) => {
         let base: ArrayState;
         let before: ArrayState;
         let expected: ArrayState;
-        let produced: readonly [ArrayState, Patch[], Patch[]] | undefined;
-        let produceError: unknown;
-
-        const corruptsBase = optimized && failure === 'raw-return';
-        const rejectsRecipe = corruptsBase && preFrozen;
-        const unfinalized = optimized && failure === 'unfinalized-value';
+        let produced: readonly [ArrayState, Patch[], Patch[]];
 
         beforeAll(() => {
           base = makeArrayState();
@@ -134,106 +124,49 @@ describe.each([false, true])('enableArrayMethods = %s', (optimized) => {
           expected = structuredClone(base);
           recipe(expected);
           if (preFrozen) immer.freeze(base, true);
-          try {
-            produced = producer.produceWithPatches(base, recipe);
-          } catch (error) {
-            produceError = error;
-          }
+          produced = producer.produceWithPatches(base, recipe);
         });
 
-        const result = () => {
-          if (!produced) throw produceError;
-          return produced;
-        };
-
-        contractTest(rejectsRecipe)('accepts the recipe', () => {
-          expect(() => result()).not.toThrow();
+        test('produce without patches preserves the base and finalizes the result', () => {
+          const plainBase = structuredClone(before);
+          if (preFrozen) immer.freeze(plainBase, true);
+          const state = producer.produce(plainBase, recipe);
+          expect(plainBase).toStrictEqual(before);
+          expect(state).toStrictEqual(expected);
+          expect(() => JSON.stringify(state)).not.toThrow();
         });
 
-        contractTest(corruptsBase || unfinalized)(
-          'produce without patches preserves the base and finalizes the result',
-          () => {
-            const plainBase = structuredClone(before);
-            if (preFrozen) immer.freeze(plainBase, true);
-            const state = producer.produce(plainBase, recipe);
-            expect(plainBase).toStrictEqual(before);
-            expect(state).toStrictEqual(expected);
-            expect(() => JSON.stringify(state)).not.toThrow();
-          }
-        );
+        test('preserves the original base', () => {
+          expect(base).toStrictEqual(before);
+        });
 
-        if (rejectsRecipe) {
-          test('the rejected write targets a frozen base object', () => {
-            expect(produceError).toBeInstanceOf(TypeError);
-            expect(String(produceError)).toMatch(/read.only property/);
-            expect(base).toStrictEqual(before);
-          });
-        } else {
-          contractTest(corruptsBase)('preserves the original base', () => {
-            result();
-            expect(base).toStrictEqual(before);
-          });
+        test('matches the native mutation result', () => {
+          expect(produced[0]).toStrictEqual(expected);
+        });
 
-          contractTest(unfinalized)(
-            'matches the native mutation result',
-            () => {
-              expect(result()[0]).toStrictEqual(expected);
-            }
+        test('finalizes state and patch values for serialization', () => {
+          expect(() => JSON.stringify(produced)).not.toThrow();
+        });
+
+        test('Immer forward patches replay the result', () => {
+          expect(producer.applyPatches(before, produced[1])).toStrictEqual(
+            expected
           );
+        });
 
-          contractTest(unfinalized)(
-            'finalizes state and patch values for serialization',
-            () => {
-              expect(() => JSON.stringify(result())).not.toThrow();
-            }
+        test('JSON forward patches replay the result', () => {
+          expect(replayJson(before, produced[1])).toStrictEqual(expected);
+        });
+
+        test('Immer inverse patches recover the original base', () => {
+          expect(producer.applyPatches(produced[0], produced[2])).toStrictEqual(
+            before
           );
+        });
 
-          contractTest(unfinalized)(
-            'Immer forward patches replay the result',
-            () => {
-              const [, patches] = result();
-              expect(producer.applyPatches(before, patches)).toStrictEqual(
-                expected
-              );
-            }
-          );
-
-          contractTest(unfinalized)(
-            'JSON forward patches replay the result',
-            () => {
-              const [, patches] = result();
-              expect(replayJson(before, patches)).toStrictEqual(expected);
-            }
-          );
-
-          contractTest(corruptsBase)(
-            'Immer inverse patches recover the original base',
-            () => {
-              const [state, , inversePatches] = result();
-              expect(
-                producer.applyPatches(state, inversePatches)
-              ).toStrictEqual(before);
-            }
-          );
-
-          contractTest(corruptsBase)(
-            'JSON inverse patches recover the original base',
-            () => {
-              const [, , inversePatches] = result();
-              // Use the native expected result so inverse patch values are checked
-              // independently from an unfinalized Immer result.
-              expect(replayJson(expected, inversePatches)).toStrictEqual(
-                before
-              );
-            }
-          );
-
-          if (unfinalized) {
-            test('the returned state contains a revoked nested draft', () => {
-              expect(() => JSON.stringify(result()[0])).toThrow(/revoked/);
-            });
-          }
-        }
+        test('JSON inverse patches recover the original base', () => {
+          expect(replayJson(expected, produced[2])).toStrictEqual(before);
+        });
 
         test('Mutative preserves the base and replays both patch directions', () => {
           const mutativeBase = structuredClone(before);

@@ -45,7 +45,7 @@ test('supportsMode runs hole scenarios with patches for the candidate only', () 
     assert.equal(supportsMode(sparse, library, false, false), true);
   for (const library of ['mutative', 'mutative-v1'])
     assert.equal(supportsMode(sparse, library, true, false), true);
-  // Immer 11.2.14 copies frozen arrays with spread, turning holes into undefined.
+  // Immer 11.2.26 copies frozen arrays with spread, turning holes into undefined.
   assert.equal(supportsMode(sparse, 'immer', true, false), false);
   for (const autoFreeze of [false, true]) {
     assert.equal(supportsMode(sparse, 'mutative', autoFreeze, true), true);

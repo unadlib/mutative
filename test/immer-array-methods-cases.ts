@@ -9,15 +9,8 @@ export interface ArrayState {
   source?: { count: number };
 }
 
-export type ArrayMethodFailure =
-  | 'patch-order'
-  | 'raw-return'
-  | 'stale-assignment'
-  | 'unfinalized-value';
-
 export interface ArrayMethodCase {
   name: string;
-  failure?: ArrayMethodFailure;
   recipe: (draft: ArrayState) => void;
 }
 
@@ -191,7 +184,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'shift then edit removed object and push it back',
-    failure: 'raw-return',
     recipe(draft) {
       const removed = draft.items.shift()!;
       removed.value++;
@@ -200,7 +192,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'pop then edit removed object and unshift it back',
-    failure: 'raw-return',
     recipe(draft) {
       const removed = draft.items.pop()!;
       removed.value++;
@@ -209,7 +200,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'splice then edit removed object and push it back',
-    failure: 'raw-return',
     recipe(draft) {
       const [removed] = draft.items.splice(0, 1);
       removed.value++;
@@ -273,7 +263,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'push a wrapper containing a moved draft then reverse',
-    failure: 'unfinalized-value',
     recipe(draft) {
       const source = draft.source!;
       delete draft.source;
@@ -283,7 +272,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'unshift a wrapper containing a moved draft then reverse',
-    failure: 'unfinalized-value',
     recipe(draft) {
       const source = draft.source!;
       delete draft.source;
@@ -293,7 +281,6 @@ export const arrayMethodCases: ArrayMethodCase[] = [
   },
   {
     name: 'splice a wrapper containing a moved draft then reverse',
-    failure: 'unfinalized-value',
     recipe(draft) {
       const source = draft.source!;
       delete draft.source;

@@ -147,7 +147,7 @@ test('immer failed case - freeze Map key', () => {
   }
 });
 
-test('immer failed case - escaped draft', () => {
+test('finalizes nested drafts in an assigned array', () => {
   {
     setAutoFreeze(false);
     const dataSet = [{}, {}, {}] as any;
@@ -165,9 +165,10 @@ test('immer failed case - escaped draft', () => {
       draft.a.b = 2;
     });
 
-    expect(() => {
-      JSON.stringify(state);
-    }).toThrow();
+    expect(JSON.parse(JSON.stringify(state))).toEqual({
+      data: [{ b: 2 }, { a: { b: 1, c: [{ b: 2 }] } }, {}],
+      a: { b: 2 },
+    });
   }
 
   {
@@ -186,9 +187,10 @@ test('immer failed case - escaped draft', () => {
       draft.a.b = 2;
     });
 
-    expect(() => {
-      JSON.stringify(state);
-    }).not.toThrow();
+    expect(JSON.parse(JSON.stringify(state))).toEqual({
+      data: [{ b: 2 }, { a: { b: 1, c: [{ b: 2 }] } }, {}],
+      a: { b: 2 },
+    });
   }
 });
 
@@ -550,7 +552,7 @@ test('set - new Set API', () => {
     const squares = new Set([1, 4, 9]);
     const state = produce(odds, (draft) => {
       // @ts-ignore
-      expect(draft.intersection(squares)).toEqual(new Set([])); // it should be `new Set([1, 9])`
+      expect(draft.intersection(squares)).toEqual(new Set([1, 9]));
     });
   }
   {
@@ -718,7 +720,7 @@ test('apply - map with object key', () => {
     const [next, patches, inverse] = produceWithPatches(base, (draft) => {
       draft.map.get(key)!.value = 2;
     });
-    // ! Immer 11.2.14 cannot resolve a Map entry keyed by object
+    // ! Immer 11.2.26 cannot resolve a Map entry keyed by object
     expect(() => applyPatches(base, patches)).toThrow(/path doesn't resolve/);
     expect(() => applyPatches(next, inverse)).toThrow(/path doesn't resolve/);
   }
@@ -944,18 +946,14 @@ test('a plain Set that holds a draft is finalized', () => {
   };
   {
     enablePatches();
-    // Immer adds the finalized child to the Set but leaves the revoked draft
-    // proxy in it, and the add patch carries that Set.
-    // ! the Set should hold only the finalized child and the patches should replay
     const base = makeBase();
-    const [state, patches] = produceWithPatches(base, recipe);
+    const [state, patches, inversePatches] = produceWithPatches(base, recipe);
     expect(state.a.s!.size).toBe(1);
     expect(Array.from(state.a.s!).filter(isRevokedProxy)).toHaveLength(0);
     expect(state.a.s!.has(state.a.child)).toBe(true);
-    // ! the forward patches still lose the sibling child update
-    const replayed = applyPatches(base, patches);
-    expect(replayed.a.child).toEqual({ x: 1 });
-    expect(replayed).not.toEqual(state);
+    expect(state.a.child).toEqual({ x: 2 });
+    expect(applyPatches(base, patches)).toEqual(state);
+    expect(applyPatches(state, inversePatches)).toEqual(base);
   }
   {
     const base = makeBase();
