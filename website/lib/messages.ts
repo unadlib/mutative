@@ -56,7 +56,6 @@ const zh: Record<string, string> = {
   'Selected benchmark workloads': '选定的基准工作负载',
   'Every result checked against hand-written reducers':
     '每项结果均与手写 reducer 核对',
-  Fast: '高效',
   'Faster than Immer, by design': '设计使然，快于 Immer',
   'Mutative copies each object at most once per update and moves array elements natively on its copy, instead of through a draft proxy.':
     '每次更新最多复制每个对象一次，并在副本上原生移动数组元素，无需逐个经过草稿代理。',
@@ -135,7 +134,6 @@ const zh: Record<string, string> = {
     '高效的 JavaScript 不可变更新库。像修改普通数据一样修改草稿，即可得到下一个不可变状态。',
   Copied: '已复制',
   'Copy the install command': '复制安装命令',
-  'Relative time on selected workloads': '选定工作负载的相对耗时',
   'Immer (matched)': 'Immer（相同配置）',
   'Immer (defaults)': 'Immer（默认配置）',
   Docs: '文档',

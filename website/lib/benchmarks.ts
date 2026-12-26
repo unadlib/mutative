@@ -4,14 +4,17 @@
  * Keep these figures and the documentation aligned when updating a run.
  */
 
-/** The run that the figures come from. */
+/** Pin both measured versions here, even when the package version changes. */
 export const benchmarkRun = {
   machine: 'Apple M1 Max',
   node: '24.16.0',
+  mutative: '2.1.0',
   immer: '11.2.26',
   workloads: 103,
   selectedWorkloads: 83,
 };
+
+export const benchmarkComparison = `Mutative ${benchmarkRun.mutative} vs Immer ${benchmarkRun.immer}`;
 
 /**
  * Geometric means, medians, and outcome counts for the selected workloads of

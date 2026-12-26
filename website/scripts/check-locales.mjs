@@ -168,6 +168,28 @@ for (const route of routes) {
         .map((tag) => tag.id)
         .filter((id) => id && id !== 'toc-title')
     );
+    if (route === '/') {
+      // Keep the measured versions above the bars, even without JavaScript.
+      const figure =
+        html.match(/<figure\b[^>]*>([\s\S]*?)<\/figure>/)?.[1] ?? '';
+      const heading = figure
+        .split('<ul')[0]
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ');
+      const description = tags(html, 'meta').find(
+        (tag) => tag.name === 'description'
+      )?.content;
+      for (const library of ['Mutative', 'Immer']) {
+        const version = heading.match(
+          new RegExp(`${library} \\d+\\.\\d+\\.\\d+`)
+        )?.[0];
+        assert.ok(version, `Missing ${library} version above the bars: ${url}`);
+        assert.ok(
+          description?.includes(version),
+          `Missing ${version} in description: ${url}`
+        );
+      }
+    }
     if (route.startsWith('/docs/')) {
       assert.ok(
         documents.some(

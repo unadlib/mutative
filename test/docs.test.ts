@@ -185,8 +185,10 @@ describe('website/lib/benchmarks.ts', () => {
     const manifest = JSON.parse(read('package.json'));
     expect(benchmarkRun.immer).toBe(manifest.devDependencies.immer);
     const readme = section(read('README.md'), '## Performance');
+    expect(readme).toContain(`Mutative ${benchmarkRun.mutative}`);
     expect(readme).toContain(`Immer ${benchmarkRun.immer}`);
     const scope = section(summary, '## Scope and method');
+    expect(scope).toContain(`Mutative ${benchmarkRun.mutative} built from`);
     expect(scope).toContain(`${benchmarkRun.machine},`);
     expect(scope).toContain(`Node ${benchmarkRun.node},`);
     expect(scope).toContain(`${benchmarkRun.workloads} scenarios at 100 rows`);

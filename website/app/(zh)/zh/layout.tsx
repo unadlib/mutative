@@ -12,7 +12,7 @@ export const metadata = {
         default: 'Mutative - 高效的 JavaScript 不可变更新库',
         template: '%s | Mutative',
       },
-      description: `高效的 JavaScript 不可变更新。在 ${benchmarkRun.selectedWorkloads} 项选定基准工作负载中，相同配置下性能约为 Immer 的 ${speedups.matched.factor} 倍，各自默认配置下约为 ${speedups.defaults.factor} 倍（几何平均值）。`,
+      description: `高效的 JavaScript 不可变更新。在 ${benchmarkRun.selectedWorkloads} 项选定工作负载中，Mutative ${benchmarkRun.mutative} 的速度在相同配置下为 Immer ${benchmarkRun.immer} 的 ${speedups.matched.factor} 倍，在各自默认配置下为 ${speedups.defaults.factor} 倍（几何平均值）。`,
     },
     'zh'
   ),

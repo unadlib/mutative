@@ -1,6 +1,11 @@
 import { translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
-import { allSpeedups, benchmarkRun, speedups } from '@/lib/benchmarks';
+import {
+  allSpeedups,
+  benchmarkComparison,
+  benchmarkRun,
+  speedups,
+} from '@/lib/benchmarks';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { BenchmarkChart } from './benchmark-chart';
@@ -31,7 +36,7 @@ export function Benchmarks({ locale = 'en' }: { locale?: Locale }) {
     <section className="border-y bg-fd-card/50">
       <div className="mx-auto w-full max-w-[1100px] px-4 py-20 md:py-28">
         <SectionHeading
-          eyebrow={t('Fast')}
+          eyebrow={benchmarkComparison}
           title={t('Faster than Immer, by design')}
         >
           {t(
