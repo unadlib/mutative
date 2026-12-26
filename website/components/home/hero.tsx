@@ -1,4 +1,4 @@
-import { tagline, translator } from '@/lib/messages';
+import { translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
@@ -13,7 +13,6 @@ const brandText =
 
 export function Hero({ locale = 'en' }: { locale?: Locale }) {
   const t = translator(locale);
-  const [principle, speed] = tagline[locale];
   return (
     <section className="relative overflow-hidden border-b">
       {/* A grid that fades out, under a glow of the primary color. */}
@@ -41,10 +40,20 @@ export function Hero({ locale = 'en' }: { locale?: Locale }) {
           loading="eager"
           className="size-18 drop-shadow-[0_8px_32px_rgba(255,136,0,0.35)] md:size-24"
         />
-        <h1 className="mt-6 text-[clamp(2rem,9vw,3.5rem)] font-bold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
-          <span className={brandText}>{principle}</span>
+        <h1
+          className={`mt-6 font-bold leading-[1.1] tracking-tight lg:text-7xl ${
+            locale === 'en'
+              ? 'text-[clamp(1.5rem,7.5vw,3.75rem)]'
+              : 'text-[clamp(2rem,9vw,3.5rem)] sm:text-6xl'
+          }`}
+        >
+          <span className={brandText}>{t('Better')}</span>
+          {locale === 'en' ? ' ' : null}
+          {t('immutability')}
           <br />
-          {speed}
+          <span className={brandText}>{t('Faster')}</span>
+          {locale === 'en' ? ' ' : null}
+          {t('immutable updates')}
         </h1>
         <p className="mt-6 max-w-[660px] text-balance text-lg text-[#5d5d5d] dark:text-[#bdbdbd] md:text-xl">
           {t(

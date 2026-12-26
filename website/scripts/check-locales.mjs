@@ -188,17 +188,25 @@ for (const route of routes) {
     if (route === '/') {
       const home = html.split('<footer')[0];
       const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-      const tagline = home
+      const headline = home
         .match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
-        .replace(/<br\s*\/?>/g, locale === 'zh' ? '' : ' ')
-        .replace(/<[^>]*>/g, '');
-      assert.ok(tagline, `Missing homepage headline: ${url}`);
-      assert.equal(title, `Mutative - ${tagline}`, `Homepage title: ${url}`);
+        .split(/<br\s*\/?>/)
+        .map((line) => line.replace(/<[^>]*>/g, ''));
+      assert.deepEqual(
+        headline,
+        locale === 'zh'
+          ? ['更好的不可变性', '更快的不可变更新']
+          : ['Better immutability', 'Faster immutable updates'],
+        `Homepage headline: ${url}`
+      );
+      // The metadata and introduction share the project tagline.
+      const tagline = title?.match(/^Mutative - (.+)$/)?.[1];
+      assert.ok(tagline, `Missing project tagline: ${url}`);
       assert.ok(
         read(`content/docs/intro${locale === 'zh' ? '.zh' : ''}.mdx`).includes(
           tagline
         ),
-        `Homepage headline differs from the introduction: ${url}`
+        `Page title differs from the introduction: ${url}`
       );
       const paths = tags(home, 'a').map((a) => normalize(a.href));
       for (const guide of ['correctness', 'performance']) {

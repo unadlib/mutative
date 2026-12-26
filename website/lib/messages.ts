@@ -154,6 +154,10 @@ const zh: Record<string, string> = {
     '选择为哪些类实例创建草稿，并指定如何复制它们。',
   'Set shared defaults with makeCreator()':
     '用 makeCreator() 设置共用的默认选项',
+  Better: '更好的',
+  immutability: '不可变性',
+  Faster: '更快的',
+  'immutable updates': '不可变更新',
   'Write immutable updates with familiar JavaScript. Mutative tracks edits on a draft and reuses unchanged objects. No plugins or configuration required.':
     '用熟悉的 JavaScript 写不可变更新。Mutative 跟踪草稿上的修改，复用未改动的对象，无需插件或额外配置。',
   Copied: '已复制',
