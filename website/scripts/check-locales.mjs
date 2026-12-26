@@ -99,14 +99,13 @@ console.log(
 if (process.argv.includes('--source')) process.exit(0);
 
 const origin = 'https://mutative.js.org';
-const routes = [
-  '/',
-  '/blog',
-  ...originals.map(
-    (file) =>
-      `/${file.replace(/^content\//, '').replace(/(?:\/index)?\.mdx$/, '')}`
-  ),
-];
+const routeFiles = new Map(
+  originals.map((file) => [
+    `/${file.replace(/^content\//, '').replace(/(?:\/index)?\.mdx$/, '')}`,
+    file,
+  ])
+);
+const routes = ['/', '/blog', ...routeFiles.keys()];
 const normalize = (url) =>
   new URL(url, origin).pathname.replace(/\/$/, '') || '/';
 const tags = (html, name) =>
@@ -138,6 +137,24 @@ for (const route of routes) {
       new RegExp(`<html[^>]*lang="${locale === 'zh' ? 'zh-CN' : 'en'}"`),
       `Incorrect document language: ${url}`
     );
+    const meta = tags(html, 'meta');
+    const metadata = (name) =>
+      meta.find((tag) => (tag.property ?? tag.name) === name)?.content;
+    // Published posts keep their original artwork.
+    const postImage =
+      route.startsWith('/blog/') &&
+      read(routeFiles.get(route))
+        .split('---')[1]
+        ?.match(/^image: (.+)$/m)?.[1];
+    const image = postImage || `/img/mutative-home-${locale}.png`;
+    assert.ok(exists(`out${image}`), `Missing share image: ${image}`);
+    for (const tag of ['og:image', 'twitter:image']) {
+      assert.equal(
+        metadata(tag),
+        `${origin}${image}`,
+        `Incorrect ${tag}: ${url}`
+      );
+    }
     const links = tags(html, 'link');
     assert.equal(
       normalize(links.find((link) => link.rel === 'canonical')?.href),
@@ -205,9 +222,14 @@ for (const route of routes) {
         .split('<ul')[0]
         .replace(/<[^>]*>/g, ' ')
         .replace(/\s+/g, ' ');
-      const description = tags(html, 'meta').find(
-        (tag) => tag.name === 'description'
-      )?.content;
+      const description = metadata('description');
+      for (const kind of ['og', 'twitter']) {
+        assert.equal(metadata(`${kind}:title`), title);
+        assert.equal(metadata(`${kind}:image:alt`), title);
+        assert.equal(metadata(`${kind}:description`), description);
+      }
+      assert.equal(metadata('og:image:width'), '1200');
+      assert.equal(metadata('og:image:height'), '630');
       for (const library of ['Mutative', 'Immer']) {
         const version = heading.match(
           new RegExp(`${library} \\d+\\.\\d+\\.\\d+`)

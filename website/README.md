@@ -48,6 +48,10 @@ Pages can use the [components of Fumadocs UI](https://fumadocs.dev/docs/ui/compo
 
 Code blocks that import from `mutative`, and from no other module than `mutative` and `immer`, run as tests of the library in `test/docs.test.ts`, with Vitest's `expect`, so keep them complete; fragments that are not meant to run leave the imports out. The test also checks the table of `content/docs/extra-topics/errors.mdx` against the error messages of the source.
 
+## Link previews
+
+The default Open Graph and Twitter images are screenshots of each homepage. To refresh them, serve the static export with `pnpm start`. Open `/` and `/zh/` in dark mode at 1200 × 920 CSS pixels with a device pixel ratio of 1. Apply [the preview styles](./scripts/social-card.css) as a temporary browser stylesheet and capture the `section:has(h1)` element. Save each 1200 × 630 PNG as `public/img/mutative-home-en.png` or `public/img/mutative-home-zh.png`. Rebuild to check the locale, file paths and alternative text. Blog posts with their own covers keep those images.
+
 ## Languages
 
 English keeps the existing unprefixed URLs; Simplified Chinese lives under `/zh/`. Both languages are statically exported, with their own HTML `lang`, search results, RSS/Atom feeds and Markdown endpoints (`/llms.txt`, `/llms-full.txt` and `/llms.mdx/docs/.../content.md`, prefixed with `/zh` for Chinese). The language selector keeps the current page, query and heading anchor. A missing translation does not silently fall back to English.

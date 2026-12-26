@@ -1,8 +1,7 @@
 import { languageAlternates, localePath, type Locale } from './i18n';
+import { plainTagline } from './messages';
 import type { Metadata } from 'next';
 import { appName, siteUrl } from './shared';
-
-export const socialImage = '/img/mutative-social-card.jpg';
 
 export const feedTypes = {
   'application/rss+xml': [{ url: '/blog/rss.xml', title: 'Mutative RSS Feed' }],
@@ -20,6 +19,13 @@ export function createMetadata(
   override: Metadata,
   locale: Locale = 'en'
 ): Metadata {
+  const socialImage = {
+    url: `/img/mutative-home-${locale}.png`,
+    width: 1200,
+    height: 630,
+    alt: `${appName} - ${plainTagline(locale)}`,
+  };
+
   return {
     ...override,
     alternates: {
