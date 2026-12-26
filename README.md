@@ -251,7 +251,7 @@ const state = create(baseState, (draft) => {
 });
 ```
 
-The recipe changes the draft as if it were mutable, and `create()` returns the next state with those changes, while `baseState` stays as it was.
+The recipe changes the draft and `create()` returns the next state, leaving `baseState` intact. To [return a child as the next state](https://mutative.js.org/docs/api-reference/create#returning-a-new-state), leave the entire draft unchanged. In 2.1.0, changing one branch and returning another throws, even when the returned branch was untouched.
 
 The recipe can be an async function: `create()` then returns a Promise of the result, and the draft stays usable until that Promise settles. `create()` recognizes the Promises of the current JavaScript realm only, so an async function from another realm, such as a `vm` context or an iframe, needs a wrapper from this realm: `create(baseState, async (draft) => { return await recipe(draft); })`. TypeScript types the result as a Promise as well, except with an explicit state type that is a type parameter, as in `create<T>(base, async (draft) => { … })` in a generic function, or that includes Promises, such as `object` or `unknown`, which gives the state type itself. In generic code, leave out the type argument: `create(base, async (draft) => { … })` gives `Promise<T>`, and `create(async (draft: T) => { … })` gives `(base: T) => Promise<T>`.
 
