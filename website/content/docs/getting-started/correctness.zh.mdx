@@ -43,6 +43,29 @@ expect(apply(next, inverse)).toEqual(base);
 
 默认情况下，`create(base, recipe)` 直接返回新状态。开启[补丁](/zh/docs/advanced-guides/patches)后，才会返回示例中的三个值。[自动冻结](/zh/docs/advanced-guides/auto-freeze)是独立的可选项，用来帮助发现后续对结果的意外修改。
 
+## 哪些值会成为草稿？ [#which-values-become-drafts]
+
+默认配置下，移出原数组中的普通对象时，得到的是草稿。日期对象仍是原来的对象，数字也仍是数字。更新函数中新插入的对象同样保留原引用，修改它会影响外部对象。
+
+```ts
+import { create, isDraft } from 'mutative';
+
+const date = new Date(0);
+const external = { id: 'B' };
+const base = [{ id: 'A' }, date, 7];
+
+create(base, (draft) => {
+  expect(isDraft(draft.shift())).toBe(true);
+  expect(draft.shift()).toBe(date);
+  expect(draft.shift()).toBe(7);
+
+  draft.push(external);
+  expect(draft.shift()).toBe(external);
+});
+```
+
+如果对象来自状态之外，可以先改好再插入，或插入自己创建的副本。详见[草稿](/zh/docs/getting-started/concepts#drafts)。
+
 ## 如何验证性能优化 [#how-we-check-optimizations]
 
 对于没有空洞的普通数组，Mutative 可以直接在副本上移动元素。对于 `find()` 等带回调的方法，Mutative 通过代理执行，因为回调可能读取或修改草稿。两种路径都无需安装插件。

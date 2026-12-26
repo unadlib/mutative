@@ -43,6 +43,29 @@ Here `toBe` checks object identity. Task B moved without changing, so it keeps i
 
 By default, `create(base, recipe)` returns just the next state. Enable [patches](/docs/advanced-guides/patches) to get the three values shown here. [Auto-freeze](/docs/advanced-guides/auto-freeze) is a separate, optional way to catch later writes to the result.
 
+## Which values become drafts?
+
+With the default settings, removing a plain object from the original array gives you a draft. A date keeps its identity and a number stays a number. An object you insert during the recipe also keeps its original reference, so editing it would change the external object.
+
+```ts
+import { create, isDraft } from 'mutative';
+
+const date = new Date(0);
+const external = { id: 'B' };
+const base = [{ id: 'A' }, date, 7];
+
+create(base, (draft) => {
+  expect(isDraft(draft.shift())).toBe(true);
+  expect(draft.shift()).toBe(date);
+  expect(draft.shift()).toBe(7);
+
+  draft.push(external);
+  expect(draft.shift()).toBe(external);
+});
+```
+
+For an object that comes from outside the state, make the changes before inserting it or insert your own copy. See [Drafts](/docs/getting-started/concepts#drafts).
+
 ## How we check optimizations
 
 Mutative moves elements directly on a copy of a dense, plain array. It uses the proxy for operations such as `find()` with a callback, where your code may read or change a draft. Both paths run without installing a plugin.

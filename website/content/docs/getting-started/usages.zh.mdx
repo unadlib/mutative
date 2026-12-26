@@ -103,7 +103,7 @@ expect(state.todos).toEqual([{ text: 'ship', done: false }]);
 expect(state.todos[0]).toBe(baseState.todos[1]);
 ```
 
-`find()`、`filter()` 等带回调的方法通过草稿访问元素，所以每个被访问的元素都会变成草稿。对大数组进行只读搜索时，可改为搜索 [`current(draft)`](/zh/docs/api-reference/current#searching-a-large-array)。
+`find()` 和 `filter()` 通过草稿访问元素。遇到原数组中的普通对象时，回调拿到的是草稿。详见[哪些值会成为草稿](/zh/docs/getting-started/correctness#which-values-become-drafts)。对大数组进行只读搜索时，可改为搜索 [`current(draft)`](/zh/docs/api-reference/current#searching-a-large-array)。
 
 ## Map 和 Set [#maps-and-sets]
 

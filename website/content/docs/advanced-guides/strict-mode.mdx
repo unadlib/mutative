@@ -9,7 +9,7 @@ Mutative drafts plain objects, arrays, Maps and Sets, and the values that a [mar
 
 - Reading an object that cannot be drafted from a draft, or a value that a mark makes `mutable`, throws, unless the read happens inside [`unsafe()`](/docs/api-reference/unsafe). Primitives, drafts and assignments are not affected.
 - A value that a recipe returns with [`rawReturn()`](/docs/api-reference/rawreturn) is still searched for drafts, which are replaced with their values, and development builds warn when they find one.
-- Development builds warn once when a recipe leaves 1,000 or more drafts unchanged. Every object read through a draft becomes a draft, so a search through a large draft array, such as `draft.list.find()`, creates one for each element it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array) instead and change the match through the draft.
+- Development builds warn once when a recipe leaves 1,000 or more drafts unchanged. On a large base array of plain objects, `draft.list.find()` creates a draft for each object it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array) instead and change the match through the draft.
 
 ```ts
 import { create, unsafe } from 'mutative';

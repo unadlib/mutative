@@ -40,7 +40,7 @@ const state = create(baseState, (draft) => {
 
 ## Searching a large array
 
-Every object read through a draft becomes a draft of its own, so `draft.list.find()` pays for a draft per visited element. Searching `current(draft.list)` reads plain values instead: the original array while the recipe has not changed it, and otherwise a copy that holds the current value of each changed element and the original object of every other one. Its indices are those of the draft, also after the recipe added, removed or moved elements. Change the match through the draft. Its elements are not drafts, so the callback must only read them.
+When the base array holds plain objects, `draft.list.find()` creates a draft for each object it visits. Searching `current(draft.list)` reads plain values instead: the original array while the recipe has not changed it, and otherwise a copy that holds the current value of each changed element and the original object of every other one. Its indices are those of the draft, also after the recipe added, removed or moved elements. Change the match through the draft. Its elements are not drafts, so the callback must only read them.
 
 ```ts
 import { create, current } from 'mutative';

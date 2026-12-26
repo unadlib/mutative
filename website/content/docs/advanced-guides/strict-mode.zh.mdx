@@ -9,7 +9,7 @@ Mutative 为普通对象、数组、Map、Set 和被[标为](/zh/docs/advanced-g
 
 - 从草稿读取无法创建草稿的对象，或标为 `mutable` 的值时，会抛错，除非读取发生在 [`unsafe()`](/zh/docs/api-reference/unsafe) 内。原始值、草稿和赋值不受影响。
 - 更新函数通过 [`rawReturn()`](/zh/docs/api-reference/rawreturn) 返回的值仍会被搜索，其中的草稿会替换为最终值；开发构建发现草稿时还会警告。
-- 如果更新函数留下 1,000 个或更多未修改的草稿，开发构建会警告一次。通过草稿读取的对象都会变成草稿，因此 `draft.list.find()` 等大数组搜索会为每个访问的元素创建草稿。应改为搜索 [`current(draft.list)`](/zh/docs/api-reference/current#searching-a-large-array)，再通过草稿修改匹配项。
+- 如果更新函数留下 1,000 个或更多未修改的草稿，开发构建会警告一次。当原数组存放大量普通对象时，`draft.list.find()` 会为每个访问到的对象创建草稿。应改为搜索 [`current(draft.list)`](/zh/docs/api-reference/current#searching-a-large-array)，再通过草稿修改匹配项。
 
 ```ts
 import { create, unsafe } from 'mutative';

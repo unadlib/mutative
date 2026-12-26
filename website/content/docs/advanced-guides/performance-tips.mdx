@@ -7,7 +7,7 @@ Start with ordinary draft operations. Mutative optimizes common array operations
 
 ## Search large arrays in a snapshot
 
-Every object that a recipe reads through a draft becomes a draft, so `draft.list.find()` creates a draft for each element it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array), which holds plain values, and change the match through the draft:
+When the base array holds plain objects, `draft.list.find()` creates a draft for each object it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array), which holds plain values, and change the match through the draft:
 
 ```ts
 import { create, current } from 'mutative';
@@ -32,7 +32,7 @@ For ordinary updates, change the draft directly. When replacing the whole state,
 
 ## Let array methods move elements
 
-`shift()`, `unshift()`, `splice()`, and `reverse()` run natively on the copy of a plain array. A loop that moves elements one by one goes through the draft for each element. Removing the first of 10,000 rows with `shift()` took 7.33 µs against 6,629 µs for Immer with its array-method plugin off. See [which array methods run natively](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts).
+`shift()`, `unshift()`, `splice()`, and `reverse()` can run natively on a copy of a dense, plain array. A loop that moves elements one by one goes through the draft for each element. Removing the first of 10,000 rows with `shift()` took 7.33 µs against 6,629 µs for Immer with its array-method plugin off. See [which array methods run natively](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts).
 
 ## Make one update for related changes
 

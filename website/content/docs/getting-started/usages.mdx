@@ -103,7 +103,7 @@ expect(state.todos).toEqual([{ text: 'ship', done: false }]);
 expect(state.todos[0]).toBe(baseState.todos[1]);
 ```
 
-`find()`, `filter()` and other methods with callbacks visit the elements through the draft, so each element they visit becomes a draft. For read-only searches of large arrays, search [`current(draft)`](/docs/api-reference/current#searching-a-large-array) instead.
+`find()` and `filter()` visit elements through the draft. The callback sees drafts of plain objects from the base array. See [which values become drafts](/docs/getting-started/correctness#which-values-become-drafts). For read-only searches of large arrays, search [`current(draft)`](/docs/api-reference/current#searching-a-large-array) instead.
 
 ## Maps and Sets
 
