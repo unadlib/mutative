@@ -1,7 +1,7 @@
 {
   "name": "mutative",
   "version": "2.1.0",
-  "description": "A JavaScript library for efficient immutable updates",
+  "description": "Immutable updates in JavaScript. Correctness first. Fast by default.",
   "main": "dist/index.js",
   "module": "dist/mutative.esm.js",
   "umd:main": "dist/mutative.umd.production.min.js",

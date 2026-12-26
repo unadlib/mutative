@@ -8,37 +8,59 @@
 [![NPM Downloads](https://img.shields.io/npm/dm/mutative)](https://npmtrends.com/mutative)
 ![license](https://img.shields.io/npm/l/mutative)
 
+**Correctness first. Fast by default.**
+
+Mutative is a JavaScript library for immutable updates. Write ordinary JavaScript against a draft. Mutative tracks the changes and shares unchanged objects with the previous state.
+
+[Install](#installation) · [Documentation](https://mutative.js.org/docs/intro) · [Correctness](https://mutative.js.org/docs/getting-started/correctness) · [Benchmarks](#performance) · [Migrating from Immer](#migration-from-immer-to-mutative)
+
+```ts
+import { create } from "mutative";
+
+const tasks = [
+  { id: "A", done: false },
+  { id: "B", done: false },
+];
+
+const next = create(tasks, (draft) => {
+  const task = draft.shift()!;
+  task.done = true;
+  draft.push(task);
+});
+
+expect(tasks[0].done).toBe(false); // The original task is still open.
+expect(next[1].done).toBe(true);   // The edited task moved to the end.
+expect(next[0]).toBe(tasks[1]);    // The untouched task keeps its reference.
+```
+
 **Upgrading from 2.0.2?** Read the [2.1.0 release notes](#mutative-210-release-notes). For 1.x, see the [2.0 announcement](https://mutative.js.org/blog/releases/2.0) and the [migration guide from v1 to v2](https://mutative.js.org/docs/advanced-guides/migration-v2).
-
-**Mutative** is a JavaScript library for efficient immutable updates ([documentation](https://mutative.js.org/)). Across [all 103 workloads](./perf-testing/reports/SUMMARY.md#full-benchmark-results), the geometric mean of Immer time divided by Mutative time was **2.94x** with matched settings and **3.48x** with each library's defaults. On the [83 selected workloads](./perf-testing/reports/SUMMARY.md#selected-workloads), the ratios were 3.3x and 4.78x.
-
-Array moves account for some of the largest differences. For example, removing the first of 10,000 rows with freezing and patches off took 7.33 µs in Mutative and 6,629 µs in Immer without its optional array-method plugin. A hand-written reducer took 1.47 µs.
-
-**How does Mutative compare with the spread operation (hand-written reducers)?**
-
-- <a href="https://www.richsnapp.com/article/2019/06-09-reduce-spread-anti-pattern" target="_blank">The reduce ({...spread}) anti-pattern</a>
-- <a href="https://jonlinnell.co.uk/articles/spread-operator-performance?fbclid=IwAR0mElQwz2aOxl8rcsqoYwkcQDlcXcwuyIsTmTAbmyzrarysS8-BC1lSY9k" target="_blank">How slow is the Spread operator in JavaScript?</a>
-
-Mutative copies each object at most once per update, however many changes a recipe makes.
 
 ## Motivation
 
-Immer made it easy to write immutable updates as mutations of a draft. Mutative keeps that model and focuses on performance: it copies each object at most once per update, drafts objects only when a recipe reads them, finalizes only the drafts that changed, and runs array methods that move elements natively on its copies. Immer freezes the next state by default, which costs time on every update; Mutative freezes it only when asked to.
+Immer popularized the idea of writing immutable updates by changing a draft. Mutative follows a simple rule when optimizing that model. **Never trade correctness for performance.** In the example above, Mutative can move elements directly on a copy of the array, but `shift()` still returns a draft of task A. If it returned the original object, the next line would silently change the previous state.
 
-Mutative also takes its options per call instead of from global configuration, drafts class instances through marks instead of changing their classes, supports async recipes and Map and Set subclasses, and handles [edge cases](test/immer-non-support.test.ts) that Immer gets wrong. [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) lists the differences.
+Common array operations use native methods automatically. A callback such as the predicate in `find()` runs through the proxy so it can read and edit drafted items. There is no performance plugin to enable. You can choose [freezing](https://mutative.js.org/docs/advanced-guides/auto-freeze), [strict mode](https://mutative.js.org/docs/advanced-guides/strict-mode), [patches](https://mutative.js.org/docs/advanced-guides/patches) and [custom drafting rules](https://mutative.js.org/docs/advanced-guides/mark) per call.
+
+## Correctness
+
+The [array tests](./test/array-methods-sequences.test.ts) compare the optimized and proxy paths with plain JavaScript on an independent copy. Starting with three items, they cover all **4,913** three-step sequences drawn from 17 operations. They check that the input data stays intact, enabling patches preserves the result, and forward and inverse patches replay correctly for those sequences.
+
+See [Correctness](https://mutative.js.org/docs/getting-started/correctness) for a runnable example, [regression cases](./test/immer-array-methods.md) and the limits of these checks. For example, [newly assigned objects and non-draftable values](https://mutative.js.org/docs/getting-started/concepts#drafts) can still share references with your code. Auto-freeze is optional and off by default.
 
 ## Performance
 
-The [comparison on selected workloads](./perf-testing/reports/SUMMARY.md#selected-workloads) uses production builds of Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) and of Immer 11.2.26 with `enableArrayMethods()` off. Its 83 workloads cover updates, reads, and patch application. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. The last two rows aggregate all 103 workloads of the suite in the same way.
+Across [all 103 workloads](./perf-testing/reports/SUMMARY.md#full-benchmark-results), the geometric mean of Immer time divided by Mutative time was **3.48x** with each library's defaults and **2.94x** with matched settings. The comparison uses production builds of Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) and Immer 11.2.26 with its optional `enableArrayMethods()` plugin off.
 
 | Workloads and settings                       | Faster / within 5% / slower | Geometric mean | Median |
 | -------------------------------------------- | --------------------------: | -------------: | -----: |
-| 83 selected, matched auto-freeze and patches |        386 / 77 / 57 of 520 |           3.3x |  1.52x |
-| 83 selected, each library's defaults         |         114 / 10 / 9 of 133 |          4.78x |  1.76x |
-| All 103, matched auto-freeze and patches     |       450 / 109 / 89 of 648 |          2.94x |  1.35x |
 | All 103, each library's defaults             |        131 / 18 / 16 of 165 |          3.48x |  1.66x |
+| All 103, matched auto-freeze and patches     |       450 / 109 / 89 of 648 |          2.94x |  1.35x |
+| 83 selected, each library's defaults         |         114 / 10 / 9 of 133 |          4.78x |  1.76x |
+| 83 selected, matched auto-freeze and patches |        386 / 77 / 57 of 520 |           3.3x |  1.52x |
 
-Both ratios divide Immer time by Mutative time. Each case is one workload, size, and settings combination. By default, only Immer auto-freezes, and both libraries leave patches off. Freeze-on measurements use pre-frozen inputs and prepared payloads. Times within 5% count as ties. Array moves raise the geometric mean. Across the 44 matched read cases, 27 were within 5% and Immer was faster in 17.
+Each case combines a workload, input size and settings for which both libraries produced comparable results. By default, only Immer auto-freezes and both leave patches off. Matched cases use the same auto-freeze and patch settings. Freeze-on runs use pre-frozen inputs and prepared payloads. The [83 selected workloads](./perf-testing/reports/SUMMARY.md#selected-workloads) omit sorting, recipes using `find` or `findIndex`, and whole-state replacements.
+
+Large array moves raise the geometric mean. Removing the first of 10,000 rows with freezing and patches off took 7.33 µs in Mutative, 6,629 µs in Immer and 1.47 µs with a hand-written reducer. Across the 44 matched read cases, 27 were within 5% and Immer was faster in 17.
 
 At 10,000 rows, Immer returned a pre-frozen replacement in 0.35 µs under its defaults. Mutative searched an unfrozen replacement for drafts in 1.55 ms. For values known to contain no drafts, [`rawReturn()`](#rawreturn) skipped that search and took 0.19 µs.
 
@@ -68,6 +90,8 @@ The [benchmark suite](./perf-testing/README.md) checks each result against a han
 | Assign a prepared array            | 10,000 |     0.31 |   0.35 |               0.55 |         0.02 |
 | Build and assign a fresh array     | 10,000 |      220 |    219 |              2,278 |          189 |
 | Return `draft.filter()`            | 10,000 |    2,898 |  2,392 |              2,544 |         79.9 |
+
+A hand-written reducer was faster in 136 of 160 comparable cases. Repeatedly spreading a growing object can also be expensive. Mutative copies each changed draft at most once per update. See [The reduce spread anti-pattern](https://www.richsnapp.com/article/2019/06-09-reduce-spread-anti-pattern) and [How slow is the Spread operator in JavaScript?](https://jonlinnell.co.uk/articles/spread-operator-performance).
 
 Run `pnpm benchmark:immer --isolate --patches both` for the 100-row matrix. See [Reproduce](./perf-testing/reports/SUMMARY.md#reproduce) for the larger sizes, plugin and memory runs.
 
@@ -127,9 +151,9 @@ Mutative's `create` includes patches, `Map`/`Set` support and native array metho
 
 ## Features and Benefits
 
-- **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-- **High performance** - With each library's defaults, the geometric mean of Immer time divided by Mutative time was 4.78x across [83 selected benchmark workloads](./perf-testing/reports/SUMMARY.md#selected-workloads) and 3.48x across all 103.
-- **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](https://mutative.js.org/docs/advanced-guides/auto-freeze) when you want it.
+- **Predictable updates** - Change a draft of an object, array, Map or Set. Unchanged branches retain their references.
+- **Fast by default** - Mutative creates drafts on demand and moves elements natively on copies of dense, plain arrays. See the [full benchmark results](#performance).
+- **Optional freezing** - Turn on [auto-freeze](https://mutative.js.org/docs/advanced-guides/auto-freeze) to catch accidental writes after an update.
 - **Support for JSON Patch** - [Patches](https://mutative.js.org/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
 - **Custom shallow copy** - [Marks](https://mutative.js.org/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.
 - **Support mark for immutable and mutable data** - Marks set what is drafted without changing the data or its classes.
@@ -152,7 +176,7 @@ Mutative's `create` includes patches, `Map`/`Set` support and native array metho
 | Array methods that run natively on drafts             |    ✅    | Opt-in plugin |
 | JSON Pointer string paths in patches                  |    ✅    |      ❌       |
 
-[Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) lists every difference, checked against Immer 11.2.26: the APIs that replace Immer's, defaults and configuration, drafts, patches, and the Immer failures that Mutative's tests pin.
+[Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) covers API mappings, defaults, draft behavior and patch replay, with [compatibility tests](./test/immer-non-support.test.ts) against Immer 11.2.26.
 
 ## Installation
 
@@ -636,7 +660,7 @@ Mutative's types support TypeScript 5.0 and later; the package checks compile th
 
 - I'm already using Immer, can I migrate smoothly to Mutative?
 
-Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](https://mutative.js.org/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) lists the APIs that replace Immer's and every behavior that differs.
+Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](https://mutative.js.org/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) explains the differences in freezing, draft behavior and patch replay.
 
 > Mutative, like Immer, needs `Proxy`. On Android, React Native supports it since version 0.59 with JavaScriptCore and since version 0.64 with [Hermes](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support).
 
@@ -672,7 +696,7 @@ Yes, Mutative supports shared references, but **each path to a shared object get
 
 ## Migration from Immer to Mutative
 
-[Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) maps every Immer API to Mutative and lists the behaviors that differ, and the [migration guide](https://mutative.js.org/docs/advanced-guides/migration) also covers manual drafts, classes and async recipes.
+[Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) maps the APIs and explains behavioral differences. The [migration guide](https://mutative.js.org/docs/advanced-guides/migration) also covers manual drafts, classes and async recipes. Check [the resulting state, shared references and patch replay](https://mutative.js.org/docs/getting-started/correctness) on representative updates in your application.
 
 > [mutative-compat](https://github.com/exuanbo/mutative-compat) wraps Mutative in Immer's API, for a quick switch before you migrate the calls themselves.
 
@@ -781,7 +805,7 @@ const nextState = create(baseState, () => rawReturn(undefined));
 
 ## Mutative 2.1.0 release notes
 
-Upgrading from 2.0.2 keeps the same public API and defaults. Check these behaviors before upgrading.
+Mutative 2.1.0 keeps the public API and defaults of 2.0.2. This release tightens checks on ambiguous updates and fixes how patches and collections behave. See the [correctness checks](https://mutative.js.org/docs/getting-started/correctness) and [performance report](./perf-testing/reports/SUMMARY.md#upgrading-from-202) when evaluating the upgrade.
 
 - **Patch paths.** With `pathAsArray: false`, replacing the root now uses `''`. The string `'/'` names a property with an empty key. If TypeScript knows only that `pathAsArray` is a `boolean`, use `Array.isArray(patch.path)` before calling array methods. Applying a child patch after replacing the root with `null` or a primitive throws `CannotApplyPatch` (production error #14).
 - **Recipe returns.** Changing a draft and returning an unchanged child now throws. To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
