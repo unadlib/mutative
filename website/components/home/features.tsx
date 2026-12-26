@@ -61,7 +61,7 @@ export function Features({ locale = 'en' }: { locale?: Locale }) {
           <Link
             key={name}
             href={localePath(href, locale)}
-            className="group rounded-2xl border bg-fd-card/50 p-6 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40"
+            className="rounded-2xl border bg-fd-card/50 p-6 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40"
           >
             <div className="inline-flex size-10 items-center justify-center rounded-xl bg-fd-primary/10 text-[#a34d00] ring-1 ring-fd-primary/20 dark:text-fd-primary">
               <Icon className="size-5" />

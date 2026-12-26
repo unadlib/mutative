@@ -101,8 +101,8 @@ const zh: Record<string, string> = {
   'New reference': '新引用',
   'A changed, so it gets a new object. B moved and kept its reference.':
     '任务 A 修改后生成了新对象。任务 B 只移动了位置，仍复用原引用。',
-  'Forward patches reproduce the update. They can copy unchanged objects.':
-    '正向补丁重放了更新。即使内容没变，应用补丁时也可能复制对象。',
+  'Replay can copy objects even when their data is unchanged.':
+    '重放补丁时，即使内容没变，也可能复制对象。',
   'Inverse patches restore the order and values. References can change.':
     '逆向补丁恢复了原有的顺序和内容。对象的引用可能发生变化。',
   'Update React state with useMutative() and useMutativeReducer().':
@@ -136,8 +136,8 @@ const zh: Record<string, string> = {
   'Libraries built on Mutative for React, Zustand, Jotai, XState, Yjs and more.':
     '基于 Mutative，支持 React、Zustand、Jotai、XState、Yjs 等的生态库。',
   'See the ecosystem': '探索生态系统',
-  'Per-call options': '按需配置',
-  'Control when you need it': '需要时再开启',
+  'Per-call options': '调用选项',
+  'Control when you need it': '按需开启，灵活配置',
   'Start with create(base, recipe). All four options are off by default. Enable them for a single update or share settings across your app.':
     '从 create(base, recipe) 开始。以下四个选项默认均未启用。可以只为一次更新设置，也可以在整个应用中共用。',
   'Strict mode': '严格模式',

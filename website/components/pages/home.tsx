@@ -10,7 +10,7 @@ import { Hero } from '@/components/home/hero';
 
 export function HomePage({ locale = 'en' }: { locale?: Locale }) {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col [--color-fd-muted-foreground:#666] dark:[--color-fd-muted-foreground:#adadad]">
       <Hero locale={locale} />
       <CodeComparison locale={locale} />
       <Correctness locale={locale} />

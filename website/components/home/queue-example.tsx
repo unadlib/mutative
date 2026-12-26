@@ -16,7 +16,7 @@ const steps = {
     label: 'Replay',
     code: 'apply(base, patches)',
     title: 'Replayed state',
-    note: 'Forward patches reproduce the update. They can copy unchanged objects.',
+    note: 'Replay can copy objects even when their data is unchanged.',
   },
   undo: {
     label: 'Undo',

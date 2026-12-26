@@ -64,7 +64,7 @@ export function CodeComparison({ locale = 'en' }: { locale?: Locale }) {
           <Code code={spreadCode} title="reducer.ts" />
         </div>
         <div className="min-w-0">
-          <p className="mb-3 text-sm font-medium text-fd-primary">
+          <p className="mb-3 text-sm font-medium text-[#a34d00] dark:text-fd-primary">
             {t('With Mutative')}
           </p>
           <div className="rounded-xl shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-fd-primary)_45%,transparent),0_16px_48px_-16px_color-mix(in_oklab,var(--color-fd-primary)_45%,transparent)]">
