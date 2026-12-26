@@ -13,7 +13,7 @@ Mutative creates drafts on demand and reuses a single copy for repeated writes t
 
 ### I'm already using Immer, can I migrate smoothly to Mutative?
 
-Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) lists the APIs that replace Immer's and every behavior that differs.
+Most recipes need few changes. Start with the [migration checklist](/docs/advanced-guides/migration#checklist). Compare the [defaults and patch formats](/docs/extra-topics/comparison-with-immer) if your code relies on freezing, undo or redo.
 
 Mutative, like Immer, needs `Proxy`. On Android, React Native supports it since version 0.59 with JavaScriptCore and since version 0.64 with [Hermes](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support).
 

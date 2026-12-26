@@ -1,9 +1,9 @@
 ---
 title: Comparison with Immer
-description: Every difference between Mutative and Immer 11.2.26 in APIs, defaults, drafts and patches, and the behaviors that both share.
+description: Compare the APIs, defaults, draft behavior and patch replay of Mutative 2.1.0 and Immer 11.2.26.
 ---
 
-Mutative and Immer work the same way: a recipe changes a draft, and the library produces the next state, which shares every part that the recipe left unchanged. Most code moves from Immer by renaming its functions, as the [migration guide](/docs/advanced-guides/migration) shows. This page lists the differences that change what code does or produces, checked against Immer 11.2.26, and the behaviors that both libraries share where it is easy to assume otherwise.
+Both libraries produce a new state from edits to a draft and share unchanged objects. When [migrating](/docs/advanced-guides/migration), check what your code depends on, including freezing, how callbacks see elements, and how patches identify collection entries. The comparisons here use Mutative 2.1.0 and Immer 11.2.26.
 
 ## At a glance
 
@@ -38,13 +38,13 @@ Mutative and Immer work the same way: a recipe changes a draft, and the library 
 | `setAutoFreeze()`                                                     | The `enableAutoFreeze` option of each call                                                     |
 | `new Immer(config)`                                                   | `makeCreator(options)`, which returns a `create()` with these options                          |
 | `enableMapSet()`, `enablePatches()`                                   | Not needed                                                                                     |
-| `enableArrayMethods()`                                                | Not needed; array methods run natively                                                         |
+| `enableArrayMethods()`                                                | Built-in optimizations for common array operations                                             |
 | `setUseStrictShallowCopy()`, `setUseStrictIteration()`                | No settings; see [Marking](#defaults-and-configuration)                                        |
 | No counterpart                                                        | `unsafe()`, for reads in strict mode                                                           |
 
 ## Defaults and configuration
 
-- **Auto-freeze.** Mutative leaves results unfrozen unless `enableAutoFreeze` is set, while Immer freezes them by default. With freezing on, both freeze the whole result deeply, unchanged parts included, and freeze Map and Set instances so that their mutators throw. Mutative also freezes the objects that a Map uses as keys, which Immer leaves unfrozen.
+- **Auto-freeze.** Immer enables it by default. Mutative opts in with `enableAutoFreeze: true`. For example, Mutative also freezes plain object keys in a Map, while Immer leaves those keys unfrozen. See [what gets frozen](/docs/advanced-guides/auto-freeze#what-is-frozen) for the limits of this option.
 - **Options per call.** Each `create()` and `apply()` call takes its own options, and `makeCreator()` sets defaults, where Immer's `setAutoFreeze()` and its plugins change the module for every caller. Maps, Sets and patches work without the `enableMapSet()` and `enablePatches()` calls that Immer requires and throws without.
 - **Marking.** A `mark` function decides how values are drafted: it can make class instances draftable without changing their class, where Immer requires an `[immerable]` property on it, keep values mutable so that the recipe changes them in place, or return a function that copies a value. Mutative copies a class instance that a mark makes draftable with all its own properties, non-enumerable ones included, as Immer does with `setUseStrictShallowCopy('class_only')`, but assigns those that are enumerable, writable and configurable, as Immer's default copy does, so an own property that shadows a setter of the class runs it; see [Copying marked instances](/docs/advanced-guides/mark#copying-marked-instances). Both copy only the enumerable properties of plain objects and read their getters as values. See [mark](/docs/advanced-guides/mark).
 - **Strict mode.** With `strict: true`, reading a value that the recipe could change without a draft, such as a class instance that is not marked, throws unless the read happens inside `unsafe()`. Immer has no such mode. See [strict mode](/docs/advanced-guides/strict-mode).
@@ -70,16 +70,23 @@ Both libraries emit the same patches for most changes: the same operations, path
 - **Applying patches.** `apply()` takes the `enableAutoFreeze`, `strict` and `mark` options, or `mutable: true` to change the state in place and return `undefined`.
 - **Alike in both.** `apply()` and `applyPatches()` change a draft in place, copy patch values before applying them, accept `-` as the index that appends to an array, and reject `move`, `copy` and `test` operations and paths through `__proto__` or `constructor`. As they copy patch values, an object that patches add to a Set is a copy, which the inverse patches cannot remove, so an undo after a redo leaves it in the Set in both libraries, and both append the elements that patches add, so such a Set can hold its elements in another order; see [Sets of objects](/docs/advanced-guides/patches#sets-of-objects).
 
-## Immer behaviors that Mutative handles
+## Regression tests and current differences [#immer-behaviors-that-mutative-handles]
 
-The [compatibility tests](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) cover Map keys that stay mutable after freezing and patch replay for object-keyed Maps. Immer 11.2.26 passes the [array method regression tests](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md), including editing and reinserting removed objects, reordering nested drafts and replaying patches in both directions.
+The [compatibility tests](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) record current differences such as patch replay for object-keyed Maps. We also retain tests for resolved issues. For example, Immer 11.2.26 passes the [array regression tests](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) for editing and reinserting removed objects and reordering nested drafts, with its plugin on and off. The [correctness guide](/docs/getting-started/correctness) explains how we compare Mutative with an independent reference and where draft behavior has limits.
 
 ## Mutative vs Immer Performance
 
-The main comparison uses Mutative 2.1.0 and Immer 11.2.26 with `enableArrayMethods()` off. The 83 selected workloads omit sorting, recipes using `find` or `findIndex`, and whole-state replacements. With matched settings, Mutative was faster in 386 of 520 cases, within 5% in 77 and slower in 57. The Immer/Mutative time ratio had a geometric mean of 3.3x and a median of 1.52x. By default, only Immer auto-freezes and neither generates patches. With those defaults, Mutative was faster in 114 of 133 cases, within 5% in 10 and slower in 9. The geometric mean was 4.78x and the median 1.76x. Across all 103 workloads, the geometric means were 2.94x with matched settings and 3.48x with the defaults.
+Across all 103 workloads with Immer’s array-method plugin off, the geometric mean of Immer time divided by Mutative time was **3.48x** with each library’s defaults and **2.94x** with matched settings. By default, only Immer auto-freezes and neither generates patches.
+
+| Settings | Mutative faster | Within 5% | Immer faster | Median ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Each library’s defaults | 131 | 18 | 16 | 1.66x |
+| Matched auto-freeze and patches | 450 | 109 | 89 | 1.35x |
+
+The suite yielded 165 comparable cases with the defaults and 648 with matched settings. Each case pairs the same workload and size for both libraries. [Performance](/docs/getting-started/performance) also shows a subset of 83 workloads that omits sorting, recipes using `find` or `findIndex`, and whole-state replacements.
 
 The [separate plugin benchmark](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) only reads callback arguments. With Immer's optional `enableArrayMethods()` plugin, Immer was faster in 141 of 328 cases. The geometric mean of the Immer/Mutative time ratios was 1.46x. Sorting 100 nested rows with auto-freeze and patches off took 6.43 µs in Immer and 95.0 µs in Mutative.
 
 Immer 11.0.0 ported the finalization callbacks of Mutative, which replace a recursive traversal of the draft tree, in [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183). Immer 11.2.26, which these measurements use, includes them.
 
-See [Performance](/docs/getting-started/performance) for selected results and the [performance summary](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) for the complete results and methodology.
+The [full report](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) includes all workloads, slower cases and the commands to reproduce the measurements.

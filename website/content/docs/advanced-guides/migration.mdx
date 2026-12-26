@@ -3,7 +3,7 @@ title: Migration from Immer to Mutative
 description: Replace Immer's APIs with their Mutative counterparts, and check the defaults that differ.
 ---
 
-Most code moves from Immer to Mutative by renaming functions: in both libraries a recipe changes a draft, and the next state shares every part that the recipe left unchanged. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) maps every Immer API to Mutative and lists the behaviors that differ.
+Both libraries let you edit a draft and share unchanged data. Pick a representative update from your application and run it with both libraries. Compare the result, the original data, and the object references your UI relies on. The [API comparison](/docs/extra-topics/comparison-with-immer) explains which behaviors differ.
 
 <Callout type="idea">
 [mutative-compat](https://github.com/exuanbo/mutative-compat) wraps Mutative in Immer's API, for a quick switch before you migrate the calls themselves.
@@ -12,10 +12,11 @@ Most code moves from Immer to Mutative by renaming functions: in both libraries 
 ## Checklist
 
 1. Replace `produce()` with `create()`, `produceWithPatches()` with `create()` and `enablePatches: true`, `applyPatches()` with `apply()`, and `nothing` with `rawReturn(undefined)`. `current()`, `original()`, `isDraft()`, `isDraftable()`, `castDraft()` and `castImmutable()` keep their names.
-2. Remove the `enableMapSet()`, `enablePatches()` and `enableArrayMethods()` calls: Mutative supports Maps, Sets and patches without them, and runs array methods natively.
+2. Remove calls to `enableMapSet()`, `enablePatches()` and `enableArrayMethods()`. Mutative supports Maps and Sets directly. Common array operations are optimized by default. Enable patch generation on the calls that need it.
 3. Decide about freezing. Immer freezes the next state by default, and Mutative does not. Code that relies on frozen state, for example to catch accidental mutations, needs `enableAutoFreeze: true`.
 4. Replace the global configuration of `setAutoFreeze()` and `new Immer()` with options per call, or with defaults that [`makeCreator()`](/docs/api-reference/makecreator) sets.
 5. Replace `[immerable] = true` on classes with the [`mark`](/docs/advanced-guides/mark) option.
+6. [Check the update](/docs/getting-started/correctness) with your actual input shapes. If your application supports undo, test both directions of patch replay. Pay particular attention to [sets of objects](/docs/advanced-guides/patches#sets-of-objects).
 
 ## `produce()` -> `create()`
 
@@ -32,6 +33,9 @@ const nextState = produce(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(true);
 ```
@@ -51,11 +55,14 @@ const nextState = create(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(false);
 ```
 
-Mutative leaves the next state unfrozen unless `enableAutoFreeze` is set, which also makes it faster. To keep Immer's default, pass the option to each call, or create a `create()` that has it:
+Both examples preserve the original task and share the unchanged one. Only the Immer result is frozen by default. To keep that protection, pass `enableAutoFreeze: true` to each call or use `makeCreator()` to set it once.
 
 ```ts
 import { makeCreator } from 'mutative';

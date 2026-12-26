@@ -13,7 +13,7 @@ Mutative 按需创建草稿，对同一个草稿的多次写入复用一份副�
 
 ### 已经使用 Immer，可以平滑迁移吗？ [#im-already-using-immer-can-i-migrate-smoothly-to-mutative]
 
-可以。除非需要兼容 Internet Explorer，Mutative 支持几乎所有 Immer 功能，[迁移指南](/zh/docs/advanced-guides/migration)介绍了各 API 的替换方式。[与 Immer 对比](/zh/docs/extra-topics/comparison-with-immer)列出全部对应 API 和行为差异。
+多数更新函数只需少量修改。先查看[迁移清单](/zh/docs/advanced-guides/migration#checklist)。如果应用依赖冻结、撤销或重做，请对照[默认配置和补丁格式](/zh/docs/extra-topics/comparison-with-immer)。
 
 Mutative 和 Immer 都需要 `Proxy`。Android 上 React Native 的 JavaScriptCore 自 0.59 起支持，Hermes 自 0.64 起支持，见 [Hermes 的 Proxy 支持](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support)。
 
