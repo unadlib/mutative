@@ -162,19 +162,21 @@ Mutative's `create` includes patches, `Map`/`Set` support and native array metho
 
 ## Difference between Mutative and Immer
 
-|                                                       | Mutative |     Immer     |
-| :---------------------------------------------------- | :------: | :-----------: |
-| Auto-freeze off by default                            |    ✅    |      ❌       |
-| Options per call, without global settings or plugins  |    ✅    |      ❌       |
-| Drafts of class instances without changing the class  |    ✅    |      ❌       |
-| Custom shallow copies                                 |    ✅    |      ❌       |
-| Strict mode                                           |    ✅    |      ❌       |
-| Async recipes                                         |    ✅    |      ❌       |
-| Map and Set subclasses keep their class               |    ✅    |      ❌       |
-| ES2025 Set methods on Set drafts                      |    ✅    |      ✅       |
-| Freezing reaches the objects used as Map keys         |    ✅    |      ❌       |
-| Array methods that run natively on drafts             |    ✅    | Opt-in plugin |
-| JSON Pointer string paths in patches                  |    ✅    |      ❌       |
+| Behavior | Mutative 2.1.0 | Immer 11.2.26 |
+| :--- | :--- | :--- |
+| Auto-freeze by default | Off | On |
+| Configuration | Per call or `makeCreator()` | Module defaults or an `Immer` instance |
+| Maps and Sets | Built in | `enableMapSet()` |
+| Array optimizations | Automatic for common operations | `enableArrayMethods()` plugin |
+| Class instances | Choose with `mark` | Mark with `[immerable]` |
+| Shallow copies | Custom copy function via `mark` | `setUseStrictShallowCopy()` controls which properties are copied |
+| Reads of non-draftable objects | `strict` can reject reads outside `unsafe()` | Returns the object |
+| Async recipes | Draft remains usable across `await` | Synchronous drafts only |
+| Updated Map and Set subclasses | Keep their class | Become plain Maps and Sets |
+| ES2025 Set methods on drafts | Supported | Supported |
+| Plain objects used as Map keys | Frozen with auto-freeze | Left unfrozen |
+| Patch generation | `enablePatches: true` per call | `enablePatches()` plugin |
+| Patch paths | Arrays or JSON Pointer strings | Arrays |
 
 [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) covers API mappings, defaults, draft behavior and patch replay, with [compatibility tests](./test/immer-non-support.test.ts) against Immer 11.2.26.
 

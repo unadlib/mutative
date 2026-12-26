@@ -193,6 +193,23 @@ describe('website/lib/benchmarks.ts', () => {
   };
   const summary = read('perf-testing/reports/SUMMARY.md');
 
+  test('keeps the versioned behavior comparison in sync across guides', async () => {
+    const { benchmarkRun } = await import('../website/lib/benchmarks');
+    const table = (file: string) =>
+      read(file).match(/^\| [^|]+ \| Mutative [^\n]+\n(?:\|[^\n]+\n)+/m)?.[0];
+    const comparison =
+      'website/content/docs/extra-topics/comparison-with-immer';
+    const english = table(`${comparison}.mdx`);
+    const chinese = table(`${comparison}.zh.mdx`);
+    const versions = `| Mutative ${benchmarkRun.mutative} | Immer ${benchmarkRun.immer} |`;
+    expect(english).toContain(versions);
+    expect(chinese).toContain(versions);
+    expect(table('README.md')).toBe(english);
+    const identifiers = (text: string) =>
+      text.split('\n').map((row) => row.match(/`[^`]+`/g));
+    expect(identifiers(chinese!)).toEqual(identifiers(english!));
+  });
+
   test('holds the run and the speedups of the performance summary', async () => {
     const { allSpeedups, benchmarkRun, selectedSpeedups } =
       await import('../website/lib/benchmarks');

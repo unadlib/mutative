@@ -14,7 +14,7 @@ Both libraries let you edit a draft and share unchanged data. Pick a representat
 1. Replace `produce()` with `create()`, `produceWithPatches()` with `create()` and `enablePatches: true`, `applyPatches()` with `apply()`, and `nothing` with `rawReturn(undefined)`. `current()`, `original()`, `isDraft()`, `isDraftable()`, `castDraft()` and `castImmutable()` keep their names.
 2. Remove calls to `enableMapSet()`, `enablePatches()` and `enableArrayMethods()`. Mutative supports Maps and Sets directly. Common array operations are optimized by default. Enable patch generation on the calls that need it.
 3. Decide about freezing. Immer freezes the next state by default, and Mutative does not. Code that relies on frozen state, for example to catch accidental mutations, needs `enableAutoFreeze: true`.
-4. Replace the global configuration of `setAutoFreeze()` and `new Immer()` with options per call, or with defaults that [`makeCreator()`](/docs/api-reference/makecreator) sets.
+4. Move module settings such as `setAutoFreeze()` or instance settings from `new Immer()` to per-call options or shared defaults via [`makeCreator()`](/docs/api-reference/makecreator).
 5. Replace `[immerable] = true` on classes with the [`mark`](/docs/advanced-guides/mark) option.
 6. [Check the update](/docs/getting-started/correctness) with your actual input shapes. If your application supports undo, test both directions of patch replay. Pay particular attention to [sets of objects](/docs/advanced-guides/patches#sets-of-objects).
 
