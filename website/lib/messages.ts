@@ -208,8 +208,7 @@ const zh: Record<string, string> = {
   '10,000 rows': '10,000 行',
   'at 1k → 10k rows': '规模从 1 千行 → 1 万行',
   'The cost of updates with patches': '生成补丁时的更新成本',
-  'Microseconds per update · shorter is better':
-    '每次更新耗时（微秒）· 越短越好',
+  'Immer’s array-method plugin is off.': '未开启 Immer 数组方法插件。',
   'Patch benchmark comparator': '补丁性能对比对象',
   'Push a row and insert a property': '追加一行并插入一个属性',
   'Remove the first row with shift': '用 shift 删除第一行',

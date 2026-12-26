@@ -253,9 +253,14 @@ export function ArrayScalingChart() {
           ]}
         />
       }
-      caption={t(
-        'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
-      )}
+      caption={
+        <>
+          {benchmarkComparison}.{' '}
+          {t(
+            'Both libraries use the same settings. The vertical axis uses a log scale. Element moves cover shift, unshift, splice insertion, and reverse. Immer’s array-method plugin is off.'
+          )}
+        </>
+      }
     >
       <div className="flex items-center justify-between gap-3 text-xs text-fd-muted-foreground">
         <span>
@@ -409,6 +414,8 @@ export function PatchComparisonChart() {
   const t = translator(locale);
   const [comparator, setComparator] = useState<'immer' | 'mutativeV1'>('immer');
   const label = comparator === 'immer' ? 'Immer' : 'Mutative 1.3.0';
+  const compared =
+    comparator === 'immer' ? `Immer ${benchmarkRun.immer}` : label;
   const comparisonColor =
     comparator === 'immer'
       ? 'bg-neutral-500 dark:bg-neutral-400 forced-colors:bg-[CanvasText]'
@@ -417,7 +424,11 @@ export function PatchComparisonChart() {
   return (
     <ChartFrame
       title={t('The cost of updates with patches')}
-      description={t('Microseconds per update · shorter is better')}
+      description={
+        locale === 'zh'
+          ? `${compared} 耗时 ÷ Mutative ${benchmarkRun.mutative} 耗时`
+          : `${compared} time ÷ Mutative ${benchmarkRun.mutative} time`
+      }
       controls={
         <Toggle
           label={t('Patch benchmark comparator')}
@@ -430,9 +441,14 @@ export function PatchComparisonChart() {
         />
       }
       caption={
-        locale === 'zh'
-          ? `开启补丁，关闭自动冻结，10,000 行。每个场景独立使用线性刻度。数据为 ${benchmarkRun.machine}、Node.js ${benchmarkRun.node} 上三次运行的中位数；Immer ${benchmarkRun.immer} 未开启数组方法插件。`
-          : `Patches on, auto-freeze off, 10,000 rows. Each workload has its own linear scale. Medians of three runs on ${benchmarkRun.machine}, Node.js ${benchmarkRun.node}; Immer ${benchmarkRun.immer} with its array-method plugin off.`
+        <>
+          {locale === 'zh'
+            ? `开启补丁，关闭自动冻结，10,000 行。每个场景独立使用线性刻度，条形越短表示耗时越少。数据为 ${benchmarkRun.machine}、Node.js ${benchmarkRun.node} 上三次运行的中位数。`
+            : `Patches on, auto-freeze off, 10,000 rows. Each workload has its own linear scale. Shorter bars mean less time. Medians of three runs on ${benchmarkRun.machine}, Node.js ${benchmarkRun.node}.`}
+          {comparator === 'immer' && (
+            <> {t('Immer’s array-method plugin is off.')}</>
+          )}
+        </>
       }
     >
       <div className="space-y-6" aria-live="polite" aria-atomic="true">
@@ -444,15 +460,10 @@ export function PatchComparisonChart() {
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <p className="text-sm font-medium">{t(workload.name)}</p>
                 <p className="text-xs text-fd-muted-foreground">
-                  {relativeTime < 0.95
-                    ? locale === 'zh'
-                      ? `性能为 ${label} 的 ${factor(1 / relativeTime)}`
-                      : `${factor(1 / relativeTime)} faster than ${label}`
-                    : relativeTime > 1.05
-                      ? locale === 'zh'
-                        ? `耗时为 ${label} 的 ${factor(relativeTime)}`
-                        : `${factor(relativeTime)} slower than ${label}`
-                      : t('Within 5%')}
+                  {t('time ratio')} {factor(1 / relativeTime)}
+                  {relativeTime >= 0.95 && relativeTime <= 1.05 && (
+                    <> · {t('Within 5%')}</>
+                  )}
                 </p>
               </div>
               {(['mutative', comparator] as const).map((key) => (
