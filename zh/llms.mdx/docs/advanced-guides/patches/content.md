@@ -44,7 +44,7 @@ expect(apply(state, inversePatches)).toEqual(baseState);
 
 * **操作与路径**：补丁使用 `add`、`remove` 和 `replace`。路径从根节点经由对象键、数组索引、原样保留的 Map 键（包括对象与数组）或 Set 元素位置，指向变化的值。直接返回新状态的更新函数会生成一个路径为空的 `replace` 补丁。
 * **顺序**：嵌套草稿的补丁先于父级补丁，与 Immer 一致。
-* **值**：补丁值引用下一个状态中的对象，开启 `enableAutoFreeze` 时会一起冻结。修改补丁值前应先复制。`apply()` 在应用前会复制补丁值。
+* **值**：补丁值引用下一个状态中的对象，开启 `enableAutoFreeze` 时会一起冻结。修改补丁值前应先复制。`apply()` 复制可创建草稿的补丁值时，会保留[沿补丁路径或在同批补丁中识别出的标记实例的 Map 键引用](/zh/docs/api-reference/apply#patch-values-and-map-keys)。
 * **数组**：`shift()`、`unshift()`、`splice()`、`reverse()` 和 `sort()` 为每个元素发生变化的索引生成 `replace`，为超出原长度的索引生成 `add`。数组缩短时，默认生成一个修改 `length` 的 `replace`；设置 `arrayLengthAssignment: false` 后则为每个移除的索引生成 `remove`。正向和逆向补丁都保留空洞：填充空洞使用 `replace`，重建空洞则从该索引处重建数组，详见[稀疏数组](#sparse-arrays)。
 * **Map**：`set()` 对新键生成 `add`，对已有键生成 `replace`；`delete()` 生成 `remove`。
 * **Set**：按值添加元素，按持有的值删除元素，详见[包含对象的 Set](#sets-of-objects)。

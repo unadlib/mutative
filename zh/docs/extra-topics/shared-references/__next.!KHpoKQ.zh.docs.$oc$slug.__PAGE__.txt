@@ -1,36 +1,36 @@
 5:"$Sreact.fragment"
-6:"/_next/static/chunks/0g1y-n4i7v8au.js"
-7:I[84659,["$6"],"default"]
-8:I[74191,["$6"],"default"]
-d:"/_next/static/chunks/3lm3kk81a5-sl.js"
-e:"/_next/static/chunks/02r7ibc9_z3lr.js"
-f:"/_next/static/chunks/2clrxcijltzm7.js"
-10:"/_next/static/chunks/0y-55nxy3rq7w.js"
-11:"/_next/static/chunks/1z836y93xzeox.js"
-12:"/_next/static/chunks/16dhh50rm99vx.js"
-13:"/_next/static/chunks/0yndvrr9u0_7p.js"
-14:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-15:"/_next/static/chunks/0ph8yetrp7gz4.js"
-16:"/_next/static/chunks/1yw_yzkezky8p.js"
-17:"/_next/static/chunks/0ysch-4fopqd8.js"
-18:"/_next/static/chunks/3a4--58_3hrec.js"
-19:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
-1a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
-1b:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
+6:"/_next/static/chunks/2_-xcw570ynq9.js"
+7:I[41364,["$6"],"default"]
+8:I[79905,["$6"],"default"]
+d:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+e:"/_next/static/chunks/3zuvmku4ojpc3.js"
+f:"/_next/static/chunks/2jte6_el9vor9.js"
+10:"/_next/static/chunks/1zgfolqmi5m1j.js"
+11:"/_next/static/chunks/1_cevxuicnq3h.js"
+12:"/_next/static/chunks/10tkoqjqvyikv.js"
+13:"/_next/static/chunks/37udjy1-te5_5.js"
+14:"/_next/static/chunks/43ntx9xo831xi.js"
+15:"/_next/static/chunks/2vqkan-37-kct.js"
+16:"/_next/static/chunks/3lzvkb5ex40ll.js"
+17:"/_next/static/chunks/1h8_nt0a8n7av.js"
+18:"/_next/static/chunks/0r9-pcixuoqod.js"
+19:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
+1a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
+1b:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
 1c:"MarkdownCopyButton"
-1d:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
+1d:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
 1e:"ViewOptionsPopover"
-1f:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
-20:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
-21:I[9845,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
-22:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
-23:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
+1f:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
+20:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
+21:I[35238,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
+22:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
+23:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
 40:"ViewportBoundary"
-41:I[64228,["$6"],"$40"]
+41:I[54395,["$6"],"$40"]
 42:"MetadataBoundary"
-43:I[64228,["$6"],"$42"]
+43:I[54395,["$6"],"$42"]
 44:"$Sreact.suspense"
-45:I[63146,["$6"],"IconMark"]
+45:I[41727,["$6"],"IconMark"]
 a:X
 a:C
 b:X
@@ -39,9 +39,9 @@ c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$5","c",{"children":[["$",
 3:[["children",{"s":"docs","c":"$Q4"}]]
 2:[["children",{"s":"zh","h":48,"c":"$Q3"}]]
 1:[["children",{"s":"(zh)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L41",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L43",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$44",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"共享引用 | Mutative"}],["$","meta","1",{"name":"description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"共享引用 | Mutative"}],["$","meta","9",{"property":"og:description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"共享引用 | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L45","21",{}]]}]}],null]}],null]}],"p":"$@46","v":null,"s":"$b"}},"a":"$@47","u":"$@48","b":"cSwptDpnSFMxbnpU4eOHD"}
-49:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
-4a:I[64228,["$6"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L41",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L43",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$44",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"共享引用 | Mutative"}],["$","meta","1",{"name":"description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"共享引用 | Mutative"}],["$","meta","9",{"property":"og:description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"共享引用 | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"多条路径指向同一对象时的草稿行为，以及如何保留共享关系。"}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L45","27",{}]]}]}],null]}],null]}],"p":"$@46","v":null,"s":"$b"}},"a":"$@47","u":"$@48","b":"HFelKRgG80hwiChE_0fMs"}
+49:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
+4a:I[54395,["$6"],"OutletBoundary"]
 24:["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"="}]
 25:["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" { name: "}]
 26:["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":"'Red'"}]
@@ -66,8 +66,8 @@ c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$5","c",{"children":[["$",
 39:["$","$L21",null,{"as":"h2","id":"summary","children":"行为汇总"}]
 3a:["$","div",null,{"className":"relative overflow-auto prose-no-margin my-6","children":["$","table",null,{"children":[["$","thead",null,{"children":["$","tr",null,{"children":[["$","th",null,{"children":"场景"}],["$","th",null,{"children":"行为"}]]}]}],["$","tbody",null,{"children":[["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"基础状态中的共享节点"}]}],["$","td",null,{"children":["每条路径有",["$","strong",null,{"children":"独立草稿"}],"，一条路径的修改",["$","strong",null,{"children":"不会"}],"反映到其他路径。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"手动赋值的引用"}]}],["$","td",null,{"children":["✅ ",["$","strong",null,{"children":"支持"}],"。",["$","code",null,{"children":"draft.x = draft.y"}]," 在最终状态中创建共享引用。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"真正的循环引用"}]}],["$","td",null,{"children":["❌ ",["$","strong",null,{"children":"不支持"}],"。开发环境开启自动冻结时会主动检测。"]}]]}]]}]]}]}]
 3b:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L49",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/extra-topics/shared-references.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-10-28T15:51:11.000Z","children":"2026年10月28日"}]," ","作者：","unadlib"]}]]}]
-3c:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-3d:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+3c:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+3d:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 3e:["$","$L4a",null,{"children":["$","$44",null,{"name":"Next.MetadataOutlet","children":"$@4b"}]}]
 48:true
 b:300

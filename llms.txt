@@ -1,15 +1,16 @@
 # Mutative
 
-> A JavaScript library for efficient immutable updates. A recipe changes a draft of the state with ordinary JavaScript, and Mutative produces the next state, copying only what the recipe changed.
+> Immutable updates in JavaScript. Correctness first. Fast by default. Change a draft with ordinary JavaScript and share unchanged data across updates.
 
-- [Introduction](https://mutative.js.org/llms.mdx/docs/intro/content.md): Mutative is a JavaScript library for efficient immutable updates. Change a draft with ordinary JavaScript, and get the next immutable state.
+- [Introduction](https://mutative.js.org/llms.mdx/docs/intro/content.md): Write immutable updates with ordinary JavaScript. See what changes, what stays shared, and how Mutative checks its optimizations.
 - Getting Started
   - [Getting Started](https://mutative.js.org/llms.mdx/docs/getting-started/content.md): 5 minutes to learn the most important Mutative concepts.
   - [Installation](https://mutative.js.org/llms.mdx/docs/getting-started/installation/content.md): Install Mutative from npm or load it from a CDN, and check the environments it supports.
   - [Usages](https://mutative.js.org/llms.mdx/docs/getting-started/usages/content.md): Common immutable updates of objects, arrays, Maps and Sets with create().
   - [Concepts](https://mutative.js.org/llms.mdx/docs/getting-started/concepts/content.md): Drafts, finalization with structural sharing, patches and marks, the ideas behind Mutative.
   - [Using Mutative with React](https://mutative.js.org/llms.mdx/docs/getting-started/mutative-with-react/content.md): Update React state with create(), or with the use-mutative hooks.
-  - [Performance](https://mutative.js.org/llms.mdx/docs/getting-started/performance/content.md): Benchmark results against Immer and hand-written reducers across 97 workloads, and how to run the benchmarks.
+  - [Correctness](https://mutative.js.org/llms.mdx/docs/getting-started/correctness/content.md): Check that an update preserves the original state, shares unchanged objects, and replays in both directions.
+  - [Performance](https://mutative.js.org/llms.mdx/docs/getting-started/performance/content.md): Compare all 103 workloads or a subset of 83, inspect individual timings, and reproduce the measurements.
 - Advanced Guides
   - [Advanced Guides](https://mutative.js.org/llms.mdx/docs/advanced-guides/content.md): Freezing, currying, marks, patches, strict mode, TypeScript, pitfalls, performance, and migration from Immer and from Mutative v1.
   - [Auto Freeze](https://mutative.js.org/llms.mdx/docs/advanced-guides/auto-freeze/content.md): Freeze the next state deeply with enableAutoFreeze, so that accidental changes to it fail.
@@ -37,7 +38,7 @@
   - [Type casts](https://mutative.js.org/llms.mdx/docs/api-reference/casts/content.md): castDraft(), castImmutable() and castMutable() change the TypeScript type of a value, and return the value as it is.
 - Extra Topics
   - [Extra Topics](https://mutative.js.org/llms.mdx/docs/extra-topics/content.md): How Mutative compares with Immer, answers to common questions, the ecosystem, production error codes and more.
-  - [Comparison with Immer](https://mutative.js.org/llms.mdx/docs/extra-topics/comparison-with-immer/content.md): Every difference between Mutative and Immer 11.1.18 in APIs, defaults, drafts and patches, and the behaviors that both share.
+  - [Comparison with Immer](https://mutative.js.org/llms.mdx/docs/extra-topics/comparison-with-immer/content.md): Compare the APIs, defaults, draft behavior and patch replay of Mutative 2.1.0 and Immer 11.2.26.
   - [FAQ](https://mutative.js.org/llms.mdx/docs/extra-topics/faq/content.md): Answers to common questions about Mutative, its performance, migration from Immer, arrays, Maps and Sets.
   - [Contributing](https://mutative.js.org/llms.mdx/docs/extra-topics/contributing/content.md): Set up the repository, run its checks, and contribute code, benchmarks and docs.
   - [Mutative Ecosystem](https://mutative.js.org/llms.mdx/docs/extra-topics/mutative-ecosystem/content.md): Libraries built on Mutative for React, Zustand, Jotai, XState, Yjs, undo and redo, and more.

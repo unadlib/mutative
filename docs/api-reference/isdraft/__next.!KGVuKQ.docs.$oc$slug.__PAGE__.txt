@@ -1,36 +1,36 @@
 4:"$Sreact.fragment"
-5:"/_next/static/chunks/0g1y-n4i7v8au.js"
-6:I[84659,["$5"],"default"]
-7:I[74191,["$5"],"default"]
-c:"/_next/static/chunks/3lm3kk81a5-sl.js"
-d:"/_next/static/chunks/02r7ibc9_z3lr.js"
-e:"/_next/static/chunks/2clrxcijltzm7.js"
-f:"/_next/static/chunks/0y-55nxy3rq7w.js"
-10:"/_next/static/chunks/1z836y93xzeox.js"
-11:"/_next/static/chunks/16dhh50rm99vx.js"
-12:"/_next/static/chunks/0yndvrr9u0_7p.js"
-13:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-14:"/_next/static/chunks/0ph8yetrp7gz4.js"
-15:"/_next/static/chunks/1yw_yzkezky8p.js"
-16:"/_next/static/chunks/0ysch-4fopqd8.js"
-17:"/_next/static/chunks/3a4--58_3hrec.js"
-18:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
-19:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
-1a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
+5:"/_next/static/chunks/2_-xcw570ynq9.js"
+6:I[41364,["$5"],"default"]
+7:I[79905,["$5"],"default"]
+c:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+d:"/_next/static/chunks/3zuvmku4ojpc3.js"
+e:"/_next/static/chunks/2jte6_el9vor9.js"
+f:"/_next/static/chunks/1zgfolqmi5m1j.js"
+10:"/_next/static/chunks/1_cevxuicnq3h.js"
+11:"/_next/static/chunks/10tkoqjqvyikv.js"
+12:"/_next/static/chunks/37udjy1-te5_5.js"
+13:"/_next/static/chunks/43ntx9xo831xi.js"
+14:"/_next/static/chunks/2vqkan-37-kct.js"
+15:"/_next/static/chunks/3lzvkb5ex40ll.js"
+16:"/_next/static/chunks/1h8_nt0a8n7av.js"
+17:"/_next/static/chunks/0r9-pcixuoqod.js"
+18:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
+19:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
+1a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
 1b:"MarkdownCopyButton"
-1c:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
+1c:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
 1d:"ViewOptionsPopover"
-1e:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
-1f:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
-20:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
-22:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
-23:I[9845,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
+1e:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
+1f:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
+20:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
+22:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
+23:I[35238,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
 2d:"ViewportBoundary"
-2e:I[64228,["$5"],"$2d"]
+2e:I[54395,["$5"],"$2d"]
 2f:"MetadataBoundary"
-30:I[64228,["$5"],"$2f"]
+30:I[54395,["$5"],"$2f"]
 31:"$Sreact.suspense"
-32:I[63146,["$5"],"IconMark"]
+32:I[41727,["$5"],"IconMark"]
 9:X
 9:C
 a:X
@@ -38,16 +38,16 @@ a:X
 3:[["children",{"s":{"n":"slug","t":"oc","k":"api-reference/isdraft","s":[]},"h":64,"d":{"r":["$","$4","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
 2:[["children",{"s":"docs","h":32,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L2e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L30",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$31",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"isDraft() | Mutative"}],["$","meta","1",{"name":"description","content":"Check whether a value is a draft."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/api-reference/isdraft/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"isDraft() | Mutative"}],["$","meta","9",{"property":"og:description","content":"Check whether a value is a draft."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"isDraft() | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"Check whether a value is a draft."}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L32","21",{}]]}]}],null]}],null]}],"p":"$@33","v":null,"s":"$a"}},"a":"$@34","u":"$@35","b":"cSwptDpnSFMxbnpU4eOHD"}
-3b:I[45133,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
-3c:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
-3d:I[64228,["$5"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L2e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L30",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$31",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"isDraft() | Mutative"}],["$","meta","1",{"name":"description","content":"Check whether a value is a draft."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/api-reference/isdraft/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"isDraft() | Mutative"}],["$","meta","9",{"property":"og:description","content":"Check whether a value is a draft."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/api-reference/isdraft/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","17",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"isDraft() | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"Check whether a value is a draft."}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L32","27",{}]]}]}],null]}],null]}],"p":"$@33","v":null,"s":"$a"}},"a":"$@34","u":"$@35","b":"HFelKRgG80hwiChE_0fMs"}
+3b:I[81207,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
+3c:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
+3d:I[54395,["$5"],"OutletBoundary"]
 25:["$","$L22",null,{"children":["$","code",null,{"children":[["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"import"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" { create, isDraft } "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"from"}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":" 'mutative'"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":";"}]]}],"\n",["$","span",null,{"className":"line"}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"const"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" baseState"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {"}]]}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"  date: "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"new"}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":" Date"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(),"}]]}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"  list: [{ text: "}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":"'todo'"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" }],"}]]}],"\n",["$","span",null,{"className":"line","children":["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"};"}]}],"\n",["$","span",null,{"className":"line"}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"const"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" state"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":" create"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(baseState, ("}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":"draft"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":") "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"=>"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {"}]]}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"  expect"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"("}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"isDraft"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(draft))."}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"toBe"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"("}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":"true"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":");"}]]}],"\n",["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"  expect"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"("}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"isDraft"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(draft.list))."}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"toBe"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"("}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":"true"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":");"}]]}],"\n",["$","span",null,{"className":"line","children":["$","span",null,{"style":{"--shiki-light":"#6A737D","--shiki-dark":"#6A737D"},"children":"  // A Date is not drafted."}]}],"\n","$L36","\n","$L37","\n","$L38","\n","$L39","\n","$L3a"]}]}]
 26:["$","p",null,{"children":["Use it in helpers that take a draft or a plain value, for example to change a draft in place and to call ",["$","code",null,{"children":"create()"}]," for any other value, as ",["$","$L3b",null,{"href":"/docs/api-reference/create#create-on-a-draft","children":[["$","code",null,{"children":"create()"}]," on a draft"]}]," shows. ",["$","$L3b",null,{"href":"/docs/api-reference/current","children":["$","code",null,{"children":"current()"}]}]," and ",["$","$L3b",null,{"href":"/docs/api-reference/original","children":["$","code",null,{"children":"original()"}]}]," throw for values that are not drafts."]}]
 27:["$","p",null,{"children":[["$","code",null,{"children":"isDraft()"}]," reads the value, so for a draft whose producer has ended, which Mutative revokes, it throws as any other read does."]}]
 28:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L3c",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/api-reference/isdraft.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["Last updated on"," ",["$","time",null,{"dateTime":"2026-10-12T11:49:43.000Z","children":"October 12, 2026"}]," ","by ","unadlib"]}]]}]
-29:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-2a:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+29:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+2a:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 2b:["$","$L3d",null,{"children":["$","$31",null,{"name":"Next.MetadataOutlet","children":"$@3e"}]}]
 35:true
 a:300

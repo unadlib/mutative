@@ -1,36 +1,36 @@
 4:"$Sreact.fragment"
-5:"/_next/static/chunks/0g1y-n4i7v8au.js"
-6:I[84659,["$5"],"default"]
-7:I[74191,["$5"],"default"]
-c:"/_next/static/chunks/3lm3kk81a5-sl.js"
-d:"/_next/static/chunks/02r7ibc9_z3lr.js"
-e:"/_next/static/chunks/2clrxcijltzm7.js"
-f:"/_next/static/chunks/0y-55nxy3rq7w.js"
-10:"/_next/static/chunks/1z836y93xzeox.js"
-11:"/_next/static/chunks/16dhh50rm99vx.js"
-12:"/_next/static/chunks/0yndvrr9u0_7p.js"
-13:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-14:"/_next/static/chunks/0ph8yetrp7gz4.js"
-15:"/_next/static/chunks/1yw_yzkezky8p.js"
-16:"/_next/static/chunks/0ysch-4fopqd8.js"
-17:"/_next/static/chunks/3a4--58_3hrec.js"
-18:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
-19:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
-1a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
+5:"/_next/static/chunks/2_-xcw570ynq9.js"
+6:I[41364,["$5"],"default"]
+7:I[79905,["$5"],"default"]
+c:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+d:"/_next/static/chunks/3zuvmku4ojpc3.js"
+e:"/_next/static/chunks/2jte6_el9vor9.js"
+f:"/_next/static/chunks/1zgfolqmi5m1j.js"
+10:"/_next/static/chunks/1_cevxuicnq3h.js"
+11:"/_next/static/chunks/10tkoqjqvyikv.js"
+12:"/_next/static/chunks/37udjy1-te5_5.js"
+13:"/_next/static/chunks/43ntx9xo831xi.js"
+14:"/_next/static/chunks/2vqkan-37-kct.js"
+15:"/_next/static/chunks/3lzvkb5ex40ll.js"
+16:"/_next/static/chunks/1h8_nt0a8n7av.js"
+17:"/_next/static/chunks/0r9-pcixuoqod.js"
+18:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
+19:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
+1a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
 1b:"MarkdownCopyButton"
-1c:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
+1c:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
 1d:"ViewOptionsPopover"
-1e:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
-1f:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
-20:I[9845,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
-21:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
-22:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
+1e:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
+1f:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
+20:I[35238,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
+21:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
+22:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
 3f:"ViewportBoundary"
-40:I[64228,["$5"],"$3f"]
+40:I[54395,["$5"],"$3f"]
 41:"MetadataBoundary"
-42:I[64228,["$5"],"$41"]
+42:I[54395,["$5"],"$41"]
 43:"$Sreact.suspense"
-44:I[63146,["$5"],"IconMark"]
+44:I[41727,["$5"],"IconMark"]
 9:X
 9:C
 a:X
@@ -38,9 +38,9 @@ b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$4","c",{"children":[["$",
 3:[["children",{"s":{"n":"slug","t":"oc","k":"extra-topics/shared-references","s":[]},"h":64,"d":{"r":["$","$4","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
 2:[["children",{"s":"docs","h":32,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L40",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L42",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$43",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Shared References | Mutative"}],["$","meta","1",{"name":"description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"Shared References | Mutative"}],["$","meta","9",{"property":"og:description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"Shared References | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L44","21",{}]]}]}],null]}],null]}],"p":"$@45","v":null,"s":"$a"}},"a":"$@46","u":"$@47","b":"cSwptDpnSFMxbnpU4eOHD"}
-49:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
-4a:I[64228,["$5"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L40",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L42",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$43",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Shared References | Mutative"}],["$","meta","1",{"name":"description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/extra-topics/shared-references/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"Shared References | Mutative"}],["$","meta","9",{"property":"og:description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/extra-topics/shared-references/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","17",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"Shared References | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"How Mutative drafts an object that several paths of the state lead to, and how to keep it shared."}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L44","27",{}]]}]}],null]}],null]}],"p":"$@45","v":null,"s":"$a"}},"a":"$@46","u":"$@47","b":"HFelKRgG80hwiChE_0fMs"}
+49:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
+4a:I[54395,["$5"],"OutletBoundary"]
 23:["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}]
 24:["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {};"}]
 25:["$","span",null,{"className":"line","children":["$","span",null,{"style":{"--shiki-light":"#6A737D","--shiki-dark":"#6A737D"},"children":"// Same object referenced by two keys"}]}]
@@ -65,8 +65,8 @@ b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$4","c",{"children":[["$",
 38:["$","$L20",null,{"as":"h2","id":"summary","children":"Summary"}]
 39:["$","div",null,{"className":"relative overflow-auto prose-no-margin my-6","children":["$","table",null,{"children":[["$","thead",null,{"children":["$","tr",null,{"children":[["$","th",null,{"children":"Scenario"}],["$","th",null,{"children":"Behavior"}]]}]}],["$","tbody",null,{"children":[["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"Shared nodes in base state"}]}],["$","td",null,{"children":["Each path gets its own ",["$","strong",null,{"children":"independent draft"}],". Mutations through one path do ",["$","strong",null,{"children":"not"}]," reflect in other paths."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"Manually assigned references"}]}],["$","td",null,{"children":["✅ ",["$","strong",null,{"children":"Supported"}],". Assigning ",["$","code",null,{"children":"draft.x = draft.y"}]," creates shared references in the final state."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","strong",null,{"children":"Real cycles"}]}],["$","td",null,{"children":["❌ ",["$","strong",null,{"children":"Not supported"}],". Cycles are actively detected in development mode when auto-freeze is enabled."]}]]}]]}]]}]}]
 3a:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L49",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/extra-topics/shared-references.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["Last updated on"," ",["$","time",null,{"dateTime":"2026-10-12T12:13:24.000Z","children":"October 12, 2026"}]," ","by ","unadlib"]}]]}]
-3b:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-3c:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+3b:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+3c:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 3d:["$","$L4a",null,{"children":["$","$43",null,{"name":"Next.MetadataOutlet","children":"$@4b"}]}]
 47:true
 a:300

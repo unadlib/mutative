@@ -1,36 +1,36 @@
 5:"$Sreact.fragment"
-6:"/_next/static/chunks/0g1y-n4i7v8au.js"
-7:I[84659,["$6"],"default"]
-8:I[74191,["$6"],"default"]
-d:"/_next/static/chunks/3lm3kk81a5-sl.js"
-e:"/_next/static/chunks/02r7ibc9_z3lr.js"
-f:"/_next/static/chunks/2clrxcijltzm7.js"
-10:"/_next/static/chunks/0y-55nxy3rq7w.js"
-11:"/_next/static/chunks/1z836y93xzeox.js"
-12:"/_next/static/chunks/16dhh50rm99vx.js"
-13:"/_next/static/chunks/0yndvrr9u0_7p.js"
-14:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-15:"/_next/static/chunks/0ph8yetrp7gz4.js"
-16:"/_next/static/chunks/1yw_yzkezky8p.js"
-17:"/_next/static/chunks/0ysch-4fopqd8.js"
-18:"/_next/static/chunks/3a4--58_3hrec.js"
-19:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
-1a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
-1b:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
+6:"/_next/static/chunks/2_-xcw570ynq9.js"
+7:I[41364,["$6"],"default"]
+8:I[79905,["$6"],"default"]
+d:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+e:"/_next/static/chunks/3zuvmku4ojpc3.js"
+f:"/_next/static/chunks/2jte6_el9vor9.js"
+10:"/_next/static/chunks/1zgfolqmi5m1j.js"
+11:"/_next/static/chunks/1_cevxuicnq3h.js"
+12:"/_next/static/chunks/10tkoqjqvyikv.js"
+13:"/_next/static/chunks/37udjy1-te5_5.js"
+14:"/_next/static/chunks/43ntx9xo831xi.js"
+15:"/_next/static/chunks/2vqkan-37-kct.js"
+16:"/_next/static/chunks/3lzvkb5ex40ll.js"
+17:"/_next/static/chunks/1h8_nt0a8n7av.js"
+18:"/_next/static/chunks/0r9-pcixuoqod.js"
+19:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
+1a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
+1b:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
 1c:"MarkdownCopyButton"
-1d:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
+1d:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
 1e:"ViewOptionsPopover"
-1f:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
-20:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
-21:I[9845,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
-22:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
-24:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
+1f:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
+20:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
+21:I[35238,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
+22:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
+24:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
 49:"ViewportBoundary"
-4a:I[64228,["$6"],"$49"]
+4a:I[54395,["$6"],"$49"]
 4b:"MetadataBoundary"
-4c:I[64228,["$6"],"$4b"]
+4c:I[54395,["$6"],"$4b"]
 4d:"$Sreact.suspense"
-4e:I[63146,["$6"],"IconMark"]
+4e:I[41727,["$6"],"IconMark"]
 a:X
 a:C
 b:X
@@ -39,10 +39,10 @@ b:X
 3:[["children",{"s":"docs","c":"$Q4"}]]
 2:[["children",{"s":"zh","h":48,"c":"$Q3"}]]
 1:[["children",{"s":"(zh)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L4a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"TypeScript | Mutative"}],["$","meta","1",{"name":"description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"TypeScript | Mutative"}],["$","meta","9",{"property":"og:description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"TypeScript | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4e","21",{}]]}]}],null]}],null]}],"p":"$@4f","v":null,"s":"$b"}},"a":"$@50","u":"$@51","b":"cSwptDpnSFMxbnpU4eOHD"}
-52:I[45133,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
-9a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
-9b:I[64228,["$6"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L4a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"TypeScript | Mutative"}],["$","meta","1",{"name":"description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"TypeScript | Mutative"}],["$","meta","9",{"property":"og:description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"TypeScript | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"了解草稿、结果、producer 和补丁的类型，以及 Mutative 导出的类型与类型转换工具。"}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4e","27",{}]]}]}],null]}],null]}],"p":"$@4f","v":null,"s":"$b"}},"a":"$@50","u":"$@51","b":"HFelKRgG80hwiChE_0fMs"}
+52:I[81207,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
+9a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
+9b:I[54395,["$6"],"OutletBoundary"]
 25:["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {"}]
 26:["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"  readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" todos"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" readonly"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" { "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" text"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" string"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"; "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" done"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" boolean"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" }[];"}]]}]
 27:["$","span",null,{"className":"line","children":["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"};"}]}]
@@ -75,8 +75,8 @@ b:X
 42:["$","div",null,{"className":"relative overflow-auto prose-no-margin my-6","children":["$","table",null,{"children":[["$","thead",null,{"children":["$","tr",null,{"children":[["$","th",null,{"children":"类型"}],["$","th",null,{"children":"说明"}]]}]}],["$","tbody",null,{"children":[["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Draft<T>"}]}],["$","td",null,{"children":[["$","code",null,{"children":"T"}]," 的草稿类型。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Immutable<T>"}]}],["$","td",null,{"children":["深度只读的 ",["$","code",null,{"children":"T"}],"。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Patch<P>"}]}],["$","td",null,{"children":[["$","code",null,{"children":"add"}],"、",["$","code",null,{"children":"remove"}]," 或 ",["$","code",null,{"children":"replace"}]," 操作；当 ",["$","code",null,{"children":"P"}]," 为 ",["$","code",null,{"children":"{ pathAsArray: false }"}]," 时，路径类型为字符串。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Patches<P>"}]}],["$","td",null,{"children":"补丁数组。"}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"PatchesOptions"}]}],["$","td",null,{"children":[["$","code",null,{"children":"enablePatches"}]," 选项的类型。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Options<O, F>"}]}],["$","td",null,{"children":[["$","code",null,{"children":"create()"}]," 和 ",["$","code",null,{"children":"makeCreator()"}]," 的选项，",["$","code",null,{"children":"O"}]," 为 ",["$","code",null,{"children":"enablePatches"}]," 类型，",["$","code",null,{"children":"F"}]," 为 ",["$","code",null,{"children":"enableAutoFreeze"}]," 类型。"]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"DraftedObject<T>"}]}],["$","td",null,{"children":"对象类型对应的草稿类型。"}]]}]]}]]}]}]
 43:["$","p",null,{"children":[["$","$L52",null,{"href":"https://github.com/unadlib/mutative/tree/main/docs","children":"仓库中的 API 参考"}],"包含从源码生成的类型定义。"]}]
 44:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L9a",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/typescript.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-10-28T16:48:07.000Z","children":"2026年10月28日"}]," ","作者：","unadlib"]}]]}]
-45:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-46:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+45:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+46:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 47:["$","$L9b",null,{"children":["$","$4d",null,{"name":"Next.MetadataOutlet","children":"$@9c"}]}]
 51:true
 b:300

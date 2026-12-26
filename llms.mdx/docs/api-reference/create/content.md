@@ -2,7 +2,7 @@
 
 Produce the next state from the changes that a recipe makes to a draft of the base state.
 
-`create()` drafts a base state, runs a recipe that changes the draft, and returns the next state. The next state shares every part that the recipe left unchanged with the base state, and the base state itself does not change.
+`create()` drafts a base state, runs a recipe that changes the draft, and returns the next state. Edits to drafted values leave the base data intact and reuse unchanged branches. See [which values become drafts](/docs/getting-started/correctness#which-values-become-drafts) before editing external objects or class instances.
 
 ```ts
 import { create } from 'mutative';
@@ -66,7 +66,7 @@ Strict mode checks every value that the recipe reads, so enable it in developmen
 
 With `pathAsArray: false` and `arrayLengthAssignment: false`, the patches of objects and arrays are JSON Patch operations ([RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902)); see the [related discussion](https://github.com/unadlib/mutative/issues/6).
 
-TypeScript types the result from the type of `enablePatches` in the options passed to `create()` or `makeCreator()`: `true` or an object gives `[state, patches, inversePatches]`, and `boolean` gives either. Options typed `{ enablePatches: true }` that may be `undefined`, such as an optional parameter of a wrapper, or typed `{ enablePatches?: true }` still give the tuple, although `create()` returns the state alone when patches are off; type the flag as `boolean` there. With an explicit state type, TypeScript infers no other type argument, so pass `boolean` as the type argument for `enablePatches` as well, as in `create<State, false, boolean>(base, recipe, options)` or `create<State, [], false, boolean>(recipe, options)`.
+TypeScript types the result from the type of `enablePatches` in the options passed to `create()` or `makeCreator()`: `true` or an object gives `[state, patches, inversePatches]`, and `boolean` gives either. Options typed `{ enablePatches: true }` that may be `undefined`, such as an optional parameter of a wrapper, or typed `{ enablePatches?: true }` still give the tuple, although `create()` returns the state alone when patches are off; type the flag as `boolean` there. With an explicit state type, TypeScript infers no other type argument, so pass `boolean` as the type argument for `enablePatches` as well, as in `create<State, false, boolean>(base, recipe, options)` or `create<State, [], false, boolean>(recipe, options)`. Without a recipe, `create(base, options)` takes the type argument for `enablePatches` before the one for `enableAutoFreeze`, as in `create<State, boolean, false>(base, options)`. Patch paths are typed as arrays, as strings with `pathAsArray: false`, and as either with a `pathAsArray` that may be `false`, such as one typed `boolean`.
 
 ### enableAutoFreeze [#enableautofreeze]
 
@@ -100,9 +100,28 @@ expect(state).toEqual({ todos: [] });
 ```
 
 * Returning `undefined` or the draft itself keeps the changes made to the draft. To make `undefined` the next state, return [`rawReturn(undefined)`](/docs/api-reference/rawreturn).
-* A recipe that changes the draft and also returns another value throws an error.
-* Returning an unchanged child draft, such as `draft.list`, makes its value the next state; returning a changed one throws an error.
+* A recipe can return a child draft as the next state if it leaves the entire draft unchanged. Changing any part of the draft and returning another value throws.
 * Mutative searches a returned object for drafts and replaces each one with its value, so a returned value can hold drafts, such as `{ ...draft, count: 0 }`. [`rawReturn()`](/docs/api-reference/rawreturn) skips that search for a value that holds no drafts, and development builds warn when a returned object holds no drafts to suggest it.
+
+In [2.1.0](/docs/advanced-guides/migration-v2#mutative-210-release-notes), changing task A and returning task B throws even if B itself never changed. This prevents the edit to A from being silently discarded.
+
+```ts
+import { create } from 'mutative';
+
+type Task = { id: string; next?: Task };
+const base: Task = { id: 'A', next: { id: 'B' } };
+
+const selected = create(base, (draft) => draft.next!);
+expect(selected).toBe(base.next);
+
+expect(() =>
+  create(base, (draft) => {
+    draft.id = 'edited';
+    return draft.next!;
+  })
+).toThrow();
+expect(base.id).toBe('A');
+```
 
 ## Async recipes [#async-recipes]
 

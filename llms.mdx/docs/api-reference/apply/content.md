@@ -101,7 +101,18 @@ expect(state).toEqual({ count: 1, log: ['count set to 1'] });
 * A path through the `__proto__` or `constructor` of an object or array, or through the `prototype` of a function, throws, so that patches cannot change the prototypes of objects; Map keys of these names are ordinary keys. `apply()` reads the other path segments as properties, as Immer does, and does not guard against prototypes that other code has already changed.
 * A path that does not resolve throws an error that names it.
 
-`apply()` copies the value of each patch deeply before applying it, so the next state does not share objects with the patches, and applying the same patches again gives another copy.
+## Patch values and Map keys [#patch-values-and-map-keys]
+
+For a non-root `add` or `replace`, `apply()` copies draftable values before assigning them. A later patch can then edit the copy without changing the patch payload.
+
+If a patch selects a marked instance that is also a Map key, `next.records.get(next.selected)` should still find its entry. To preserve that reference, `apply()` looks for the instance and its fields in the following places.
+
+* Object keys in the paths of this patch batch and Maps in the draftable data that the batch adds or replaces. The search follows array indices, enumerable own fields of plain objects (including symbols) and all own data fields of marked instances. It stops at non-draftable objects.
+* Maps along the current patch path and Maps stored in an own data property of an object on that path. For example, a patch to `profile.selected` sees `profile.records` and a top-level `records` Map.
+
+The lookup skips getters on those objects and leaves other branches alone. A Map held only in `other.records` does not affect a patch to `profile.selected`. Use a string or numeric ID for links across unrelated branches, for plain object keys passed as separate patch values, or for serialized patches.
+
+Treat a preserved key as shared. When `draft.selected` is a draft, use `draft.records.get(original(draft.selected))` inside a recipe. Editing the selection in the recipe or a later patch creates a separate copy and leaves the Map key unchanged.
 
 ## TypeScript [#typescript]
 

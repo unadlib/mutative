@@ -6,4 +6,5 @@
 - [常见用法](/zh/docs/getting-started/usages)
 - [核心概念](/zh/docs/getting-started/concepts)
 - [在 React 中使用 Mutative](/zh/docs/getting-started/mutative-with-react)
+- [正确性](/zh/docs/getting-started/correctness)
 - [性能](/zh/docs/getting-started/performance)

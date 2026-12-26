@@ -1,36 +1,36 @@
 4:"$Sreact.fragment"
-5:"/_next/static/chunks/0g1y-n4i7v8au.js"
-6:I[84659,["$5"],"default"]
-7:I[74191,["$5"],"default"]
-c:"/_next/static/chunks/3lm3kk81a5-sl.js"
-d:"/_next/static/chunks/02r7ibc9_z3lr.js"
-e:"/_next/static/chunks/2clrxcijltzm7.js"
-f:"/_next/static/chunks/0y-55nxy3rq7w.js"
-10:"/_next/static/chunks/1z836y93xzeox.js"
-11:"/_next/static/chunks/16dhh50rm99vx.js"
-12:"/_next/static/chunks/0yndvrr9u0_7p.js"
-13:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-14:"/_next/static/chunks/0ph8yetrp7gz4.js"
-15:"/_next/static/chunks/1yw_yzkezky8p.js"
-16:"/_next/static/chunks/0ysch-4fopqd8.js"
-17:"/_next/static/chunks/3a4--58_3hrec.js"
-18:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
-19:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
-1a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
+5:"/_next/static/chunks/2_-xcw570ynq9.js"
+6:I[41364,["$5"],"default"]
+7:I[79905,["$5"],"default"]
+c:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+d:"/_next/static/chunks/3zuvmku4ojpc3.js"
+e:"/_next/static/chunks/2jte6_el9vor9.js"
+f:"/_next/static/chunks/1zgfolqmi5m1j.js"
+10:"/_next/static/chunks/1_cevxuicnq3h.js"
+11:"/_next/static/chunks/10tkoqjqvyikv.js"
+12:"/_next/static/chunks/37udjy1-te5_5.js"
+13:"/_next/static/chunks/43ntx9xo831xi.js"
+14:"/_next/static/chunks/2vqkan-37-kct.js"
+15:"/_next/static/chunks/3lzvkb5ex40ll.js"
+16:"/_next/static/chunks/1h8_nt0a8n7av.js"
+17:"/_next/static/chunks/0r9-pcixuoqod.js"
+18:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
+19:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
+1a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
 1b:"MarkdownCopyButton"
-1c:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
+1c:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
 1d:"ViewOptionsPopover"
-1e:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
-1f:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
-20:I[9845,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
-21:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
-23:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
+1e:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
+1f:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
+20:I[35238,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
+21:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
+23:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
 49:"ViewportBoundary"
-4a:I[64228,["$5"],"$49"]
+4a:I[54395,["$5"],"$49"]
 4b:"MetadataBoundary"
-4c:I[64228,["$5"],"$4b"]
+4c:I[54395,["$5"],"$4b"]
 4d:"$Sreact.suspense"
-4e:I[63146,["$5"],"IconMark"]
+4e:I[41727,["$5"],"IconMark"]
 9:X
 9:C
 a:X
@@ -38,10 +38,10 @@ a:X
 3:[["children",{"s":{"n":"slug","t":"oc","k":"advanced-guides/typescript","s":[]},"h":64,"d":{"r":["$","$4","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
 2:[["children",{"s":"docs","h":32,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L4a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"TypeScript | Mutative"}],["$","meta","1",{"name":"description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"TypeScript | Mutative"}],["$","meta","9",{"property":"og:description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"TypeScript | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4e","21",{}]]}]}],null]}],null]}],"p":"$@4f","v":null,"s":"$a"}},"a":"$@50","u":"$@51","b":"cSwptDpnSFMxbnpU4eOHD"}
-52:I[45133,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
-9a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
-9b:I[64228,["$5"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L4a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"TypeScript | Mutative"}],["$","meta","1",{"name":"description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/typescript/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"TypeScript | Mutative"}],["$","meta","9",{"property":"og:description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/advanced-guides/typescript/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","17",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"TypeScript | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"How Mutative types drafts, results, producers and patches, and the types and casts it exports."}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4e","27",{}]]}]}],null]}],null]}],"p":"$@4f","v":null,"s":"$a"}},"a":"$@50","u":"$@51","b":"HFelKRgG80hwiChE_0fMs"}
+52:I[81207,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
+9a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
+9b:I[54395,["$5"],"OutletBoundary"]
 24:["$","span",null,{"className":"line"}]
 25:["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"type"}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":" State"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {"}]]}]
 26:["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"  readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" todos"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" readonly"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" { "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" text"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" string"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"; "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"readonly"}],["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":" done"}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}],["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" boolean"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" }[];"}]]}]
@@ -75,8 +75,8 @@ a:X
 42:["$","div",null,{"className":"relative overflow-auto prose-no-margin my-6","children":["$","table",null,{"children":[["$","thead",null,{"children":["$","tr",null,{"children":[["$","th",null,{"children":"Type"}],["$","th",null,{"children":"Description"}]]}]}],["$","tbody",null,{"children":[["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Draft<T>"}]}],["$","td",null,{"children":["The type of a draft of ",["$","code",null,{"children":"T"}],"."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Immutable<T>"}]}],["$","td",null,{"children":["A deeply readonly ",["$","code",null,{"children":"T"}],"."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Patch<P>"}]}],["$","td",null,{"children":["An ",["$","code",null,{"children":"add"}],", ",["$","code",null,{"children":"remove"}]," or ",["$","code",null,{"children":"replace"}]," operation; its path is a string when ",["$","code",null,{"children":"P"}]," is ",["$","code",null,{"children":"{ pathAsArray: false }"}],"."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Patches<P>"}]}],["$","td",null,{"children":"An array of patches."}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"PatchesOptions"}]}],["$","td",null,{"children":["The type of the ",["$","code",null,{"children":"enablePatches"}]," option."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"Options<O, F>"}]}],["$","td",null,{"children":["The options of ",["$","code",null,{"children":"create()"}]," and ",["$","code",null,{"children":"makeCreator()"}],", where ",["$","code",null,{"children":"O"}]," is the type of ",["$","code",null,{"children":"enablePatches"}]," and ",["$","code",null,{"children":"F"}]," that of ",["$","code",null,{"children":"enableAutoFreeze"}],"."]}]]}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"children":"DraftedObject<T>"}]}],["$","td",null,{"children":"The draft type of an object type."}]]}]]}]]}]}]
 43:["$","p",null,{"children":["The ",["$","$L52",null,{"href":"https://github.com/unadlib/mutative/tree/main/docs","children":"API reference in the repository"}]," lists their definitions, generated from the source."]}]
 44:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L9a",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/typescript.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["Last updated on"," ",["$","time",null,{"dateTime":"2026-10-12T11:56:58.000Z","children":"October 12, 2026"}]," ","by ","unadlib"]}]]}]
-45:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-46:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+45:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+46:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 47:["$","$L9b",null,{"children":["$","$4d",null,{"name":"Next.MetadataOutlet","children":"$@9c"}]}]
 51:true
 a:300

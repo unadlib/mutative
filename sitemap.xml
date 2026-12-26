@@ -46,7 +46,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/blog/releases/2.0/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/blog/releases/2.0/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/blog/releases/2.0/" />
-<lastmod>2026-10-26T14:52:45.000Z</lastmod>
+<lastmod>2026-11-01T14:56:39.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -73,7 +73,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/auto-freeze/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/auto-freeze/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/auto-freeze/" />
-<lastmod>2026-10-12T11:51:14.000Z</lastmod>
+<lastmod>2026-12-26T02:16:31.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -100,7 +100,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/mark/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/mark/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/mark/" />
-<lastmod>2026-10-12T11:54:18.000Z</lastmod>
+<lastmod>2026-12-13T14:02:08.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -109,7 +109,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/migration-v2/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/migration-v2/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/migration-v2/" />
-<lastmod>2026-10-27T00:55:12.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -118,7 +118,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/migration/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/migration/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/migration/" />
-<lastmod>2026-10-12T14:42:03.000Z</lastmod>
+<lastmod>2026-12-26T02:35:09.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -127,7 +127,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/patches/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/patches/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/patches/" />
-<lastmod>2026-10-27T00:55:12.000Z</lastmod>
+<lastmod>2026-12-13T13:42:59.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -136,7 +136,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/performance-tips/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/performance-tips/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/performance-tips/" />
-<lastmod>2026-10-12T17:02:05.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -145,7 +145,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/pitfalls/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/pitfalls/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/pitfalls/" />
-<lastmod>2026-10-12T12:08:43.000Z</lastmod>
+<lastmod>2026-12-05T01:47:56.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -154,7 +154,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/strict-mode/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/strict-mode/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/strict-mode/" />
-<lastmod>2026-10-12T11:55:06.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -172,7 +172,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/apply/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/apply/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/apply/" />
-<lastmod>2026-10-12T11:46:26.000Z</lastmod>
+<lastmod>2026-12-17T16:53:16.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -190,7 +190,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/create/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/create/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/create/" />
-<lastmod>2026-10-12T11:40:38.000Z</lastmod>
+<lastmod>2026-12-26T02:42:28.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -199,7 +199,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/current/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/current/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/current/" />
-<lastmod>2026-10-12T11:47:08.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -235,7 +235,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/makecreator/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/makecreator/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/makecreator/" />
-<lastmod>2026-10-12T11:45:34.000Z</lastmod>
+<lastmod>2026-12-13T13:30:05.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -262,7 +262,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/rawreturn/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/rawreturn/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/rawreturn/" />
-<lastmod>2026-10-12T17:02:05.000Z</lastmod>
+<lastmod>2026-12-25T23:45:49.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -280,7 +280,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/comparison-with-immer/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/comparison-with-immer/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/comparison-with-immer/" />
-<lastmod>2026-10-12T14:10:06.000Z</lastmod>
+<lastmod>2026-12-26T02:35:09.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -289,7 +289,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/contributing/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/contributing/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/contributing/" />
-<lastmod>2026-10-12T12:04:05.000Z</lastmod>
+<lastmod>2026-12-26T02:18:24.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -307,7 +307,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/faq/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/faq/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/faq/" />
-<lastmod>2026-10-12T12:00:30.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -325,7 +325,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/mutative-ecosystem/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/mutative-ecosystem/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/mutative-ecosystem/" />
-<lastmod>2026-10-23T14:16:05.000Z</lastmod>
+<lastmod>2026-12-26T02:32:43.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -352,7 +352,16 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/concepts/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/concepts/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/concepts/" />
-<lastmod>2026-10-12T14:40:38.000Z</lastmod>
+<lastmod>2026-12-26T02:16:31.000Z</lastmod>
+<changefreq>weekly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
+<loc>https://mutative.js.org/docs/getting-started/correctness/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/correctness/" />
+<xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/correctness/" />
+<xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/correctness/" />
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -370,7 +379,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/installation/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/installation/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/installation/" />
-<lastmod>2026-10-27T00:55:12.000Z</lastmod>
+<lastmod>2026-12-18T10:48:14.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -388,7 +397,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/performance/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/performance/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/performance/" />
-<lastmod>2026-10-27T00:55:12.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -397,7 +406,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/usages/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/usages/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/usages/" />
-<lastmod>2026-10-12T12:00:30.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -406,7 +415,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/intro/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/intro/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/intro/" />
-<lastmod>2026-10-12T11:44:34.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -415,7 +424,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/auto-freeze/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/auto-freeze/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/auto-freeze/" />
-<lastmod>2026-10-28T15:51:11.000Z</lastmod>
+<lastmod>2026-12-26T02:16:31.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -442,7 +451,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/mark/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/mark/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/mark/" />
-<lastmod>2026-10-28T16:48:46.000Z</lastmod>
+<lastmod>2026-12-13T14:02:08.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -451,7 +460,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/migration-v2/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/migration-v2/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/migration-v2/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -460,7 +469,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/migration/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/migration/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/migration/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-26T02:35:09.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -469,7 +478,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/patches/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/patches/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/patches/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-13T13:42:59.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -478,7 +487,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/performance-tips/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/performance-tips/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/performance-tips/" />
-<lastmod>2026-10-28T16:48:54.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -487,7 +496,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/pitfalls/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/pitfalls/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/pitfalls/" />
-<lastmod>2026-10-28T15:51:11.000Z</lastmod>
+<lastmod>2026-12-05T01:47:56.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -496,7 +505,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/advanced-guides/strict-mode/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/advanced-guides/strict-mode/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/advanced-guides/strict-mode/" />
-<lastmod>2026-10-28T16:48:46.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -514,7 +523,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/apply/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/apply/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/apply/" />
-<lastmod>2026-10-28T15:51:11.000Z</lastmod>
+<lastmod>2026-12-17T16:53:16.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -532,7 +541,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/create/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/create/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/create/" />
-<lastmod>2026-10-28T16:48:46.000Z</lastmod>
+<lastmod>2026-12-26T02:42:28.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -541,7 +550,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/current/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/current/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/current/" />
-<lastmod>2026-10-28T15:51:11.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -577,7 +586,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/makecreator/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/makecreator/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/makecreator/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-13T13:30:05.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -604,7 +613,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/api-reference/rawreturn/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/api-reference/rawreturn/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/api-reference/rawreturn/" />
-<lastmod>2026-10-28T16:48:54.000Z</lastmod>
+<lastmod>2026-12-25T23:45:49.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -622,7 +631,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/comparison-with-immer/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/comparison-with-immer/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/comparison-with-immer/" />
-<lastmod>2026-10-28T16:49:02.000Z</lastmod>
+<lastmod>2026-12-26T02:35:09.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -631,7 +640,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/contributing/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/contributing/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/contributing/" />
-<lastmod>2026-10-28T16:49:02.000Z</lastmod>
+<lastmod>2026-12-26T02:18:24.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -649,7 +658,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/faq/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/faq/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/faq/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -667,7 +676,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/extra-topics/mutative-ecosystem/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/extra-topics/mutative-ecosystem/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/extra-topics/mutative-ecosystem/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-26T02:32:43.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -694,7 +703,16 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/concepts/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/concepts/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/concepts/" />
-<lastmod>2026-10-28T15:51:01.000Z</lastmod>
+<lastmod>2026-12-26T02:16:31.000Z</lastmod>
+<changefreq>weekly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
+<loc>https://mutative.js.org/zh/docs/getting-started/correctness/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/correctness/" />
+<xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/correctness/" />
+<xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/correctness/" />
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -712,7 +730,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/installation/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/installation/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/installation/" />
-<lastmod>2026-10-28T15:51:01.000Z</lastmod>
+<lastmod>2026-12-18T10:48:14.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -730,7 +748,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/performance/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/performance/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/performance/" />
-<lastmod>2026-10-28T16:48:53.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -739,7 +757,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/getting-started/usages/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/getting-started/usages/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/getting-started/usages/" />
-<lastmod>2026-10-28T15:51:01.000Z</lastmod>
+<lastmod>2026-12-26T02:34:06.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>
@@ -748,7 +766,7 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://mutative.js.org/docs/intro/" />
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mutative.js.org/zh/docs/intro/" />
 <xhtml:link rel="alternate" hreflang="x-default" href="https://mutative.js.org/docs/intro/" />
-<lastmod>2026-10-28T16:48:07.000Z</lastmod>
+<lastmod>2026-12-26T02:41:40.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
 </url>

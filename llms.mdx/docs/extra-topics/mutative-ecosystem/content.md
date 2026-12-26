@@ -6,7 +6,7 @@ These libraries use Mutative for the immutable updates of other tools. Install e
 
 ## React [#react]
 
-* [use-mutative](https://github.com/mutativejs/use-mutative) - A 2-6x faster alternative to useState with spread operation, with `useMutative()` and `useMutativeReducer()`; see [Using Mutative with React](/docs/getting-started/mutative-with-react).
+* [use-mutative](https://github.com/mutativejs/use-mutative) - Update React state with `useMutative()` and `useMutativeReducer()`. See [Using Mutative with React](/docs/getting-started/mutative-with-react).
 * [use-travel](https://github.com/mutativejs/use-travel) - A React hook for state time travel with undo, redo, reset and archive functionalities.
 * [reactant](https://github.com/unadlib/reactant) - A framework for building React applications, with Mutative for immutable updates.
 
@@ -128,7 +128,7 @@ binder.get(); // { count: 1, items: ['apple', 'banana'] }
 
 ## Other libraries [#other-libraries]
 
-* [mutative-compat](https://github.com/exuanbo/mutative-compat) - Mutative wrapper with full Immer API compatibility.
+* [mutative-compat](https://github.com/exuanbo/mutative-compat) - An Immer-style API for [migrating to Mutative](/docs/advanced-guides/migration).
 * [mutability](https://github.com/mutativejs/mutability) - A JavaScript library for transactional mutable updates, which changes the state in place and returns patches.
 * [usm](https://github.com/reactant/usm) - A concise and flexible state model for Redux, MobX, Vuex, Pinia and more.
 * [coaction](https://github.com/coactionjs/coaction) - An immutable reactive state runtime for TypeScript.

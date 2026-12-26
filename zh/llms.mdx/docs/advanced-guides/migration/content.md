@@ -2,19 +2,20 @@
 
 将 Immer API 替换为 Mutative，并检查冻结、补丁、类实例和异步更新的差异。
 
-从 Immer 迁移到 Mutative 主要是替换 API 调用。两者都通过修改草稿生成新状态，并共享未修改的部分。[与 Immer 对比](/zh/docs/extra-topics/comparison-with-immer)列出了完整 API 对应关系和行为差异。
+两个库都允许你修改草稿，并共享未修改的数据。先从应用中选一次有代表性的更新，分别用两个库执行。比较结果、原始数据以及界面依赖的对象引用。[与 Immer 对比](/zh/docs/extra-topics/comparison-with-immer)介绍了具体的行为差异。
 
 <Callout type="idea">
-  [mutative-compat](https://github.com/exuanbo/mutative-compat) 使用 Immer API 封装 Mutative，可先快速切换，再逐步迁移具体调用。
+  [mutative-compat](https://github.com/exuanbo/mutative-compat) 在 Mutative 之上提供 Immer 风格的 API。你可以逐步迁移调用，并在每次修改后运行同一组断言。
 </Callout>
 
 ## 迁移清单 [#checklist]
 
 1. 将 `produce()` 替换为 `create()`，将 `produceWithPatches()` 替换为开启 `enablePatches: true` 的 `create()`，将 `applyPatches()` 替换为 `apply()`，将 `nothing` 替换为 `rawReturn(undefined)`。`current()`、`original()`、`isDraft()`、`isDraftable()`、`castDraft()` 和 `castImmutable()` 名称不变。
-2. 移除 `enableMapSet()`、`enablePatches()` 和 `enableArrayMethods()` 调用：Mutative 内置支持 Map、Set 和补丁，并原生执行相关数组方法。
+2. 移除 `enableMapSet()`、`enablePatches()` 和 `enableArrayMethods()` 调用。Mutative 内置支持 Map 和 Set，默认优化常见数组操作。需要生成补丁时，在对应调用中开启即可。
 3. 确认是否需要冻结。Immer 默认冻结下一个状态，Mutative 默认不冻结。若代码依赖冻结状态（例如捕获意外修改），请设置 `enableAutoFreeze: true`。
-4. 将 `setAutoFreeze()` 和 `new Immer()` 的全局配置替换为每次调用的选项，或通过 [`makeCreator()`](/zh/docs/api-reference/makecreator) 设置默认值。
+4. 将 `setAutoFreeze()` 等模块设置或 `new Immer()` 的实例设置迁移到每次调用的选项中，也可以用 [`makeCreator()`](/zh/docs/api-reference/makecreator) 统一设置默认值。
 5. 用 [`mark`](/zh/docs/advanced-guides/mark) 选项替换类上的 `[immerable] = true`。
+6. 用应用中的实际数据结构[验证更新结果](/zh/docs/getting-started/correctness)。如果应用支持撤销，测试补丁的正向和逆向回放，尤其要留意[包含对象的 Set](/zh/docs/advanced-guides/patches#sets-of-objects)。
 
 ## `produce()` → `create()` [#produce---create]
 
@@ -31,6 +32,9 @@ const nextState = produce(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(true);
 ```
@@ -50,11 +54,14 @@ const nextState = create(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(false);
 ```
 
-Mutative 默认不冻结下一个状态，只有设置 `enableAutoFreeze` 才会冻结，这也是其更快的原因之一。要保留 Immer 的默认行为，可在每次调用时传入选项，或创建自带该配置的 `create()`：
+两个示例都保留了原任务的数据，并复用了未修改任务的引用。默认情况下只有 Immer 会冻结结果。如果要保留这项保护，可以在每次调用时传入 `enableAutoFreeze: true`，或通过 `makeCreator()` 统一设置。
 
 ```ts
 import { makeCreator } from 'mutative';

@@ -74,6 +74,10 @@ expect(state).toBe(baseState);
 expect(baseState.counter.count).toBe(1);
 ```
 
+The properties of a `Map` or a `Set`, such as the fields of a subclass, are not drafted either: only its entries or items are. Changing an object that such a property holds changes the base state, and the copy of a changed `Map` or `Set` has only the properties that its constructor gives it.
+
+Arrays are drafted as lists of elements, so properties that are not indices, such as `list.tag`, are not supported: assigning one through a draft throws, and the copy of a changed array may leave them out. Keep such values in an object beside the array.
+
 [Mark](/docs/advanced-guides/mark) such classes as `immutable` so that Mutative drafts and copies their instances, use [`markSimpleObject()`](/docs/api-reference/marksimpleobject) for objects without a prototype, or replace such values instead of changing them. [Strict mode](/docs/advanced-guides/strict-mode) reports every read of such a value in development.
 
 ## Searching a draft for objects of the base state [#searching-a-draft-for-objects-of-the-base-state]
@@ -105,7 +109,7 @@ When several paths of the state lead to the same object, each path gets a draft 
 
 ## Changing patch values [#changing-patch-values]
 
-A patch value is an object that the next state holds, frozen with it when auto-freeze is on. Copy a patch value before changing it, or apply the patches with [`apply()`](/docs/api-reference/apply), which copies patch values before applying them.
+A patch value is an object that the next state holds, frozen with it when auto-freeze is on, except for a changed draft held by a container that the recipe first read after the draft, whose patch value is an unfrozen copy; see [Patch behavior](/docs/advanced-guides/patches#patch-behavior). Copy a patch value before changing it, or apply the patches with [`apply()`](/docs/api-reference/apply), which copies patch values before applying them.
 
 ## Freezing the base state [#freezing-the-base-state]
 

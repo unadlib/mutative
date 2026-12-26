@@ -1,34 +1,34 @@
 5:"$Sreact.fragment"
-6:"/_next/static/chunks/0g1y-n4i7v8au.js"
-7:I[84659,["$6"],"default"]
-8:I[74191,["$6"],"default"]
-d:"/_next/static/chunks/3lm3kk81a5-sl.js"
-e:"/_next/static/chunks/02r7ibc9_z3lr.js"
-f:"/_next/static/chunks/2clrxcijltzm7.js"
-10:"/_next/static/chunks/0y-55nxy3rq7w.js"
-11:"/_next/static/chunks/1z836y93xzeox.js"
-12:"/_next/static/chunks/16dhh50rm99vx.js"
-13:"/_next/static/chunks/0yndvrr9u0_7p.js"
-14:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-15:"/_next/static/chunks/0ph8yetrp7gz4.js"
-16:"/_next/static/chunks/1yw_yzkezky8p.js"
-17:"/_next/static/chunks/0ysch-4fopqd8.js"
-18:"/_next/static/chunks/3a4--58_3hrec.js"
-19:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
-1a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
-1b:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
+6:"/_next/static/chunks/2_-xcw570ynq9.js"
+7:I[41364,["$6"],"default"]
+8:I[79905,["$6"],"default"]
+d:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+e:"/_next/static/chunks/3zuvmku4ojpc3.js"
+f:"/_next/static/chunks/2jte6_el9vor9.js"
+10:"/_next/static/chunks/1zgfolqmi5m1j.js"
+11:"/_next/static/chunks/1_cevxuicnq3h.js"
+12:"/_next/static/chunks/10tkoqjqvyikv.js"
+13:"/_next/static/chunks/37udjy1-te5_5.js"
+14:"/_next/static/chunks/43ntx9xo831xi.js"
+15:"/_next/static/chunks/2vqkan-37-kct.js"
+16:"/_next/static/chunks/3lzvkb5ex40ll.js"
+17:"/_next/static/chunks/1h8_nt0a8n7av.js"
+18:"/_next/static/chunks/0r9-pcixuoqod.js"
+19:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
+1a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
+1b:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
 1c:"MarkdownCopyButton"
-1d:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
+1d:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
 1e:"ViewOptionsPopover"
-1f:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
-20:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
-21:I[45133,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
+1f:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
+20:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
+21:I[81207,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
 2c:"ViewportBoundary"
-2d:I[64228,["$6"],"$2c"]
+2d:I[54395,["$6"],"$2c"]
 2e:"MetadataBoundary"
-2f:I[64228,["$6"],"$2e"]
+2f:I[54395,["$6"],"$2e"]
 30:"$Sreact.suspense"
-31:I[63146,["$6"],"IconMark"]
+31:I[41727,["$6"],"IconMark"]
 a:X
 a:C
 b:X
@@ -37,17 +37,17 @@ c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$5","c",{"children":[["$",
 3:[["children",{"s":"docs","c":"$Q4"}]]
 2:[["children",{"s":"zh","h":48,"c":"$Q3"}]]
 1:[["children",{"s":"(zh)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$30",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"API 参考 | Mutative"}],["$","meta","1",{"name":"description","content":"Mutative API 的参数、返回值及示例。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/api-reference/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/api-reference/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/api-reference/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/api-reference/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"API 参考 | Mutative"}],["$","meta","9",{"property":"og:description","content":"Mutative API 的参数、返回值及示例。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/api-reference/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"API 参考 | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"Mutative API 的参数、返回值及示例。"}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L31","21",{}]]}]}],null]}],null]}],"p":"$@32","v":null,"s":"$b"}},"a":"$@33","u":"$@34","b":"cSwptDpnSFMxbnpU4eOHD"}
-35:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
-36:I[64228,["$6"],"OutletBoundary"]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$30",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"API 参考 | Mutative"}],["$","meta","1",{"name":"description","content":"Mutative API 的参数、返回值及示例。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/api-reference/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/api-reference/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/api-reference/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/api-reference/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"API 参考 | Mutative"}],["$","meta","9",{"property":"og:description","content":"Mutative API 的参数、返回值及示例。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/api-reference/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"API 参考 | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"Mutative API 的参数、返回值及示例。"}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L31","27",{}]]}]}],null]}],null]}],"p":"$@32","v":null,"s":"$b"}},"a":"$@33","u":"$@34","b":"HFelKRgG80hwiChE_0fMs"}
+35:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
+36:I[54395,["$6"],"OutletBoundary"]
 22:["$","$L21","/zh/docs/api-reference/unsafe",{"href":"/zh/docs/api-reference/unsafe","children":[null,["$","h3",null,{"className":"not-prose mb-1 text-sm font-medium","children":"unsafe()"}],null,["$","div",null,{"className":"text-sm text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","span",null,{"className":"line-clamp-2","children":"在严格模式下读取未创建草稿的值。"}]}]],"data-card":true,"className":"block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"}]
 23:["$","$L21","/zh/docs/api-reference/isdraftable",{"href":"/zh/docs/api-reference/isdraftable","children":[null,["$","h3",null,{"className":"not-prose mb-1 text-sm font-medium","children":"isDraftable()"}],null,["$","div",null,{"className":"text-sm text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","span",null,{"className":"line-clamp-2","children":"检查 Mutative 是否能为值创建草稿，可指定 mark。"}]}]],"data-card":true,"className":"block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"}]
 24:["$","$L21","/zh/docs/api-reference/isdraft",{"href":"/zh/docs/api-reference/isdraft","children":[null,["$","h3",null,{"className":"not-prose mb-1 text-sm font-medium","children":"isDraft()"}],null,["$","div",null,{"className":"text-sm text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","span",null,{"className":"line-clamp-2","children":"检查一个值是否为草稿。"}]}]],"data-card":true,"className":"block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"}]
 25:["$","$L21","/zh/docs/api-reference/marksimpleobject",{"href":"/zh/docs/api-reference/marksimpleobject","children":[null,["$","h3",null,{"className":"not-prose mb-1 text-sm font-medium","children":"markSimpleObject()"}],null,["$","div",null,{"className":"text-sm text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","span",null,{"className":"line-clamp-2","children":"允许无原型对象和跨 realm 普通对象创建草稿的标记。"}]}]],"data-card":true,"className":"block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"}]
 26:["$","$L21","/zh/docs/api-reference/casts",{"href":"/zh/docs/api-reference/casts","children":[null,["$","h3",null,{"className":"not-prose mb-1 text-sm font-medium","children":"类型转换"}],null,["$","div",null,{"className":"text-sm text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","span",null,{"className":"line-clamp-2","children":"castDraft()、castImmutable() 和 castMutable() 改变 TypeScript 类型，并原样返回值。"}]}]],"data-card":true,"className":"block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"}]
 27:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L35",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/api-reference/index.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-10-28T15:51:11.000Z","children":"2026年10月28日"}]," ","作者：","unadlib"]}]]}]
-28:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-29:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+28:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+29:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 2a:["$","$L36",null,{"children":["$","$30",null,{"name":"Next.MetadataOutlet","children":"$@37"}]}]
 34:true
 b:300

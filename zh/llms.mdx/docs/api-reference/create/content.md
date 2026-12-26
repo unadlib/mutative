@@ -2,7 +2,7 @@
 
 根据更新函数对基础状态草稿的修改，生成下一个状态。
 
-`create()` 为基础状态创建草稿，运行修改草稿的更新函数，并返回下一个状态。未修改的部分与基础状态共享，基础状态本身保持不变。
+`create()` 为基础状态创建草稿，运行修改草稿的更新函数，并返回下一个状态。对草稿的修改会保留原数据，未修改的分支复用原引用。修改外部对象或类实例前，请确认[哪些值会成为草稿](/zh/docs/getting-started/correctness#which-values-become-drafts)。
 
 ```ts
 import { create } from 'mutative';
@@ -66,7 +66,7 @@ create(base, options?) // [draft, finalize]
 
 设置 `pathAsArray: false` 和 `arrayLengthAssignment: false` 后，对象和数组的补丁为 JSON Patch 操作（[RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902)），另见[相关讨论](https://github.com/unadlib/mutative/issues/6)。
 
-TypeScript 根据传给 `create()` 或 `makeCreator()` 的 `enablePatches` 类型确定结果：`true` 或对象返回元组，`boolean` 则返回状态或元组的联合类型。类型为 `{ enablePatches: true }` 但可能为 `undefined` 的选项（例如封装函数的可选参数），以及 `{ enablePatches?: true }`，仍会被推断为元组，但运行时关闭补丁只返回状态；此类场景应将标志类型写为 `boolean`。显式指定状态类型后，TypeScript 不再推断其他类型参数，需同时为 `enablePatches` 传入 `boolean`，例如 `create<State, false, boolean>(base, recipe, options)` 或 `create<State, [], false, boolean>(recipe, options)`。
+TypeScript 根据传给 `create()` 或 `makeCreator()` 的 `enablePatches` 类型确定结果：`true` 或对象返回元组，`boolean` 则返回状态或元组的联合类型。类型为 `{ enablePatches: true }` 但可能为 `undefined` 的选项（例如封装函数的可选参数），以及 `{ enablePatches?: true }`，仍会被推断为元组，但运行时关闭补丁只返回状态；此类场景应将标志类型写为 `boolean`。显式指定状态类型后，TypeScript 不再推断其他类型参数，需同时为 `enablePatches` 传入 `boolean`，例如 `create<State, false, boolean>(base, recipe, options)` 或 `create<State, [], false, boolean>(recipe, options)`。不传 recipe 时，`create(base, options)` 的类型参数顺序是先 `enablePatches` 后 `enableAutoFreeze`，例如 `create<State, boolean, false>(base, options)`。补丁路径的类型默认为数组，`pathAsArray: false` 时为字符串；`pathAsArray` 可能为 `false`（例如类型为 `boolean`）时则为两者的联合类型。
 
 ### enableAutoFreeze [#enableautofreeze]
 
@@ -100,9 +100,28 @@ expect(state).toEqual({ todos: [] });
 ```
 
 * 返回 `undefined` 或草稿本身会保留草稿修改。要将状态设为 `undefined`，请返回 [`rawReturn(undefined)`](/zh/docs/api-reference/rawreturn)。
-* 同时修改草稿并返回其他值会抛错。
-* 返回未修改的子草稿（如 `draft.list`）时，其值成为下一个状态；返回已修改的子草稿会抛错。
+* 如果整个草稿都没有被修改，可以返回子草稿作为下一个状态。修改草稿的任何部分后再返回其他值会抛错。
 * Mutative 搜索返回对象中的草稿并替换为最终值，因此可以返回 `{ ...draft, count: 0 }` 等含草稿的对象。[`rawReturn()`](/zh/docs/api-reference/rawreturn) 可为不含草稿的值跳过搜索；开发构建发现返回对象不含草稿时会给出使用建议。
+
+从 [2.1.0](/zh/docs/advanced-guides/migration-v2#mutative-210-release-notes) 开始，修改任务 A 后返回任务 B 时，即使 B 本身没有被修改，也会抛错。这样可以避免对 A 的修改被悄悄丢弃。
+
+```ts
+import { create } from 'mutative';
+
+type Task = { id: string; next?: Task };
+const base: Task = { id: 'A', next: { id: 'B' } };
+
+const selected = create(base, (draft) => draft.next!);
+expect(selected).toBe(base.next);
+
+expect(() =>
+  create(base, (draft) => {
+    draft.id = 'edited';
+    return draft.next!;
+  })
+).toThrow();
+expect(base.id).toBe('A');
+```
 
 ## 异步更新函数 [#async-recipes]
 

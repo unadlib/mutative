@@ -1,8 +1,12 @@
 # Introduction (/docs/intro)
 
-Mutative is a JavaScript library for efficient immutable updates. Change a draft with ordinary JavaScript, and get the next immutable state.
+Write immutable updates with ordinary JavaScript. See what changes, what stays shared, and how Mutative checks its optimizations.
 
-**Mutative** is a JavaScript library for efficient immutable updates. A recipe changes a draft of the state with ordinary JavaScript, and Mutative produces the next state, copying only what the recipe changed. It was about 3.6x faster than Immer with matched settings and 6.6x faster with each library's defaults, across [97 benchmarked workloads](/docs/getting-started/performance).
+**Correctness first. Fast by default.**
+
+Mutative is a JavaScript library for immutable updates. Change a draft with everyday operations such as assignment and `push()`. Mutative tracks your edits and produces a new state that shares unchanged objects with the previous one.
+
+Upgrading from 2.0.2? The [2.1.0 release notes](/docs/advanced-guides/migration-v2#mutative-210-release-notes) cover changes to patch paths, recipe returns and array writes.
 
 ## What is Mutative? [#what-is-mutative]
 
@@ -47,20 +51,19 @@ The draft is a proxy of the state: Mutative copies an object the first time the 
 
 ## Features and Benefits [#features-and-benefits]
 
-* **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-* **High performance** - About 6.6x faster than Immer with each library's defaults, and faster than hand-written spreads in measured wide-object and large-array insertion workloads.
-* **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](/docs/advanced-guides/auto-freeze) when you want it.
-* **Support for JSON Patch** - [Patches](/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
-* **Custom shallow copy** - [Marks](/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.
-* **Support mark for immutable and mutable data** - Marks set what is drafted without changing the data or its classes.
-* **Safer mutable data access in strict mode** - [Strict mode](/docs/advanced-guides/strict-mode) makes reads of data that cannot be drafted explicit.
-* **Support for reducer** - [Producers](/docs/advanced-guides/currying) work as reducers for Redux and any other immutable state library, and recipes can be async.
+* Use ordinary JavaScript on drafts of objects, arrays, Maps and Sets. [Check the original state, shared references and patch replay](/docs/getting-started/correctness).
+* Common array operations run natively on a copy without a plugin. See [performance across all 103 workloads](/docs/getting-started/performance).
+* Enable [auto-freeze](/docs/advanced-guides/auto-freeze) to catch later writes to the result.
+* [Patches](/docs/advanced-guides/patches) support the `add`, `remove` and `replace` operations of JSON Patch. Set `pathAsArray: false` and `arrayLengthAssignment: false` for JSON Patch format on objects and arrays.
+* Use [marks](/docs/advanced-guides/mark) to choose which values to draft or supply a custom shallow copy for instances without changing their classes.
+* [Strict mode](/docs/advanced-guides/strict-mode) makes reads of non-draftable objects explicit.
+* Use [producers](/docs/advanced-guides/currying) as reducers in Redux and other state libraries. Recipes can also be async.
 
 ## Motivation [#motivation]
 
-Immer made it easy to write immutable updates as mutations of a draft. Mutative keeps that model and focuses on performance: it copies each object at most once per update, drafts objects only when a recipe reads them, finalizes only the drafts that changed, and runs array methods that move elements natively on its copies. Immer freezes the next state by default, which costs time on every update; Mutative freezes it only when asked to.
+**Never trade correctness for performance.** An optimized operation should preserve the documented behavior of the draft. For example, Mutative can move items directly on a copy of a dense array, but when `draft.shift()` removes a plain object from the base state, it still returns a draft. Editing it leaves the original object untouched. The [correctness guide](/docs/getting-started/correctness) shows how to verify that behavior and where drafts differ from ordinary objects.
 
-Mutative also takes its options per call instead of from global configuration, drafts class instances through marks instead of changing their classes, supports async recipes and Map and Set subclasses, and handles [edge cases](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) that Immer gets wrong. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) lists the differences.
+Mutative creates drafts on demand and reuses a draft's copy for subsequent writes. Across [all 103 benchmark workloads](/docs/getting-started/performance), the geometric mean of Immer 11.2.26 time divided by Mutative 2.1.0 time was **3.48x** with each library’s defaults and **2.94x** with matched settings. Only Immer auto-freezes by default. Check the [differences from Immer](/docs/extra-topics/comparison-with-immer) when migrating.
 
 ## Next steps [#next-steps]
 
@@ -75,6 +78,14 @@ Mutative also takes its options per call instead of from global configuration, d
 
   <Card title="Concepts" href="/docs/getting-started/concepts">
     Drafts, structural sharing, patches and marks.
+  </Card>
+
+  <Card title="Correctness" href="/docs/getting-started/correctness">
+    Verify a queue update and replay it in both directions.
+  </Card>
+
+  <Card title="Performance" href="/docs/getting-started/performance">
+    Compare default and matched settings, including slower cases.
   </Card>
 
   <Card title="Migration from Immer" href="/docs/advanced-guides/migration">

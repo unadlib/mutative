@@ -8,7 +8,7 @@ Mutative 基于 `Proxy`。更新函数修改状态的草稿，Mutative 记录发
 
 <img alt="Mutative 工作流程" src="__img0" />
 
-* 当前状态是基础状态（base state），始终保持不变。
+* 当前状态是基础状态（base state）。通过草稿写入来保留原始数据。请留意[草稿之外的值](/zh/docs/getting-started/correctness#where-behavior-differs)。
 * 更新函数在草稿（draft）上修改数据。读取对象时，Mutative 为其创建草稿（图中虚线）；修改对象时，再复制该对象（图中红色部分）。
 * 下一个状态包含已修改对象的副本，其余对象与基础状态共享。
 

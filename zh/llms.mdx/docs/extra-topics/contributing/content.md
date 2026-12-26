@@ -2,7 +2,9 @@
 
 配置仓库、运行检查，为代码、基准测试和文档贡献改进。
 
-Mutative 致力于高效的不可变更新，重点关注性能与易用的 API。欢迎提交与性能或易用性相关的 Pull Request。较大改动请先创建 [issue](https://github.com/unadlib/mutative/issues) 或发起[讨论](https://github.com/unadlib/mutative/discussions)。
+**不以牺牲正确性为代价换取性能。** 欢迎修复缺陷、澄清行为或加速常见更新。较大改动请先创建 [issue](https://github.com/unadlib/mutative/issues) 或发起[讨论](https://github.com/unadlib/mutative/discussions)。
+
+提交优化时，请附上回归测试，检查原数据、更新结果和应当复用的引用。涉及补丁时，验证正向和逆向回放。示例与命令见[计时前的正确性检查](https://github.com/unadlib/mutative/blob/main/BUILDING.md#correctness-before-timing)。
 
 ### 开发流程 [#development-workflow]
 

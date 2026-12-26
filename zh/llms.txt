@@ -1,15 +1,16 @@
 # Mutative
 
-> 高效的 JavaScript 不可变更新库。通过普通 JavaScript 修改草稿，只复制变化的部分，生成下一个状态。
+> JavaScript 不可变更新库。正确性优先，默认即高速。用熟悉的 JavaScript 修改草稿，在新旧状态之间复用未修改的数据。
 
-- [简介](https://mutative.js.org/zh/llms.mdx/docs/intro/content.md): Mutative 是一个高效的 JavaScript 不可变更新库。使用普通 JavaScript 修改草稿，即可得到下一个不可变状态。
+- [简介](https://mutative.js.org/zh/llms.mdx/docs/intro/content.md): 使用普通 JavaScript 完成不可变更新，了解哪些数据会改变、哪些引用可以复用，以及 Mutative 如何验证性能优化。
 - 快速入门
   - [快速入门](https://mutative.js.org/zh/llms.mdx/docs/getting-started/content.md): 用 5 分钟了解 Mutative 最重要的概念。
   - [安装](https://mutative.js.org/zh/llms.mdx/docs/getting-started/installation/content.md): 从 npm 安装 Mutative 或通过 CDN 加载，并了解支持的运行环境。
   - [常见用法](https://mutative.js.org/zh/llms.mdx/docs/getting-started/usages/content.md): 使用 create() 对对象、数组、Map 和 Set 进行常见的不可变更新。
   - [核心概念](https://mutative.js.org/zh/llms.mdx/docs/getting-started/concepts/content.md): 理解 Mutative 的草稿、最终处理、结构共享、补丁和标记。
   - [在 React 中使用 Mutative](https://mutative.js.org/zh/llms.mdx/docs/getting-started/mutative-with-react/content.md): 使用 create() 或 use-mutative 的 Hook 更新 React 状态。
-  - [性能](https://mutative.js.org/zh/llms.mdx/docs/getting-started/performance/content.md): 在 97 项工作负载中与 Immer、手写 reducer 的性能对比，以及基准测试的运行方式。
+  - [正确性](https://mutative.js.org/zh/llms.mdx/docs/getting-started/correctness/content.md): 验证一次更新是否保留了原状态、复用了未修改对象的引用，以及能否用补丁重放和撤销这次更新。
+  - [性能](https://mutative.js.org/zh/llms.mdx/docs/getting-started/performance/content.md): 对比全部 103 项工作负载或选定的 83 项，查看单项耗时，并了解如何复现测量结果。
 - 进阶指南
   - [进阶指南](https://mutative.js.org/zh/llms.mdx/docs/advanced-guides/content.md): 深入了解 Mutative 的高级功能与最佳实践。
   - [自动冻结](https://mutative.js.org/zh/llms.mdx/docs/advanced-guides/auto-freeze/content.md): 使用 enableAutoFreeze 深度冻结下一个状态，阻止意外修改。
@@ -37,7 +38,7 @@
   - [类型转换](https://mutative.js.org/zh/llms.mdx/docs/api-reference/casts/content.md): castDraft()、castImmutable() 和 castMutable() 改变 TypeScript 类型，并原样返回值。
 - 其他主题
   - [扩展主题](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/content.md): 了解 Mutative 的生态、常见问题和行为细节。
-  - [与 Immer 对比](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/comparison-with-immer/content.md): 对比 Mutative 与 Immer 11.1.18 的 API、默认配置、草稿和补丁，以及两者共有的行为。
+  - [与 Immer 对比](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/comparison-with-immer/content.md): 对比 Mutative 2.1.0 和 Immer 11.2.26 的 API、默认设置、草稿行为和补丁回放。
   - [常见问题](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/faq/content.md): 关于 Mutative 性能、从 Immer 迁移、数组、Map 和 Set 的常见问题。
   - [参与贡献](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/contributing/content.md): 配置仓库、运行检查，为代码、基准测试和文档贡献改进。
   - [Mutative 生态系统](https://mutative.js.org/zh/llms.mdx/docs/extra-topics/mutative-ecosystem/content.md): 用于 React、Zustand、Jotai、XState、Yjs、撤销与重做等场景的 Mutative 生态库。

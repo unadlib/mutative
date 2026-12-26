@@ -1,37 +1,37 @@
 4:"$Sreact.fragment"
-5:"/_next/static/chunks/0g1y-n4i7v8au.js"
-6:I[84659,["$5"],"default"]
-7:I[74191,["$5"],"default"]
-c:"/_next/static/chunks/3lm3kk81a5-sl.js"
-d:"/_next/static/chunks/02r7ibc9_z3lr.js"
-e:"/_next/static/chunks/2clrxcijltzm7.js"
-f:"/_next/static/chunks/0y-55nxy3rq7w.js"
-10:"/_next/static/chunks/1z836y93xzeox.js"
-11:"/_next/static/chunks/16dhh50rm99vx.js"
-12:"/_next/static/chunks/0yndvrr9u0_7p.js"
-13:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-14:"/_next/static/chunks/0ph8yetrp7gz4.js"
-15:"/_next/static/chunks/1yw_yzkezky8p.js"
-16:"/_next/static/chunks/0ysch-4fopqd8.js"
-17:"/_next/static/chunks/3a4--58_3hrec.js"
-18:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
-19:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
-1a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
+5:"/_next/static/chunks/2_-xcw570ynq9.js"
+6:I[41364,["$5"],"default"]
+7:I[79905,["$5"],"default"]
+c:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+d:"/_next/static/chunks/3zuvmku4ojpc3.js"
+e:"/_next/static/chunks/2jte6_el9vor9.js"
+f:"/_next/static/chunks/1zgfolqmi5m1j.js"
+10:"/_next/static/chunks/1_cevxuicnq3h.js"
+11:"/_next/static/chunks/10tkoqjqvyikv.js"
+12:"/_next/static/chunks/37udjy1-te5_5.js"
+13:"/_next/static/chunks/43ntx9xo831xi.js"
+14:"/_next/static/chunks/2vqkan-37-kct.js"
+15:"/_next/static/chunks/3lzvkb5ex40ll.js"
+16:"/_next/static/chunks/1h8_nt0a8n7av.js"
+17:"/_next/static/chunks/0r9-pcixuoqod.js"
+18:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsPage"]
+19:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsTitle"]
+1a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsDescription"]
 1b:"MarkdownCopyButton"
-1c:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
+1c:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1b"]
 1d:"ViewOptionsPopover"
-1e:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
-1f:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
-20:I[45133,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
-21:I[9845,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
-22:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
-24:I[10690,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
+1e:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"$1d"]
+1f:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"DocsBody"]
+20:I[81207,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
+21:I[35238,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Heading"]
+22:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"CodeBlock"]
+24:I[82951,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"Pre"]
 4c:"ViewportBoundary"
-4d:I[64228,["$5"],"$4c"]
+4d:I[54395,["$5"],"$4c"]
 4e:"MetadataBoundary"
-4f:I[64228,["$5"],"$4e"]
+4f:I[54395,["$5"],"$4e"]
 50:"$Sreact.suspense"
-51:I[63146,["$5"],"IconMark"]
+51:I[41727,["$5"],"IconMark"]
 9:X
 9:C
 a:X
@@ -39,10 +39,10 @@ a:X
 3:[["children",{"s":{"n":"slug","t":"oc","k":"advanced-guides/currying","s":[]},"h":64,"d":{"r":["$","$4","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
 2:[["children",{"s":"docs","h":32,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L4d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$50",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Currying | Mutative"}],["$","meta","1",{"name":"description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"Currying | Mutative"}],["$","meta","9",{"property":"og:description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"Currying | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L51","21",{}]]}]}],null]}],null]}],"p":"$@52","v":null,"s":"$a"}},"a":"$@53","u":"$@54","b":"cSwptDpnSFMxbnpU4eOHD"}
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L4d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$50",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Currying | Mutative"}],["$","meta","1",{"name":"description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/blog/rss.xml","title":"Mutative RSS Feed"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/blog/atom.xml","title":"Mutative Atom Feed"}],["$","meta","8",{"property":"og:title","content":"Currying | Mutative"}],["$","meta","9",{"property":"og:description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"en_US"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","17",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"Currying | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"Create producers that take the base state and more arguments, and drafts that you finalize later."}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-en.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - Correctness first. Fast by default."}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L51","27",{}]]}]}],null]}],null]}],"p":"$@52","v":null,"s":"$a"}},"a":"$@53","u":"$@54","b":"HFelKRgG80hwiChE_0fMs"}
 89:I[81391,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"default"]
-8a:I[84292,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
-8b:I[64228,["$5"],"OutletBoundary"]
+8a:I[62824,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"EditOnGitHub"]
+8b:I[54395,["$5"],"OutletBoundary"]
 25:["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":" Todo"}]
 26:["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}]
 27:["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" { "}]
@@ -78,8 +78,8 @@ a:X
 45:["$","div",null,{"className":"flex gap-2 my-4 rounded-xl border bg-fd-card p-3 ps-1 text-sm text-fd-card-foreground shadow-md","style":{"--callout-color":"var(--color-fd-warning, var(--color-fd-muted))"},"children":[["$","div",null,{"role":"none","className":"w-0.5 bg-(--callout-color)/50 rounded-sm"}],["$","$L89",null,{"icon":{"name":"triangle-alert","size":24,"node":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3","key":"wmoenq"}],["path",{"d":"M12 9v4","key":"juzpu7"}],["path",{"d":"M12 17h.01","key":"p32p05"}]],"aliases":["alert-triangle"]},"className":"size-5 -me-0.5 fill-(--callout-color) text-fd-card"}],["$","div",null,{"className":"flex flex-col gap-2 min-w-0 flex-1","children":["$undefined",["$","div",null,{"className":"text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","p",null,{"children":["Call ",["$","code",null,{"children":"finalize()"}]," only once. When it throws, for example because a development build rejects a patch path, the drafts are not revoked as they are when a recipe fails: they stay writable, and a second ",["$","code",null,{"children":"finalize()"}]," returns a state that can hold a revoked draft, with patches that miss changes. Create a new draft from the base state instead."]}]}]]}]]}]
 46:["$","p",null,{"children":["The ",["$","code",null,{"children":"create()"}]," function of ",["$","$L20",null,{"href":"/docs/api-reference/makecreator","children":["$","code",null,{"children":"makeCreator()"}]}]," has the same forms, with its default options."]}]
 47:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L8a",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/currying.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["Last updated on"," ",["$","time",null,{"dateTime":"2026-10-12T11:52:25.000Z","children":"October 12, 2026"}]," ","by ","unadlib"]}]]}]
-48:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-49:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+48:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+49:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 4a:["$","$L8b",null,{"children":["$","$50",null,{"name":"Next.MetadataOutlet","children":"$@8c"}]}]
 54:true
 a:300

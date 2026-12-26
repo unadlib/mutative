@@ -8,11 +8,11 @@ For other questions, start a thread in [GitHub Discussions](https://github.com/u
 
 ### Why does Mutative have such good performance? [#why-does-mutative-have-such-good-performance]
 
-Mutative copies each object at most once per update, however many changes a recipe makes, drafts only the values that a recipe reads, finalizes only the drafts that changed, and moves array elements natively on its copies instead of through the draft's proxy. It also leaves the next state unfrozen by default. See [Performance](/docs/getting-started/performance) for the measurements.
+Mutative creates drafts on demand and reuses a single copy for repeated writes to a draft. Operations such as `shift()` and `reverse()` can move elements directly on a copy of a dense array. These optimizations are on by default. [Correctness](/docs/getting-started/correctness) shows how we check the results. [Performance](/docs/getting-started/performance) compares both default and matched settings.
 
 ### I'm already using Immer, can I migrate smoothly to Mutative? [#im-already-using-immer-can-i-migrate-smoothly-to-mutative]
 
-Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) lists the APIs that replace Immer's and every behavior that differs.
+Most recipes need few changes. Start with the [migration checklist](/docs/advanced-guides/migration#checklist). Compare the [defaults and patch formats](/docs/extra-topics/comparison-with-immer) if your code relies on freezing, undo or redo.
 
 Mutative, like Immer, needs `Proxy`. On Android, React Native supports it since version 0.59 with JavaScriptCore and since version 0.64 with [Hermes](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support).
 
@@ -22,13 +22,19 @@ Yes. A [producer](/docs/advanced-guides/currying) with an action argument is a r
 
 ### Which array methods run natively on drafts? [#which-array-methods-run-natively-on-drafts]
 
-`shift`, `unshift`, `splice` and `reverse` move elements directly on the copy of a plain array without holes, including `undefined` elements; `indexOf`, `lastIndexOf` and `includes` search the current array natively; `sort` and `join` run natively on arrays of primitives. Removed elements are returned as drafts, patches replay in both directions, and a call that changes nothing keeps the state. Sparse arrays, array subclasses, an own `constructor` or `Symbol.isConcatSpreadable`, arrays under a custom `mark`, every method with a callback, `at`, `slice`, `fill` and `copyWithin` use the proxy path. An argument that can run user code, such as an object passed as `fromIndex` or as a `splice` index, is converted on the proxy path, so a conversion that changes the array is observed as the native methods observe it. The fast paths are made for data arrays: an accessor property defined on an array index is read as a data value, and the number and order of such getter calls, their re-entrant effects on the draft, and the identity of objects they return are not guaranteed to match element-by-element execution through the proxy. With auto-freeze, Mutative may also read such a getter twice when it copies a frozen, sealed or non-extensible array.
+For a plain array with no holes, `shift`, `unshift`, `splice` and `reverse` can move elements directly on a copy. An explicit `undefined` counts as an element. Removing a draftable object from the base array still returns a draft. [Newly inserted objects and non-draftable values](/docs/getting-started/correctness#which-values-become-drafts) can keep their original references.
 
-Optimized searches give the same results as the proxy path, comparing elements as a read returns them. Drafts, values assigned in the recipe, non-draftable objects and primitives are found. An object of the base state is drafted when it is read, so it is never found, whether or not it was read before, unless the recipe assigned or inserted it and it is not at its original index; use [`original()`](/docs/api-reference/original) to search the base state, for example `original(draft.list).indexOf(item)`. The search never reads a property of the value it is given.
+`indexOf`, `lastIndexOf` and `includes` can search the current array natively. Arrays of primitives also support native `join` and, when dense, `sort` with or without a comparator. Methods such as `find`, `filter` and `map` visit elements through the draft. So do `at`, `slice`, `fill` and `copyWithin`.
+
+Mutative uses the proxy for moves on sparse arrays, for array subclasses, for arrays with an own `constructor` or `Symbol.isConcatSpreadable`, and when a custom `mark` is present. If converting an argument such as `fromIndex` or a `splice` index can run user code, the proxy handles that conversion so the operation observes any changes to the array.
+
+The optimizations target data arrays. A getter on an array index may run a different number of times or in a different order, affecting its side effects and the identity of objects it returns. With auto-freeze, Mutative may read a getter twice when copying a frozen, sealed or non-extensible array.
+
+Optimized searches give the same results as the proxy path, comparing elements as a read returns them. Drafts, values assigned in the recipe, non-draftable objects and primitives are found. A draftable object of the base state is drafted when it is read, so its original reference is never found, whether or not it was read before, unless the recipe assigned or inserted it and it is not at its original index; use [`original()`](/docs/api-reference/original) to search the base state, for example `original(draft.list).indexOf(item)`. The search never reads a property of the value it is given.
 
 In strict mode, outside [`unsafe()`](/docs/api-reference/unsafe), optimized calls on an array that may hold objects take the proxy path unchanged, so reading a non-draftable element fails exactly as it always did; arrays of primitives, recognized with `typeof` alone, keep the native paths. Elements are moved and compared without being inspected, while the proxy path inspects each element it reads. An element that is itself a Proxy may therefore see fewer calls to its internal methods on the native paths, never more and never at other times; a revoked Proxy element that a search passes over, for example, does not throw there.
 
-Draftable base elements removed or moved by these methods are drafted before they are exposed. Methods with callbacks, such as `forEach`, `map`, `filter` and `find`, go through the draft so that their callbacks see every change and can modify elements; use [`current()`](/docs/api-reference/current) for read-only scans of large arrays.
+Callbacks in `forEach`, `map`, `filter` and `find` can edit drafted elements. Use [`current()`](/docs/api-reference/current) for read-only scans of large arrays.
 
 ### Can a recipe change a Map draft while iterating over it? [#can-a-recipe-change-a-map-draft-while-iterating-over-it]
 

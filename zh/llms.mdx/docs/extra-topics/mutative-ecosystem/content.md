@@ -6,7 +6,7 @@
 
 ## React [#react]
 
-* [use-mutative](https://github.com/mutativejs/use-mutative)：速度是使用展开语法的 useState 的 2–6 倍，可用作替代方案，提供 `useMutative()` 和 `useMutativeReducer()`，见[在 React 中使用 Mutative](/zh/docs/getting-started/mutative-with-react)。
+* [use-mutative](https://github.com/mutativejs/use-mutative)：用 `useMutative()` 和 `useMutativeReducer()` 更新 React 状态。见[在 React 中使用 Mutative](/zh/docs/getting-started/mutative-with-react)。
 * [use-travel](https://github.com/mutativejs/use-travel)：状态时间旅行 Hook，支持撤销、重做、重置和归档。
 * [reactant](https://github.com/unadlib/reactant)：使用 Mutative 进行不可变更新的 React 应用框架。
 
@@ -128,7 +128,7 @@ binder.get(); // { count: 1, items: ['apple', 'banana'] }
 
 ## 其他库 [#other-libraries]
 
-* [mutative-compat](https://github.com/exuanbo/mutative-compat)：完全兼容 Immer API 的 Mutative 封装。
+* [mutative-compat](https://github.com/exuanbo/mutative-compat)：提供 Immer 风格的 API，方便逐步[迁移到 Mutative](/zh/docs/advanced-guides/migration)。
 * [mutability](https://github.com/mutativejs/mutability)：事务式可变更新库，原地修改状态并返回补丁。
 * [usm](https://github.com/reactant/usm)：用于 Redux、MobX、Vuex、Pinia 等的简洁灵活状态模型。
 * [coaction](https://github.com/coactionjs/coaction)：TypeScript 不可变响应式状态运行时。

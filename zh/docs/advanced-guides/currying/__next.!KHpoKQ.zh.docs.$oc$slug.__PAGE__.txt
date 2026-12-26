@@ -1,37 +1,37 @@
 5:"$Sreact.fragment"
-6:"/_next/static/chunks/0g1y-n4i7v8au.js"
-7:I[84659,["$6"],"default"]
-8:I[74191,["$6"],"default"]
-d:"/_next/static/chunks/3lm3kk81a5-sl.js"
-e:"/_next/static/chunks/02r7ibc9_z3lr.js"
-f:"/_next/static/chunks/2clrxcijltzm7.js"
-10:"/_next/static/chunks/0y-55nxy3rq7w.js"
-11:"/_next/static/chunks/1z836y93xzeox.js"
-12:"/_next/static/chunks/16dhh50rm99vx.js"
-13:"/_next/static/chunks/0yndvrr9u0_7p.js"
-14:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-15:"/_next/static/chunks/0ph8yetrp7gz4.js"
-16:"/_next/static/chunks/1yw_yzkezky8p.js"
-17:"/_next/static/chunks/0ysch-4fopqd8.js"
-18:"/_next/static/chunks/3a4--58_3hrec.js"
-19:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
-1a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
-1b:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
+6:"/_next/static/chunks/2_-xcw570ynq9.js"
+7:I[41364,["$6"],"default"]
+8:I[79905,["$6"],"default"]
+d:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+e:"/_next/static/chunks/3zuvmku4ojpc3.js"
+f:"/_next/static/chunks/2jte6_el9vor9.js"
+10:"/_next/static/chunks/1zgfolqmi5m1j.js"
+11:"/_next/static/chunks/1_cevxuicnq3h.js"
+12:"/_next/static/chunks/10tkoqjqvyikv.js"
+13:"/_next/static/chunks/37udjy1-te5_5.js"
+14:"/_next/static/chunks/43ntx9xo831xi.js"
+15:"/_next/static/chunks/2vqkan-37-kct.js"
+16:"/_next/static/chunks/3lzvkb5ex40ll.js"
+17:"/_next/static/chunks/1h8_nt0a8n7av.js"
+18:"/_next/static/chunks/0r9-pcixuoqod.js"
+19:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
+1a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
+1b:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
 1c:"MarkdownCopyButton"
-1d:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
+1d:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
 1e:"ViewOptionsPopover"
-1f:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
-20:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
-21:I[45133,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
-22:I[9845,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
-23:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
-25:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
+1f:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
+20:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
+21:I[81207,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
+22:I[35238,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
+23:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
+25:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
 4a:"ViewportBoundary"
-4b:I[64228,["$6"],"$4a"]
+4b:I[54395,["$6"],"$4a"]
 4c:"MetadataBoundary"
-4d:I[64228,["$6"],"$4c"]
+4d:I[54395,["$6"],"$4c"]
 4e:"$Sreact.suspense"
-4f:I[63146,["$6"],"IconMark"]
+4f:I[41727,["$6"],"IconMark"]
 a:X
 a:C
 b:X
@@ -40,10 +40,10 @@ b:X
 3:[["children",{"s":"docs","c":"$Q4"}]]
 2:[["children",{"s":"zh","h":48,"c":"$Q3"}]]
 1:[["children",{"s":"(zh)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L4b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"柯里化 | Mutative"}],["$","meta","1",{"name":"description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"柯里化 | Mutative"}],["$","meta","9",{"property":"og:description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"柯里化 | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4f","21",{}]]}]}],null]}],null]}],"p":"$@50","v":null,"s":"$b"}},"a":"$@51","u":"$@52","b":"cSwptDpnSFMxbnpU4eOHD"}
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L4b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L4d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$4e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"柯里化 | Mutative"}],["$","meta","1",{"name":"description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/currying/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"柯里化 | Mutative"}],["$","meta","9",{"property":"og:description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/currying/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"柯里化 | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"创建稍后接收基础状态及额外参数的 producer，或创建稍后完成最终处理的草稿。"}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L4f","27",{}]]}]}],null]}],null]}],"p":"$@50","v":null,"s":"$b"}},"a":"$@51","u":"$@52","b":"HFelKRgG80hwiChE_0fMs"}
 87:I[81391,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
-88:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
-89:I[64228,["$6"],"OutletBoundary"]
+88:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
+89:I[54395,["$6"],"OutletBoundary"]
 26:["$","span",null,{"style":{"--shiki-light":"#E36209","--shiki-dark":"#FFAB70"},"children":"text"}]
 27:["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":":"}]
 28:["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" string"}]
@@ -76,8 +76,8 @@ b:X
 43:["$","div",null,{"className":"flex gap-2 my-4 rounded-xl border bg-fd-card p-3 ps-1 text-sm text-fd-card-foreground shadow-md","style":{"--callout-color":"var(--color-fd-warning, var(--color-fd-muted))"},"children":[["$","div",null,{"role":"none","className":"w-0.5 bg-(--callout-color)/50 rounded-sm"}],["$","$L87",null,{"icon":{"name":"triangle-alert","size":24,"node":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3","key":"wmoenq"}],["path",{"d":"M12 9v4","key":"juzpu7"}],["path",{"d":"M12 17h.01","key":"p32p05"}]],"aliases":["alert-triangle"]},"className":"size-5 -me-0.5 fill-(--callout-color) text-fd-card"}],["$","div",null,{"className":"flex flex-col gap-2 min-w-0 flex-1","children":["$undefined",["$","div",null,{"className":"text-fd-muted-foreground prose-no-margin empty:hidden","children":["$","p",null,{"children":[["$","code",null,{"children":"finalize()"}]," 只能调用一次。如果它抛错（例如开发构建拒绝某个补丁路径），草稿不会像更新函数失败时那样被撤销，而是仍可写入。再次调用 ",["$","code",null,{"children":"finalize()"}]," 可能返回包含已撤销草稿的状态，补丁也可能遗漏修改。此时应从基础状态重新创建草稿。"]}]}]]}]]}]
 44:["$","p",null,{"children":[["$","$L21",null,{"href":"/zh/docs/api-reference/makecreator","children":["$","code",null,{"children":"makeCreator()"}]}]," 返回的 ",["$","code",null,{"children":"create()"}]," 支持相同形式，并使用配置的默认选项。"]}]
 45:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$L88",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/currying.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-10-28T16:48:07.000Z","children":"2026年10月28日"}]," ","作者：","unadlib"]}]]}]
-46:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-47:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+46:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+47:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 48:["$","$L89",null,{"children":["$","$4e",null,{"name":"Next.MetadataOutlet","children":"$@8a"}]}]
 52:true
 b:300

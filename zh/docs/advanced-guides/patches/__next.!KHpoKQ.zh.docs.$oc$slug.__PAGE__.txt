@@ -1,37 +1,37 @@
 5:"$Sreact.fragment"
-6:"/_next/static/chunks/0g1y-n4i7v8au.js"
-7:I[84659,["$6"],"default"]
-8:I[74191,["$6"],"default"]
-d:"/_next/static/chunks/3lm3kk81a5-sl.js"
-e:"/_next/static/chunks/02r7ibc9_z3lr.js"
-f:"/_next/static/chunks/2clrxcijltzm7.js"
-10:"/_next/static/chunks/0y-55nxy3rq7w.js"
-11:"/_next/static/chunks/1z836y93xzeox.js"
-12:"/_next/static/chunks/16dhh50rm99vx.js"
-13:"/_next/static/chunks/0yndvrr9u0_7p.js"
-14:"/_next/static/chunks/0mn8lq3sf3c-3.js"
-15:"/_next/static/chunks/0ph8yetrp7gz4.js"
-16:"/_next/static/chunks/1yw_yzkezky8p.js"
-17:"/_next/static/chunks/0ysch-4fopqd8.js"
-18:"/_next/static/chunks/3a4--58_3hrec.js"
-19:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
-1a:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
-1b:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
+6:"/_next/static/chunks/2_-xcw570ynq9.js"
+7:I[41364,["$6"],"default"]
+8:I[79905,["$6"],"default"]
+d:"/_next/static/chunks/1xb4zbgxl9zzn.js"
+e:"/_next/static/chunks/3zuvmku4ojpc3.js"
+f:"/_next/static/chunks/2jte6_el9vor9.js"
+10:"/_next/static/chunks/1zgfolqmi5m1j.js"
+11:"/_next/static/chunks/1_cevxuicnq3h.js"
+12:"/_next/static/chunks/10tkoqjqvyikv.js"
+13:"/_next/static/chunks/37udjy1-te5_5.js"
+14:"/_next/static/chunks/43ntx9xo831xi.js"
+15:"/_next/static/chunks/2vqkan-37-kct.js"
+16:"/_next/static/chunks/3lzvkb5ex40ll.js"
+17:"/_next/static/chunks/1h8_nt0a8n7av.js"
+18:"/_next/static/chunks/0r9-pcixuoqod.js"
+19:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsPage"]
+1a:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsTitle"]
+1b:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsDescription"]
 1c:"MarkdownCopyButton"
-1d:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
+1d:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1c"]
 1e:"ViewOptionsPopover"
-1f:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
-20:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
-21:I[45133,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
-22:I[9845,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
-23:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
-25:I[10690,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
+1f:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"$1e"]
+20:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"DocsBody"]
+21:I[81207,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
+22:I[35238,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Heading"]
+23:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"CodeBlock"]
+25:I[82951,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"Pre"]
 63:"ViewportBoundary"
-64:I[64228,["$6"],"$63"]
+64:I[54395,["$6"],"$63"]
 65:"MetadataBoundary"
-66:I[64228,["$6"],"$65"]
+66:I[54395,["$6"],"$65"]
 67:"$Sreact.suspense"
-68:I[63146,["$6"],"IconMark"]
+68:I[41727,["$6"],"IconMark"]
 a:X
 a:C
 b:X
@@ -40,10 +40,10 @@ b:X
 3:[["children",{"s":"docs","c":"$Q4"}]]
 2:[["children",{"s":"zh","h":48,"c":"$Q3"}]]
 1:[["children",{"s":"(zh)","h":112,"c":"$Q2"}]]
-0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L64",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L66",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$67",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"补丁 | Mutative"}],["$","meta","1",{"name":"description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/patches/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/patches/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"补丁 | Mutative"}],["$","meta","9",{"property":"og:description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","meta","14",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","15",{"property":"og:type","content":"website"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"补丁 | Mutative"}],["$","meta","18",{"name":"twitter:description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","meta","19",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-social-card.jpg"}],["$","link","20",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L68","21",{}]]}]}],null]}],null]}],"p":"$@69","v":null,"s":"$b"}},"a":"$@6a","u":"$@6b","b":"cSwptDpnSFMxbnpU4eOHD"}
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$5","h",{"children":[null,["$","$L64",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L66",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$67",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"补丁 | Mutative"}],["$","meta","1",{"name":"description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","link","2",{"rel":"canonical","href":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://mutative.js.org/docs/advanced-guides/patches/"}],["$","link","4",{"rel":"alternate","hrefLang":"zh-CN","href":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://mutative.js.org/docs/advanced-guides/patches/"}],["$","link","6",{"rel":"alternate","type":"application/rss+xml","href":"https://mutative.js.org/zh/blog/rss.xml","title":"Mutative 中文 RSS 订阅"}],["$","link","7",{"rel":"alternate","type":"application/atom+xml","href":"https://mutative.js.org/zh/blog/atom.xml","title":"Mutative 中文 Atom 订阅"}],["$","meta","8",{"property":"og:title","content":"补丁 | Mutative"}],["$","meta","9",{"property":"og:description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","meta","10",{"property":"og:url","content":"https://mutative.js.org/zh/docs/advanced-guides/patches/"}],["$","meta","11",{"property":"og:site_name","content":"Mutative"}],["$","meta","12",{"property":"og:locale","content":"zh_CN"}],["$","meta","13",{"property":"og:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","14",{"property":"og:image:width","content":"1200"}],["$","meta","15",{"property":"og:image:height","content":"630"}],["$","meta","16",{"property":"og:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_US"}],["$","meta","18",{"property":"og:type","content":"website"}],["$","meta","19",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","20",{"name":"twitter:title","content":"补丁 | Mutative"}],["$","meta","21",{"name":"twitter:description","content":"将更新函数的修改记录为补丁，并通过 apply() 应用到状态。"}],["$","meta","22",{"name":"twitter:image","content":"https://mutative.js.org/img/mutative-home-zh.png"}],["$","meta","23",{"name":"twitter:image:alt","content":"Mutative - 正确性优先，默认即高速。"}],["$","meta","24",{"name":"twitter:image:width","content":"1200"}],["$","meta","25",{"name":"twitter:image:height","content":"630"}],["$","link","26",{"rel":"icon","href":"/img/favicon.ico"}],["$","$L68","27",{}]]}]}],null]}],null]}],"p":"$@69","v":null,"s":"$b"}},"a":"$@6a","u":"$@6b","b":"HFelKRgG80hwiChE_0fMs"}
 98:I[81391,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"default"]
-bf:I[84292,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
-c0:I[64228,["$6"],"OutletBoundary"]
+bf:I[62824,["$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18"],"EditOnGitHub"]
+c0:I[54395,["$6"],"OutletBoundary"]
 26:["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":" baseState"}]
 27:["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":" ="}]
 28:["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":" {"}]
@@ -75,7 +75,7 @@ c0:I[64228,["$6"],"OutletBoundary"]
 42:["$","span",null,{"className":"line","children":[["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"expect"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"("}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"apply"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(state, inversePatches))."}],["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"toEqual"}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"(baseState);"}]]}]
 43:["$","p",null,{"children":[["$","code",null,{"children":"enablePatches"}]," 也适用于柯里化 producer、手动草稿和 ",["$","$L21",null,{"href":"/zh/docs/api-reference/makecreator","children":["$","code",null,{"children":"makeCreator()"}]}],"。它支持对象、数组、Map、Set，以及通过 ",["$","$L21",null,{"href":"/zh/docs/advanced-guides/mark","children":["$","code",null,{"children":"mark"}]}]," 变为可创建草稿的值；应用时需向 ",["$","code",null,{"children":"apply()"}]," 传入相同的 ",["$","code",null,{"children":"mark"}],"。"]}]
 44:["$","$L22",null,{"as":"h2","id":"patch-behavior","children":"补丁行为"}]
-45:["$","ul",null,{"children":["\n",["$","li",null,{"children":[["$","strong",null,{"children":"操作与路径"}],"：补丁使用 ",["$","code",null,{"children":"add"}],"、",["$","code",null,{"children":"remove"}]," 和 ",["$","code",null,{"children":"replace"}],"。路径从根节点经由对象键、数组索引、原样保留的 Map 键（包括对象与数组）或 Set 元素位置，指向变化的值。直接返回新状态的更新函数会生成一个路径为空的 ",["$","code",null,{"children":"replace"}]," 补丁。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"顺序"}],"：嵌套草稿的补丁先于父级补丁，与 Immer 一致。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"值"}],"：补丁值引用下一个状态中的对象，开启 ",["$","code",null,{"children":"enableAutoFreeze"}]," 时会一起冻结。修改补丁值前应先复制。",["$","code",null,{"children":"apply()"}]," 在应用前会复制补丁值。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"数组"}],"：",["$","code",null,{"children":"shift()"}],"、",["$","code",null,{"children":"unshift()"}],"、",["$","code",null,{"children":"splice()"}],"、",["$","code",null,{"children":"reverse()"}]," 和 ",["$","code",null,{"children":"sort()"}]," 为每个元素发生变化的索引生成 ",["$","code",null,{"children":"replace"}],"，为超出原长度的索引生成 ",["$","code",null,{"children":"add"}],"。数组缩短时，默认生成一个修改 ",["$","code",null,{"children":"length"}]," 的 ",["$","code",null,{"children":"replace"}],"；设置 ",["$","code",null,{"children":"arrayLengthAssignment: false"}]," 后则为每个移除的索引生成 ",["$","code",null,{"children":"remove"}],"。正向和逆向补丁都保留空洞：填充空洞使用 ",["$","code",null,{"children":"replace"}],"，重建空洞则从该索引处重建数组，详见",["$","$L21",null,{"href":"#sparse-arrays","children":"稀疏数组"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"Map"}],"：",["$","code",null,{"children":"set()"}]," 对新键生成 ",["$","code",null,{"children":"add"}],"，对已有键生成 ",["$","code",null,{"children":"replace"}],"；",["$","code",null,{"children":"delete()"}]," 生成 ",["$","code",null,{"children":"remove"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"Set"}],"：按值添加元素，按持有的值删除元素，详见",["$","$L21",null,{"href":"#sets-of-objects","children":"包含对象的 Set"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"移动的草稿"}],"：如果已修改的草稿因排序、赋值或被其他值替换而离开原键，就不会在旧路径下生成补丁，其值由父级补丁携带。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"应用补丁"}],"：",["$","code",null,{"children":"apply()"}]," 支持 ",["$","code",null,{"children":"add"}],"、",["$","code",null,{"children":"remove"}]," 和 ",["$","code",null,{"children":"replace"}],"，数组索引 ",["$","code",null,{"children":"-"}]," 表示追加。其他操作以及经过 ",["$","code",null,{"children":"__proto__"}]," 或 ",["$","code",null,{"children":"constructor"}]," 的路径会抛错。它支持 ",["$","code",null,{"children":"enableAutoFreeze"}],"、",["$","code",null,{"children":"strict"}]," 和 ",["$","code",null,{"children":"mark"}],"，也可用 ",["$","code",null,{"children":"mutable: true"}]," 原地修改状态，但无法原地替换根状态，此时会抛错。传入草稿时则原地修改草稿。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"JSON Patch"}],"：设置 ",["$","code",null,{"children":"pathAsArray: false"}]," 和 ",["$","code",null,{"children":"arrayLengthAssignment: false"}]," 后，JSON 兼容对象和数组的补丁就是 JSON Patch 操作。Map、Set 和数组空洞没有对应的 JSON 表示。"]}],"\n"]}]
+45:["$","ul",null,{"children":["\n",["$","li",null,{"children":[["$","strong",null,{"children":"操作与路径"}],"：补丁使用 ",["$","code",null,{"children":"add"}],"、",["$","code",null,{"children":"remove"}]," 和 ",["$","code",null,{"children":"replace"}],"。路径从根节点经由对象键、数组索引、原样保留的 Map 键（包括对象与数组）或 Set 元素位置，指向变化的值。直接返回新状态的更新函数会生成一个路径为空的 ",["$","code",null,{"children":"replace"}]," 补丁。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"顺序"}],"：嵌套草稿的补丁先于父级补丁，与 Immer 一致。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"值"}],"：补丁值引用下一个状态中的对象，开启 ",["$","code",null,{"children":"enableAutoFreeze"}]," 时会一起冻结。修改补丁值前应先复制。",["$","code",null,{"children":"apply()"}]," 复制可创建草稿的补丁值时，会保留",["$","$L21",null,{"href":"/zh/docs/api-reference/apply#patch-values-and-map-keys","children":"沿补丁路径或在同批补丁中识别出的标记实例的 Map 键引用"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"数组"}],"：",["$","code",null,{"children":"shift()"}],"、",["$","code",null,{"children":"unshift()"}],"、",["$","code",null,{"children":"splice()"}],"、",["$","code",null,{"children":"reverse()"}]," 和 ",["$","code",null,{"children":"sort()"}]," 为每个元素发生变化的索引生成 ",["$","code",null,{"children":"replace"}],"，为超出原长度的索引生成 ",["$","code",null,{"children":"add"}],"。数组缩短时，默认生成一个修改 ",["$","code",null,{"children":"length"}]," 的 ",["$","code",null,{"children":"replace"}],"；设置 ",["$","code",null,{"children":"arrayLengthAssignment: false"}]," 后则为每个移除的索引生成 ",["$","code",null,{"children":"remove"}],"。正向和逆向补丁都保留空洞：填充空洞使用 ",["$","code",null,{"children":"replace"}],"，重建空洞则从该索引处重建数组，详见",["$","$L21",null,{"href":"#sparse-arrays","children":"稀疏数组"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"Map"}],"：",["$","code",null,{"children":"set()"}]," 对新键生成 ",["$","code",null,{"children":"add"}],"，对已有键生成 ",["$","code",null,{"children":"replace"}],"；",["$","code",null,{"children":"delete()"}]," 生成 ",["$","code",null,{"children":"remove"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"Set"}],"：按值添加元素，按持有的值删除元素，详见",["$","$L21",null,{"href":"#sets-of-objects","children":"包含对象的 Set"}],"。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"移动的草稿"}],"：如果已修改的草稿因排序、赋值或被其他值替换而离开原键，就不会在旧路径下生成补丁，其值由父级补丁携带。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"应用补丁"}],"：",["$","code",null,{"children":"apply()"}]," 支持 ",["$","code",null,{"children":"add"}],"、",["$","code",null,{"children":"remove"}]," 和 ",["$","code",null,{"children":"replace"}],"，数组索引 ",["$","code",null,{"children":"-"}]," 表示追加。其他操作以及经过 ",["$","code",null,{"children":"__proto__"}]," 或 ",["$","code",null,{"children":"constructor"}]," 的路径会抛错。它支持 ",["$","code",null,{"children":"enableAutoFreeze"}],"、",["$","code",null,{"children":"strict"}]," 和 ",["$","code",null,{"children":"mark"}],"，也可用 ",["$","code",null,{"children":"mutable: true"}]," 原地修改状态，但无法原地替换根状态，此时会抛错。传入草稿时则原地修改草稿。"]}],"\n",["$","li",null,{"children":[["$","strong",null,{"children":"JSON Patch"}],"：设置 ",["$","code",null,{"children":"pathAsArray: false"}]," 和 ",["$","code",null,{"children":"arrayLengthAssignment: false"}]," 后，JSON 兼容对象和数组的补丁就是 JSON Patch 操作。Map、Set 和数组空洞没有对应的 JSON 表示。"]}],"\n"]}]
 46:["$","p",null,{"children":["与 Immer 的差异见",["$","$L21",null,{"href":"/zh/docs/extra-topics/comparison-with-immer#patches","children":"补丁对比"}],"。"]}]
 47:["$","$L22",null,{"as":"h2","id":"json-patches","children":"JSON 补丁"}]
 48:["$","p",null,{"children":[["$","code",null,{"children":"enablePatches"}]," 可设为 ",["$","code",null,{"children":"true"}],"，或包含两个格式选项的对象。两项都设为 ",["$","code",null,{"children":"false"}]," 后，JSON 兼容对象和数组的补丁就是 ",["$","$L21",null,{"href":"https://datatracker.ietf.org/doc/html/rfc6902","children":"JSON Patch"}]," 操作，可供其他 JSON Patch 库应用（",["$","$L21",null,{"href":"https://github.com/unadlib/mutative/issues/6","children":"相关讨论"}],"）。"]}]
@@ -100,9 +100,9 @@ a5:T4dc,<svg viewBox="0 0 24 24"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0
 5b:["$","p",null,{"children":["Set 补丁按值添加元素，并按持有的值删除元素，因此 ",["$","code",null,{"children":"remove"}]," 只能从持有同一对象引用的 Set 中删除该对象。如果只修改现有元素而未增删元素，补丁会记录各修改元素的位置，可以双向重放。一旦增删了元素，Set 的 ",["$","code",null,{"children":"remove"}]," 和 ",["$","code",null,{"children":"add"}]," 补丁就会按值携带所有变化的元素。"]}]
 5c:["$","p",null,{"children":[["$","code",null,{"children":"apply()"}]," 会复制每个补丁值，所以应用后 Set 持有的是新增对象的副本，逆向补丁无法删除这些副本：重做后再撤销会留下对象。此外，",["$","code",null,{"children":"apply()"}]," 总是在末尾添加元素，应用后的顺序可能不同于更新函数产生的状态。发生增删的 Set 中，被修改的元素或由逆向补丁恢复的元素会移到末尾；删除后重新添加同一元素也会移到末尾，却不生成补丁。后续更新的补丁若按位置寻址，就可能无报错地修改另一个元素。原始值 Set 的元素不会因此丢失，但顺序也可能变化。"]}]
 5d:["$","p",null,{"children":["如果需要在 ",["$","code",null,{"children":"apply()"}]," 返回的状态上继续重放补丁（如撤销、重做或同步副本），请将这类对象保存在按 ID 索引的 Map 或数组中。"]}]
-5e:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$Lbf",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/patches.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-10-28T16:48:07.000Z","children":"2026年10月28日"}]," ","作者：","unadlib"]}]]}]
-5f:["$","script","script-0",{"src":"/_next/static/chunks/0ysch-4fopqd8.js","async":true}]
-60:["$","script","script-1",{"src":"/_next/static/chunks/3a4--58_3hrec.js","async":true}]
+5e:["$","div",null,{"className":"flex flex-row flex-wrap items-center justify-between gap-4","children":[["$","$Lbf",null,{"href":"https://github.com/unadlib/mutative/blob/main/website/content/docs/advanced-guides/patches.zh.mdx"}],["$","p",null,{"className":"text-sm text-fd-muted-foreground","children":["最后更新于"," ",["$","time",null,{"dateTime":"2026-12-13T13:42:59.000Z","children":"2026年12月13日"}]," ","作者：","unadlib"]}]]}]
+5f:["$","script","script-0",{"src":"/_next/static/chunks/1h8_nt0a8n7av.js","async":true}]
+60:["$","script","script-1",{"src":"/_next/static/chunks/0r9-pcixuoqod.js","async":true}]
 61:["$","$Lc0",null,{"children":["$","$67",null,{"name":"Next.MetadataOutlet","children":"$@c1"}]}]
 6b:true
 b:300

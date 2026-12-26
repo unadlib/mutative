@@ -2,7 +2,7 @@
 
 Freeze the next state deeply with enableAutoFreeze, so that accidental changes to it fail.
 
-Mutative leaves the next state unfrozen by default. With the `enableAutoFreeze` option, it freezes the next state deeply with `Object.freeze()`, so that code that changes the state by accident fails instead of changing a state that other code still uses.
+Mutative leaves the next state unfrozen by default. Changes through a draft already use a copy. The optional `enableAutoFreeze` setting uses `Object.freeze()` to guard the result against later writes. This matters because the next state can [share unchanged objects](/docs/getting-started/correctness) with earlier states.
 
 ## Enable auto-freeze [#enable-auto-freeze]
 
@@ -39,10 +39,16 @@ Set it for a whole application with [`makeCreator()`](/docs/api-reference/makecr
 ## What is frozen [#what-is-frozen]
 
 * Every object of the next state that its enumerable keys reach: the copies of the objects that the recipe changed, the values that it assigned, and the objects that the next state shares with the base state, which are frozen in the base state as well. A recipe that changes nothing returns the base state itself, frozen.
-* Class instances, dates and functions, which `Object.freeze()` freezes like any object. A `Date` keeps its setters, such as `setFullYear()`, since its value is not a property.
+* Class instances and dates, which `Object.freeze()` freezes like any object. A `Date` keeps its setters, such as `setFullYear()`, since its value is not a property.
 * Maps and Sets, whose `set()`, `add()`, `delete()` and `clear()` methods then throw, and the objects that a Map uses as keys.
 
+Functions are left unfrozen, and so are typed arrays, `DataView`s and Node.js `Buffer`s: `Object.freeze()` throws for a typed array that holds elements, and freezing a view would not keep its buffer from changing.
+
 Objects that are already frozen are skipped together with the values they hold, so after the first update freezes the state, each later update freezes only the objects that it copied or added. A base state may be frozen already: Mutative copies frozen objects when a recipe changes them, as it copies any other object.
+
+Production builds follow references from the final state. A value assigned to a branch that the recipe later removes stays unfrozen unless the result also holds it elsewhere. A getter can produce a new object when Mutative copies a frozen parent. That new value is frozen with the copy.
+
+Production builds assume that unchanged values in an already frozen object are frozen too. `Object.freeze()` only freezes the object itself, so an unchanged nested object in a manually frozen base can stay unfrozen in production. Development builds freeze it. A state produced by auto-freeze is frozen throughout in both builds.
 
 Writing to a frozen object throws a `TypeError` in strict mode code, which includes ES modules and classes, and does nothing elsewhere. A frozen Map or Set throws in either case.
 
@@ -54,7 +60,9 @@ With auto-freeze, production builds also skip frozen objects when they search a 
 
 ## Cost and recommendation [#cost-and-recommendation]
 
-Freezing visits every object that is not frozen yet, so it costs time on every update, most of all for states that change wide objects or large arrays. In the [benchmark](/docs/getting-started/performance), Immer, which freezes by default, took longer with auto-freeze than without it in most of the selected workloads, and Mutative's defaults leave it off.
+Freezing adds work when an update copies a wide object, copies a large array, or assigns new objects. The [benchmarks](/docs/getting-started/performance) pre-freeze the base state and prepared payloads for freeze-on measurements, as in a series of updates to already frozen data. They also report matched settings and each library's defaults. Immer auto-freezes by default and Mutative leaves it off. See the [fresh replacement measurements](/docs/api-reference/rawreturn#performance-compared-with-immer) for the cost of freezing newly created data. The [root assignment benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#root-assignments) compare assigning a prepared array with creating it inside the recipe.
+
+The first edit of a frozen array or object in production checks its own properties for getters that could produce fresh values. Mutative can reuse this check when you edit the same frozen data again, including dense arrays and marked instances with enumerable data fields. Applications that receive a fresh snapshot on each update should measure first edits separately from repeated edits.
 
 <Callout type="idea">
   Enable auto-freeze in development to catch accidental changes to the state, and leave it off in production for speed: `makeCreator({ enableAutoFreeze: process.env.NODE_ENV !== 'production' })`. Keep it on in production if other code relies on a frozen state.
@@ -282,9 +290,11 @@ expect(baseState.updatedAt.getUTCFullYear()).toBe(2020);
 
 The first read of such a value returns its copy itself, and later reads return a draft of the copy. Changes through either reach the next state, but the methods of a `Date`, and of other objects that keep their data in internal slots or private fields, work only on the copy itself, so read such a value once and change it through that reference, as the recipe above does. To change a `Date` without a mark, assign a new one instead.
 
+The copy that the first read returns is no draft. An object that it shares with the value, as a shallow copy does, still belongs to the base state, so changing it through the copy changes the base state: change such an object through a later read, which drafts it, or copy it in the copy function as well. Only values of objects and arrays are read as copies this way. The values of a `Map`, the items of a `Set` and the base state itself are always read as drafts of their copies, so methods that need the copy itself, such as those of a `Date`, do not work on them.
+
 ## Copying marked instances [#copying-marked-instances]
 
-Mutative copies an instance that `mark` makes `immutable` with all its own properties, non-enumerable ones included, and reads its own accessors as values, as Immer's `setUseStrictShallowCopy('class_only')` does. To copy quickly, it assigns the own properties that are enumerable, writable and configurable instead of defining them, as Immer's default copy does. An own property that shadows a setter of its class, such as a class field over an accessor of a base class, therefore runs that setter on the copy, which can change objects that the copy shares with the base state, and one that shadows a getter without a setter or a read-only property makes the copy throw. Keep such values in accessors of the class or under other keys.
+When `mark` returns `immutable`, Mutative keeps the prototype and all own properties of the instance, including symbols and non-enumerable properties. Own accessors become data properties on the copy. An own field that shadows a prototype setter or read-only property is defined directly, so copying the field does not call that setter.
 
 
 # Migration from Mutative v1 to v2 (/docs/advanced-guides/migration-v2)
@@ -292,6 +302,18 @@ Mutative copies an instance that `mark` makes `immutable` with all its own prope
 The changes since Mutative 1.3.0 that can affect existing code, in builds, patches, arrays, returned values, development builds, types and fixes.
 
 Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect existing code.
+
+## Mutative 2.1.0 release notes [#mutative-210-release-notes]
+
+Mutative 2.1.0 keeps the public API and defaults of 2.0.2. It rejects ambiguous updates that could silently discard a change. For example, if you edit a draft and then return an unchanged child, the recipe now throws.
+
+When upgrading, [check the original state, object references and patch replay](/docs/getting-started/correctness) for your own recipes. The [2.0.2 comparison](/docs/getting-started/performance#upgrading-from-202) covers faster and slower updates, the first edit of frozen data, and bundle size.
+
+* **Patch paths.** With `pathAsArray: false`, replacing the root now uses `''`. The string `'/'` names a property with an empty key. If TypeScript knows only that `pathAsArray` is a `boolean`, use `Array.isArray(patch.path)` before calling array methods. Applying a child patch after replacing the root with `null` or a primitive throws `CannotApplyPatch` (production error #14).
+* **Recipe returns.** To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
+* **Array writes.** Use `length` or a canonical array index from `0` through `4294967294`. Keys such as `''`, `'00'` and `'4294967295'` throw. The legacy spellings `'+0'` and `'-0'` remain accepted.
+* **Auto-freeze.** Functions, typed arrays, Node.js Buffers and DataViews stay as they are. Production builds assume unchanged fields of a frozen base are already deeply frozen. If you shallow-freeze the base with `Object.freeze()`, changing one field can leave other nested objects mutable in production even when development freezes them. Use a state produced with `enableAutoFreeze: true` for successive updates.
+* **Collections and marks.** Set drafts use stored member order when generating patches, clearing a Set and freezing its members, even with a custom iterator. Strict reads and `current()` recognize drafts marked by the identity of their original instances. When replaying patches, `apply()` looks for marked Map keys along the patch path and in draftable payloads. Use stable IDs for references across unrelated branches or serialized patches.
 
 ## Build output and package entries [#build-output-and-package-entries]
 
@@ -304,7 +326,7 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 ## Patches [#patches]
 
 * **Order.** The patches of a nested draft now come before those of its parents, the order Immer uses. For example, `const item = draft.list[0]; draft.list.length = 0; item.text = 'b'; draft.item = item;` yields the `list` length replace before the `item` add. Applying the patches gives the same state as before, and replace patches that only restated an unchanged draft at its original index are no longer emitted.
-* **Values.** A patch value that was a draft is now the object that the next state holds instead of a deep copy, and it is frozen with the state when `enableAutoFreeze` is on. `apply()` still copies patch values before applying them. Copy a patch value before mutating it.
+* **Values.** A patch value that was a draft is now the object that the next state holds instead of a deep copy, and it is frozen with the state when `enableAutoFreeze` is on. The exception is a changed draft held by a container that the recipe first read after the draft, as in `const item = draft.a; item.x = 1; draft.b.item = item;`: the container's patches carry a copy of the draft's final value, which the next state does not hold and auto-freeze does not freeze. When copying draftable patch values, `apply()` preserves [Map key references found along the patch path or in the batch](/docs/api-reference/apply#patch-values-and-map-keys). Copy a patch value before mutating it.
 * **Moved drafts.** A changed draft that leaves its key, because `sort()` or an assignment moved it or another value replaced it there, no longer emits patches under its old path; the patches of its parent carry its value. In v1, the patches of such a recipe could fail to apply, for example the inverse patches once a primitive took the old key.
 * **Set items.** A changed item of a Set that also added or removed items is carried by the Set's `remove` and `add` patches. v1 also emitted patches under the item's position in the changed Set, which replay applied to whatever sat at that position in the base Set, or could not apply at all. A Set that only changed its items keeps the patches under each item's position.
 * **Original objects assigned over drafts.** Assigning the original object of a draft to the key that holds the draft is recorded like any other assignment: when the draft was read at that key, the key holds its original value again and emits no patch; when the draft was moved there from another key, the key emits the patch of that assignment. In v1, both cases emitted a `remove` patch for an object key that the state kept, and the second emitted no patch for an array element, so replaying the patches dropped the key or lost the element.
@@ -318,6 +340,7 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 ## Returned values [#returned-values]
 
 * With `enableAutoFreeze`, production builds no longer search frozen objects in a value returned from a recipe, the returned value included, or the values they hold, for drafts, and leave a draft there unresolved. Development builds still search them and throw when they find one, also in an unfrozen object that a frozen one holds, where v1 replaced it. Never put a draft in a frozen object or in a value it holds. Without auto-freeze, returned values are searched as in v1.
+* A recipe that changes the draft and returns an unchanged child draft, such as `draft.list`, or a draft of an outer `create()` call, throws, as it does for any other returned value. v1, and v2 up to 2.0.2, returned the value of that draft and dropped the changes. Return the value without changing the draft, or make the changes in a separate producer.
 
 ## Development builds [#development-builds]
 
@@ -343,7 +366,7 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 * A draft of a Set subclass changes its copy, an instance of the subclass, as Map drafts do: the subclass's own `add`, `has`, `delete` and `clear` take effect during the recipe, while the draft iterates the items in the order in which the Set holds them. v1 kept the items of a changed Set in a separate map, which bypassed those methods until it rebuilt the Set after the recipe. As a Map subclass's `set` already had to in v1, a Set subclass's `add` must store the value that it receives: an `add` that stores a copy of a draft, or of an object that holds drafts, leaves those drafts in the next state, where reading them throws.
 * Assigning `undefined` to a key that `delete`, `shift`, `unshift` or a shrinking `splice` removed from a draft adds the key back; v1 left a hole or kept the shorter length.
 * Deleting an array index that the current draft does not own changes nothing, as in JavaScript. In v1, deleting an index already absent from the original array could create an `undefined` element and, if it was past the end, lengthen the array. This also fixes the v2.0.0 regression where deleting an index removed earlier in the same recipe grew the array again; v1 kept the shortened array ([#212](https://github.com/unadlib/mutative/issues/212)).
-* Assigning to a key that a draft holds as an own data property sets that property, as in JavaScript, also when a prototype defines a setter of that name. v1 called the setter through the draft instead, and assigning an own `__proto__` key, as `JSON.parse()` creates one, threw. A class instance that `mark` makes `immutable` is copied by assigning its own properties, so such a setter now runs on that copy instead of through the draft; see [Copying marked instances](/docs/advanced-guides/mark#copying-marked-instances).
+* Assigning to a key that a draft holds as an own data property sets that property, as in JavaScript, also when a prototype defines a setter of that name. v1 called the setter through the draft instead, and assigning an own `__proto__` key, as `JSON.parse()` creates one, threw. Copying a marked instance also preserves a shadowing field without calling the prototype setter. See [Copying marked instances](/docs/advanced-guides/mark#copying-marked-instances).
 * Under a `mark` that returns `mutable`, a value that the recipe assigned or moved is read back as assigned, through the draft and in `current()`; v1 returned the original value.
 * `current()` of a draft whose state holds a plain Set with drafts returns a snapshot; v1 threw.
 * `current()` snapshots an object that the recipe assigned and that `mark` makes draftable, such as a class instance, together with the drafts it holds; v1 returned the object as it was, so a later change to those drafts showed through the snapshot.
@@ -368,19 +391,20 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 
 Replace Immer's APIs with their Mutative counterparts, and check the defaults that differ.
 
-Most code moves from Immer to Mutative by renaming functions: in both libraries a recipe changes a draft, and the next state shares every part that the recipe left unchanged. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) maps every Immer API to Mutative and lists the behaviors that differ.
+Both libraries let you edit a draft and share unchanged data. Pick a representative update from your application and run it with both libraries. Compare the result, the original data, and the object references your UI relies on. The [API comparison](/docs/extra-topics/comparison-with-immer) explains which behaviors differ.
 
 <Callout type="idea">
-  [mutative-compat](https://github.com/exuanbo/mutative-compat) wraps Mutative in Immer's API, for a quick switch before you migrate the calls themselves.
+  [mutative-compat](https://github.com/exuanbo/mutative-compat) provides an Immer-style API over Mutative. You can migrate calls gradually and run the same assertions after each change.
 </Callout>
 
 ## Checklist [#checklist]
 
 1. Replace `produce()` with `create()`, `produceWithPatches()` with `create()` and `enablePatches: true`, `applyPatches()` with `apply()`, and `nothing` with `rawReturn(undefined)`. `current()`, `original()`, `isDraft()`, `isDraftable()`, `castDraft()` and `castImmutable()` keep their names.
-2. Remove the `enableMapSet()`, `enablePatches()` and `enableArrayMethods()` calls: Mutative supports Maps, Sets and patches without them, and runs array methods natively.
+2. Remove calls to `enableMapSet()`, `enablePatches()` and `enableArrayMethods()`. Mutative supports Maps and Sets directly. Common array operations are optimized by default. Enable patch generation on the calls that need it.
 3. Decide about freezing. Immer freezes the next state by default, and Mutative does not. Code that relies on frozen state, for example to catch accidental mutations, needs `enableAutoFreeze: true`.
-4. Replace the global configuration of `setAutoFreeze()` and `new Immer()` with options per call, or with defaults that [`makeCreator()`](/docs/api-reference/makecreator) sets.
+4. Move module settings such as `setAutoFreeze()` or instance settings from `new Immer()` to per-call options or shared defaults via [`makeCreator()`](/docs/api-reference/makecreator).
 5. Replace `[immerable] = true` on classes with the [`mark`](/docs/advanced-guides/mark) option.
+6. [Check the update](/docs/getting-started/correctness) with your actual input shapes. If your application supports undo, test both directions of patch replay. Pay particular attention to [sets of objects](/docs/advanced-guides/patches#sets-of-objects).
 
 ## `produce()` -> `create()` [#produce---create]
 
@@ -397,6 +421,9 @@ const nextState = produce(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(true);
 ```
@@ -416,11 +443,14 @@ const nextState = create(baseState, (draft) => {
   draft.push({ title: 'Tweet about it', done: false });
 });
 
+expect(baseState[1].done).toBe(false);
+expect(nextState[0]).toBe(baseState[0]);
+expect(nextState[1]).not.toBe(baseState[1]);
 expect(nextState[1].done).toBe(true);
 expect(Object.isFrozen(nextState)).toBe(false);
 ```
 
-Mutative leaves the next state unfrozen unless `enableAutoFreeze` is set, which also makes it faster. To keep Immer's default, pass the option to each call, or create a `create()` that has it:
+Both examples preserve the original task and share the unchanged one. Only the Immer result is frozen by default. To keep that protection, pass `enableAutoFreeze: true` to each call or use `makeCreator()` to set it once.
 
 ```ts
 import { makeCreator } from 'mutative';
@@ -634,7 +664,7 @@ expect(apply(state, inversePatches)).toEqual(baseState);
 
 * **Operations and paths.** Patches use `add`, `remove` and `replace`. A path leads from the root to the changed value through object keys, array indices, Map keys as they are, objects and arrays included, and the positions of Set items. A recipe that returns a new state gets one `replace` patch with an empty path.
 * **Order.** The patches of a nested draft come before those of its parents, as in Immer.
-* **Values.** A patch value is the object that the next state holds, frozen with it when `enableAutoFreeze` is on, so copy a patch value before changing it. `apply()` copies patch values before applying them.
+* **Values.** A patch value is the object that the next state holds, frozen with it when `enableAutoFreeze` is on. The exception is a changed draft held by a container that the recipe first read after the draft, as in `const item = draft.a; item.x = 1; draft.b.item = item;`: the container's patches carry a copy of the draft's final value, which the next state does not hold and auto-freeze does not freeze. Copy a patch value before changing it. When copying draftable patch values, `apply()` preserves [Map key references found along the patch path or in the batch](/docs/api-reference/apply#patch-values-and-map-keys).
 * **Arrays.** `shift()`, `unshift()`, `splice()`, `reverse()` and `sort()` emit a `replace` patch for each index whose element changed, and an `add` patch for each index past the old length. An array that gets shorter gets one `replace` patch of its `length` by default, or a `remove` patch for each index it loses with `arrayLengthAssignment: false`. Patches preserve holes in both directions: filling a hole takes a `replace` patch, and recreating one rebuilds the array from its index; see [Sparse arrays](#sparse-arrays).
 * **Maps.** `set()` emits an `add` patch for a new key and a `replace` patch for an existing one, and `delete()` a `remove` patch.
 * **Sets.** Patches add an item by its value and remove one by the value it holds; see [Sets of objects](#sets-of-objects).
@@ -779,11 +809,11 @@ Patches add a Set element by its value and remove one by the value it holds, so 
 
 Write recipes that avoid needless drafts, searches, copies, freezing and patches.
 
-Mutative copies each object at most once per update and drafts only what a recipe reads, so most recipes are fast as they are. These tips help with large states and hot paths. The figures come from the [benchmark](/docs/getting-started/performance) on Node.js 24, in microseconds per update.
+Start with ordinary draft operations. Mutative optimizes common array operations by default. When a profile points to a bottleneck, [check the data and references your application relies on](/docs/getting-started/correctness) before and after changing the recipe. The timings below come from [production builds on Node.js 24](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md).
 
 ## Search large arrays in a snapshot [#search-large-arrays-in-a-snapshot]
 
-Every object that a recipe reads through a draft becomes a draft, so `draft.list.find()` creates a draft for each element it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array), which holds plain values, and change the match through the draft:
+When the base array holds plain objects, `draft.list.find()` creates a draft for each object it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array), which holds plain values, and change the match through the draft:
 
 ```ts
 import { create, current } from 'mutative';
@@ -800,15 +830,15 @@ const state = create(baseState, (draft) => {
 expect(state.list[9_999].done).toBe(true);
 ```
 
-Updating the first of 10,000 rows and then finding and updating the last one took 176 µs this way and 2,169 µs through the draft. Take one snapshot for a series of searches: each call of `current()` copies the changed parts of the draft again. To read the base state without drafts, use [`original()`](/docs/api-reference/original).
+Updating the first of 10,000 rows and then finding and updating the last one took 182 µs this way and 2,046 µs through the draft. Take one snapshot for a series of searches: each call of `current()` copies the changed parts of the draft again. To read the base state without drafts, use [`original()`](/docs/api-reference/original).
 
 ## Return new states with `rawReturn()` [#return-new-states-with-rawreturn]
 
-Mutative searches a value that a recipe returns for drafts, which visits every object of it: returning a new state of 10,000 rows took 2,600 µs. When the value holds no drafts, such as a state built from scratch, wrap it in [`rawReturn()`](/docs/api-reference/rawreturn), which took 0.26 µs. Returning an earlier state is the one workload in which Immer's defaults were faster than Mutative's, since Immer freezes its states and skips frozen values in a returned state; see [Performance compared with Immer](/docs/api-reference/rawreturn#performance-compared-with-immer).
+For ordinary updates, change the draft directly. When replacing the whole state, use [`rawReturn()`](/docs/api-reference/rawreturn) if the replacement contains no drafts. With auto-freeze off, returning a state with 10,000 pre-built rows took 1,552 µs with a draft search and 0.19 µs with `rawReturn()`. A plain return can contain drafts, which Mutative resolves before producing the next state. See [whole-state replacement performance](/docs/api-reference/rawreturn#performance-compared-with-immer) for the effect of pre-frozen and fresh data.
 
 ## Let array methods move elements [#let-array-methods-move-elements]
 
-`shift()`, `unshift()`, `splice()` and `reverse()` run natively on the copy of a plain array, while a loop that moves elements one by one goes through the draft for each of them. Removing the first of 10,000 rows with `shift()` took 7.04 µs, against 7,408 µs for Immer, which moves each element through its draft. See [which array methods run natively](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts).
+`shift()`, `unshift()`, `splice()`, and `reverse()` can run natively on a copy of a dense, plain array. A loop that moves elements one by one goes through the draft for each element. Removing the first of 10,000 rows with `shift()` took 7.33 µs against 6,629 µs for Immer with its array-method plugin off. See [which array methods run natively](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts).
 
 ## Make one update for related changes [#make-one-update-for-related-changes]
 
@@ -816,8 +846,8 @@ Each `create()` call copies the objects on the path from the root to its changes
 
 ## Turn on what you need [#turn-on-what-you-need]
 
-* **Auto-freeze** visits every object of the next state that is not frozen yet. Inserting a property into an object of 1,000 properties took 50.3 µs without it and 140 µs with it. Enable it in development, or where other code relies on frozen state; see [Auto Freeze](/docs/advanced-guides/auto-freeze).
-* **Patches** cost little when an update changes a few paths: pushing a row and inserting a property at 10,000 rows took 63.8 µs without them and 63.2 µs with them. Moving elements emits a patch for each moved index, so removing the first of 10,000 rows took 1,063 µs with patches. Keep `arrayLengthAssignment` on unless the patches must be JSON Patch operations, since a `remove` patch per index costs more than one `replace` of the `length`.
+* **Auto-freeze** freezes changes reachable from the result. Inserting a property into an object with 1,000 properties took 52.0 µs with freezing off and 61.1 µs with it on. This benchmark reuses a frozen input. The first update to an externally frozen array or wide object needs extra checks. See [Auto Freeze](/docs/advanced-guides/auto-freeze).
+* **Patches** cost more when an update changes many paths. Pushing a row and inserting a property at 10,000 rows took 61.2 µs without patches and 60.7 µs with them. Removing the first row generated a patch per moved index and took 382 µs. Keep `arrayLengthAssignment` on unless you need JSON Patch operations. When shortening an array, one `replace` of `length` costs less than a `remove` per index.
 * **Strict mode** inspects every value that a recipe reads, and sends array methods and `current()` through the draft for arrays that may hold objects. Enable it in development only; see [Strict Mode](/docs/advanced-guides/strict-mode).
 
 ## Keep large data out of drafts [#keep-large-data-out-of-drafts]
@@ -901,6 +931,10 @@ expect(state).toBe(baseState);
 expect(baseState.counter.count).toBe(1);
 ```
 
+The properties of a `Map` or a `Set`, such as the fields of a subclass, are not drafted either: only its entries or items are. Changing an object that such a property holds changes the base state, and the copy of a changed `Map` or `Set` has only the properties that its constructor gives it.
+
+Arrays are drafted as lists of elements, so properties that are not indices, such as `list.tag`, are not supported: assigning one through a draft throws, and the copy of a changed array may leave them out. Keep such values in an object beside the array.
+
 [Mark](/docs/advanced-guides/mark) such classes as `immutable` so that Mutative drafts and copies their instances, use [`markSimpleObject()`](/docs/api-reference/marksimpleobject) for objects without a prototype, or replace such values instead of changing them. [Strict mode](/docs/advanced-guides/strict-mode) reports every read of such a value in development.
 
 ## Searching a draft for objects of the base state [#searching-a-draft-for-objects-of-the-base-state]
@@ -932,7 +966,7 @@ When several paths of the state lead to the same object, each path gets a draft 
 
 ## Changing patch values [#changing-patch-values]
 
-A patch value is an object that the next state holds, frozen with it when auto-freeze is on. Copy a patch value before changing it, or apply the patches with [`apply()`](/docs/api-reference/apply), which copies patch values before applying them.
+A patch value is an object that the next state holds, frozen with it when auto-freeze is on, except for a changed draft held by a container that the recipe first read after the draft, whose patch value is an unfrozen copy; see [Patch behavior](/docs/advanced-guides/patches#patch-behavior). Copy a patch value before changing it, or apply the patches with [`apply()`](/docs/api-reference/apply), which copies patch values before applying them.
 
 ## Freezing the base state [#freezing-the-base-state]
 
@@ -949,7 +983,7 @@ Mutative drafts plain objects, arrays, Maps and Sets, and the values that a [mar
 
 * Reading an object that cannot be drafted from a draft, or a value that a mark makes `mutable`, throws, unless the read happens inside [`unsafe()`](/docs/api-reference/unsafe). Primitives, drafts and assignments are not affected.
 * A value that a recipe returns with [`rawReturn()`](/docs/api-reference/rawreturn) is still searched for drafts, which are replaced with their values, and development builds warn when they find one.
-* Development builds warn once when a recipe leaves 1,000 or more drafts unchanged. Every object read through a draft becomes a draft, so a search through a large draft array, such as `draft.list.find()`, creates one for each element it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array) instead and change the match through the draft.
+* Development builds warn once when a recipe leaves 1,000 or more drafts unchanged. On a large base array of plain objects, `draft.list.find()` creates a draft for each object it visits. Search [`current(draft.list)`](/docs/api-reference/current#searching-a-large-array) instead and change the match through the draft.
 
 ```ts
 import { create, unsafe } from 'mutative';
@@ -1271,7 +1305,18 @@ expect(state).toEqual({ count: 1, log: ['count set to 1'] });
 * A path through the `__proto__` or `constructor` of an object or array, or through the `prototype` of a function, throws, so that patches cannot change the prototypes of objects; Map keys of these names are ordinary keys. `apply()` reads the other path segments as properties, as Immer does, and does not guard against prototypes that other code has already changed.
 * A path that does not resolve throws an error that names it.
 
-`apply()` copies the value of each patch deeply before applying it, so the next state does not share objects with the patches, and applying the same patches again gives another copy.
+## Patch values and Map keys [#patch-values-and-map-keys]
+
+For a non-root `add` or `replace`, `apply()` copies draftable values before assigning them. A later patch can then edit the copy without changing the patch payload.
+
+If a patch selects a marked instance that is also a Map key, `next.records.get(next.selected)` should still find its entry. To preserve that reference, `apply()` looks for the instance and its fields in the following places.
+
+* Object keys in the paths of this patch batch and Maps in the draftable data that the batch adds or replaces. The search follows array indices, enumerable own fields of plain objects (including symbols) and all own data fields of marked instances. It stops at non-draftable objects.
+* Maps along the current patch path and Maps stored in an own data property of an object on that path. For example, a patch to `profile.selected` sees `profile.records` and a top-level `records` Map.
+
+The lookup skips getters on those objects and leaves other branches alone. A Map held only in `other.records` does not affect a patch to `profile.selected`. Use a string or numeric ID for links across unrelated branches, for plain object keys passed as separate patch values, or for serialized patches.
+
+Treat a preserved key as shared. When `draft.selected` is a draft, use `draft.records.get(original(draft.selected))` inside a recipe. Editing the selection in the recipe or a later patch creates a separate copy and leaves the Map key unchanged.
 
 ## TypeScript [#typescript]
 
@@ -1360,7 +1405,7 @@ TypeScript cannot infer `T` back from a `Draft<T>`, so pass it as a type argumen
 
 Produce the next state from the changes that a recipe makes to a draft of the base state.
 
-`create()` drafts a base state, runs a recipe that changes the draft, and returns the next state. The next state shares every part that the recipe left unchanged with the base state, and the base state itself does not change.
+`create()` drafts a base state, runs a recipe that changes the draft, and returns the next state. Edits to drafted values leave the base data intact and reuse unchanged branches. See [which values become drafts](/docs/getting-started/correctness#which-values-become-drafts) before editing external objects or class instances.
 
 ```ts
 import { create } from 'mutative';
@@ -1424,7 +1469,7 @@ Strict mode checks every value that the recipe reads, so enable it in developmen
 
 With `pathAsArray: false` and `arrayLengthAssignment: false`, the patches of objects and arrays are JSON Patch operations ([RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902)); see the [related discussion](https://github.com/unadlib/mutative/issues/6).
 
-TypeScript types the result from the type of `enablePatches` in the options passed to `create()` or `makeCreator()`: `true` or an object gives `[state, patches, inversePatches]`, and `boolean` gives either. Options typed `{ enablePatches: true }` that may be `undefined`, such as an optional parameter of a wrapper, or typed `{ enablePatches?: true }` still give the tuple, although `create()` returns the state alone when patches are off; type the flag as `boolean` there. With an explicit state type, TypeScript infers no other type argument, so pass `boolean` as the type argument for `enablePatches` as well, as in `create<State, false, boolean>(base, recipe, options)` or `create<State, [], false, boolean>(recipe, options)`.
+TypeScript types the result from the type of `enablePatches` in the options passed to `create()` or `makeCreator()`: `true` or an object gives `[state, patches, inversePatches]`, and `boolean` gives either. Options typed `{ enablePatches: true }` that may be `undefined`, such as an optional parameter of a wrapper, or typed `{ enablePatches?: true }` still give the tuple, although `create()` returns the state alone when patches are off; type the flag as `boolean` there. With an explicit state type, TypeScript infers no other type argument, so pass `boolean` as the type argument for `enablePatches` as well, as in `create<State, false, boolean>(base, recipe, options)` or `create<State, [], false, boolean>(recipe, options)`. Without a recipe, `create(base, options)` takes the type argument for `enablePatches` before the one for `enableAutoFreeze`, as in `create<State, boolean, false>(base, options)`. Patch paths are typed as arrays, as strings with `pathAsArray: false`, and as either with a `pathAsArray` that may be `false`, such as one typed `boolean`.
 
 ### enableAutoFreeze [#enableautofreeze]
 
@@ -1458,9 +1503,28 @@ expect(state).toEqual({ todos: [] });
 ```
 
 * Returning `undefined` or the draft itself keeps the changes made to the draft. To make `undefined` the next state, return [`rawReturn(undefined)`](/docs/api-reference/rawreturn).
-* A recipe that changes the draft and also returns another value throws an error.
-* Returning an unchanged child draft, such as `draft.list`, makes its value the next state; returning a changed one throws an error.
+* A recipe can return a child draft as the next state if it leaves the entire draft unchanged. Changing any part of the draft and returning another value throws.
 * Mutative searches a returned object for drafts and replaces each one with its value, so a returned value can hold drafts, such as `{ ...draft, count: 0 }`. [`rawReturn()`](/docs/api-reference/rawreturn) skips that search for a value that holds no drafts, and development builds warn when a returned object holds no drafts to suggest it.
+
+In [2.1.0](/docs/advanced-guides/migration-v2#mutative-210-release-notes), changing task A and returning task B throws even if B itself never changed. This prevents the edit to A from being silently discarded.
+
+```ts
+import { create } from 'mutative';
+
+type Task = { id: string; next?: Task };
+const base: Task = { id: 'A', next: { id: 'B' } };
+
+const selected = create(base, (draft) => draft.next!);
+expect(selected).toBe(base.next);
+
+expect(() =>
+  create(base, (draft) => {
+    draft.id = 'edited';
+    return draft.next!;
+  })
+).toThrow();
+expect(base.id).toBe('A');
+```
 
 ## Async recipes [#async-recipes]
 
@@ -1604,7 +1668,7 @@ const state = create(baseState, (draft) => {
 
 ## Searching a large array [#searching-a-large-array]
 
-Every object read through a draft becomes a draft of its own, so `draft.list.find()` pays for a draft per visited element. Searching `current(draft.list)` reads plain values instead: the original array while the recipe has not changed it, and otherwise a copy that holds the current value of each changed element and the original object of every other one. Its indices are those of the draft, also after the recipe added, removed or moved elements. Change the match through the draft. Its elements are not drafts, so the callback must only read them.
+When the base array holds plain objects, `draft.list.find()` creates a draft for each object it visits. Searching `current(draft.list)` reads plain values instead: the original array while the recipe has not changed it, and otherwise a copy that holds the current value of each changed element and the original object of every other one. Its indices are those of the draft, also after the recipe added, removed or moved elements. Change the match through the draft. Its elements are not drafts, so the callback must only read them.
 
 ```ts
 import { create, current } from 'mutative';
@@ -1808,6 +1872,8 @@ expect(nextState).toEqual(state);
 
 TypeScript types the result of each call from the options that apply to it, so the call with `enablePatches: false` returns the state alone.
 
+Each call to the creator reads the current defaults from the options passed to `makeCreator()`. Options supplied to that call override those defaults.
+
 ## Examples [#examples]
 
 Checks for development builds only, such as strict mode and auto-freeze:
@@ -1998,13 +2064,13 @@ const state = create(baseState, () => rawReturn(initialState));
 expect(state).toBe(initialState);
 ```
 
-In the benchmark, returning a new state of 10,000 rows took 2.6 ms with the search and 0.26 µs with `rawReturn()`. Development builds warn when a returned object holds no drafts, to suggest `rawReturn()`.
+With auto-freeze off, returning a state containing 10,000 pre-built rows took 1.55 ms with the draft search and 0.19 µs with `rawReturn()`. Development builds suggest `rawReturn()` when a returned object holds no drafts.
 
 ## Performance compared with Immer [#performance-compared-with-immer]
 
-Returning an earlier state is the one workload of the [benchmark](/docs/getting-started/performance) in which Mutative's defaults were slower than Immer's. Immer freezes each next state by default and skips frozen values when it searches a returned state for drafts, so returning a state that it had frozen earlier took it 0.79 µs at 10,000 rows, while Mutative, which does not freeze by default, searched the same state for 2.6 ms. With the same settings, Mutative was faster: 2.6 ms against 5.7 ms without auto-freeze, and 0.53 µs against 0.79 µs with it, since its production builds skip frozen values too. `rawReturn()` returns a state that holds no drafts in 0.26 µs.
+The [whole-state replacement benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#replacement-returns-with-rawreturn-and-default-freeze-settings) measure pre-built data separately from the comparison on selected workloads. Under each library's defaults, Immer skipped the pre-frozen replacement and took 0.35 µs at 10,000 rows. Mutative searched the unfrozen replacement for drafts and took 1.55 ms. With matched settings and ordinary returns, Mutative took 1.55 ms against 1.07 ms with auto-freeze off and 0.45 µs against 0.35 µs with it on. With auto-freeze enabled, both production builds skip frozen values in this benchmark.
 
-Freezing by default is a trade-off rather than a shortcut. Data that is not frozen yet, such as a response parsed from JSON, has to be frozen first: returning 10,000 rows that each call creates took Immer 9.2 ms with its default, against 3.1 ms for Mutative's search and 0.23 ms with `rawReturn()`, of which creating the rows took 0.19 ms. Freezing also made Immer slower in every other workload of the [selected results](/docs/getting-started/performance#mutative-vs-immer), such as 25.0 µs instead of 1.82 µs to update an item of 100 rows. [Auto Freeze](/docs/advanced-guides/auto-freeze) describes when freezing is worth its cost.
+When each call creates 10,000 fresh rows, Immer spends 1.29 ms with its default auto-freeze. Mutative takes 1.80 ms with a draft search and 0.22 ms with `rawReturn()`, including the cost of creating the rows. The [fresh data benchmark](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#fresh-data-returned-with-default-freeze-settings) shows both freeze modes.
 
 ## Rules [#rules]
 
@@ -2068,25 +2134,27 @@ Strict mode makes such reads explicit because Mutative does not copy the values 
 
 # Comparison with Immer (/docs/extra-topics/comparison-with-immer)
 
-Every difference between Mutative and Immer 11.1.18 in APIs, defaults, drafts and patches, and the behaviors that both share.
+Compare the APIs, defaults, draft behavior and patch replay of Mutative 2.1.0 and Immer 11.2.26.
 
-Mutative and Immer work the same way: a recipe changes a draft, and the library produces the next state, which shares every part that the recipe left unchanged. Most code moves from Immer by renaming its functions, as the [migration guide](/docs/advanced-guides/migration) shows. This page lists the differences that change what code does or produces, checked against Immer 11.1.18, and the behaviors that both libraries share where it is easy to assume otherwise.
+Both libraries produce a new state from edits to a draft and share unchanged objects. When [migrating](/docs/advanced-guides/migration), check what your code depends on, including freezing, how callbacks see elements, and how patches identify collection entries. The comparisons here use Mutative 2.1.0 and Immer 11.2.26.
 
 ## At a glance [#at-a-glance]
 
-|                                                      | Mutative |     Immer     |
-| :--------------------------------------------------- | :------: | :-----------: |
-| Auto-freeze off by default                           |     ✅    |       ❌       |
-| Options per call, without global settings or plugins |     ✅    |       ❌       |
-| Drafts of class instances without changing the class |     ✅    |       ❌       |
-| Custom shallow copies                                |     ✅    |       ❌       |
-| Strict mode                                          |     ✅    |       ❌       |
-| Async recipes                                        |     ✅    |       ❌       |
-| Map and Set subclasses keep their class              |     ✅    |       ❌       |
-| ES2025 Set methods on Set drafts                     |     ✅    |       ❌       |
-| Freezing reaches the objects used as Map keys        |     ✅    |       ❌       |
-| Array methods that run natively on drafts            |     ✅    | Opt-in plugin |
-| JSON Pointer string paths in patches                 |     ✅    |       ❌       |
+| Behavior                       | Mutative 2.1.0                               | Immer 11.2.26                                                    |
+| :----------------------------- | :------------------------------------------- | :--------------------------------------------------------------- |
+| Auto-freeze by default         | Off                                          | On                                                               |
+| Configuration                  | Per call or `makeCreator()`                  | Module defaults or an `Immer` instance                           |
+| Maps and Sets                  | Built in                                     | `enableMapSet()`                                                 |
+| Array optimizations            | Automatic for common operations              | `enableArrayMethods()` plugin                                    |
+| Class instances                | Choose with `mark`                           | Mark with `[immerable]`                                          |
+| Shallow copies                 | Custom copy function via `mark`              | `setUseStrictShallowCopy()` controls which properties are copied |
+| Reads of non-draftable objects | `strict` can reject reads outside `unsafe()` | Returns the object                                               |
+| Async recipes                  | Draft remains usable across `await`          | Synchronous drafts only                                          |
+| Updated Map and Set subclasses | Keep their class                             | Become plain Maps and Sets                                       |
+| ES2025 Set methods on drafts   | Supported                                    | Supported                                                        |
+| Plain objects used as Map keys | Frozen with auto-freeze                      | Left unfrozen                                                    |
+| Patch generation               | `enablePatches: true` per call               | `enablePatches()` plugin                                         |
+| Patch paths                    | Arrays or JSON Pointer strings               | Arrays                                                           |
 
 ## APIs [#apis]
 
@@ -2105,25 +2173,25 @@ Mutative and Immer work the same way: a recipe changes a draft, and the library 
 | `setAutoFreeze()`                                                 | The `enableAutoFreeze` option of each call                                                        |
 | `new Immer(config)`                                               | `makeCreator(options)`, which returns a `create()` with these options                             |
 | `enableMapSet()`, `enablePatches()`                               | Not needed                                                                                        |
-| `enableArrayMethods()`                                            | Not needed; array methods run natively                                                            |
+| `enableArrayMethods()`                                            | Built-in optimizations for common array operations                                                |
 | `setUseStrictShallowCopy()`, `setUseStrictIteration()`            | No settings; see [Marking](#defaults-and-configuration)                                           |
 | No counterpart                                                    | `unsafe()`, for reads in strict mode                                                              |
 
 ## Defaults and configuration [#defaults-and-configuration]
 
-* **Auto-freeze.** Mutative leaves results unfrozen unless `enableAutoFreeze` is set, while Immer freezes them by default. With freezing on, both freeze the whole result deeply, unchanged parts included, and freeze Map and Set instances so that their mutators throw. Mutative also freezes the objects that a Map uses as keys, which Immer leaves unfrozen.
-* **Options per call.** Each `create()` and `apply()` call takes its own options, and `makeCreator()` sets defaults, where Immer's `setAutoFreeze()` and its plugins change the module for every caller. Maps, Sets and patches work without the `enableMapSet()` and `enablePatches()` calls that Immer requires and throws without.
+* **Auto-freeze.** Immer enables it by default. Mutative opts in with `enableAutoFreeze: true`. For example, Mutative also freezes plain object keys in a Map, while Immer leaves those keys unfrozen. See [what gets frozen](/docs/advanced-guides/auto-freeze#what-is-frozen) for the limits of this option.
+* **Options per call.** Mutative takes options on each `create()` or `apply()` call. Use `makeCreator()` for shared defaults. Immer offers module settings such as `setAutoFreeze()` and separate instances via `new Immer(config)`. Its Map and Set support and patch generation require the `enableMapSet()` and `enablePatches()` plugins respectively.
 * **Marking.** A `mark` function decides how values are drafted: it can make class instances draftable without changing their class, where Immer requires an `[immerable]` property on it, keep values mutable so that the recipe changes them in place, or return a function that copies a value. Mutative copies a class instance that a mark makes draftable with all its own properties, non-enumerable ones included, as Immer does with `setUseStrictShallowCopy('class_only')`, but assigns those that are enumerable, writable and configurable, as Immer's default copy does, so an own property that shadows a setter of the class runs it; see [Copying marked instances](/docs/advanced-guides/mark#copying-marked-instances). Both copy only the enumerable properties of plain objects and read their getters as values. See [mark](/docs/advanced-guides/mark).
 * **Strict mode.** With `strict: true`, reading a value that the recipe could change without a draft, such as a class instance that is not marked, throws unless the read happens inside `unsafe()`. Immer has no such mode. See [strict mode](/docs/advanced-guides/strict-mode).
 
 ## Drafts [#drafts]
 
 * **Map and Set subclasses** keep their class and its methods, in drafts and in the next state. Immer's next state holds plain Maps and Sets instead.
-* **ES2025 Set methods**, such as `union()` and `isSubsetOf()`, work on Set drafts and compare objects as iterating the draft returns them; see the [FAQ](/docs/extra-topics/faq#do-the-set-methods-such-as-union-and-issubsetof-work-on-set-drafts). On Immer's Set drafts they do not see the draft's items: `union()` of a draft of `new Set([1, 2])` with `new Set([3])` returns `Set {3}`.
+* **ES2025 Set methods** work on Set drafts in both libraries. Mutative compares the objects [returned by iteration](/docs/extra-topics/faq#do-the-set-methods-such-as-union-and-issubsetof-work-on-set-drafts). Immer 11.2.26 maps drafts to their originals before comparing them.
 * **Async recipes** make `create()` return a Promise of the result, and the draft stays usable until the Promise settles; see [create()](/docs/api-reference/create). Immer 11 throws, because the returned Promise counts as a new value while the recipe changed the draft.
 * **A draft passed to a nested `create()`** is copied, where Immer's `produce()` drafts the draft itself; see [create() on a draft](/docs/api-reference/create#create-on-a-draft).
 * **Returned values.** Both replace the state with a value that the recipe returns, and both throw when the recipe also changed the draft. `rawReturn()` returns `undefined`, as Immer's `nothing` does, and also returns a value without searching it for drafts; see [rawReturn()](/docs/api-reference/rawreturn).
-* **Array methods.** `shift()`, `unshift()`, `splice()` and `reverse()` move the elements of a plain array on its copy, and `indexOf()`, `lastIndexOf()` and `includes()` search it natively, under the contract that the [FAQ](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts) describes. Immer runs them through the proxy unless its opt-in `enableArrayMethods()` plugin is enabled, which in Immer 11.1.18 can return raw base objects and emit patches that fail to replay; see the [audit](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md).
+* **Array methods.** `shift()`, `unshift()`, `splice()` and `reverse()` can move elements on a copy of a dense, plain array, and `indexOf()`, `lastIndexOf()` and `includes()` search it natively, under the contract that the [FAQ](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts) describes. Immer runs them through the proxy unless its opt-in `enableArrayMethods()` plugin is enabled. The plugin passes base elements to optimized callbacks and still uses the proxy for `splice`.
 * **Alike in both.** Each path to a shared object gets its own draft; see [shared references](/docs/extra-topics/shared-references). A class instance that is neither marked nor `[immerable]` is not drafted, so a recipe that changes it changes the base state. `current()` and `original()` throw for values that are not drafts. An iteration over a Map draft that starts before the recipe changes the Map walks the base Map, in both libraries; see the [FAQ](/docs/extra-topics/faq#can-a-recipe-change-a-map-draft-while-iterating-over-it).
 
 ## Patches [#patches]
@@ -2133,29 +2201,39 @@ Both libraries emit the same patches for most changes: the same operations, path
 * **Arrays that get shorter.** By default, Mutative records a shorter array with a `replace` patch of its `length`, as in the patches of `pop()` and `list.length = 0` and in the inverse patches of `push()` and of a `splice()` that inserts, while Immer removes each index with a `remove` patch. With `enablePatches: { arrayLengthAssignment: false }`, Mutative emits the same `remove` patches as Immer.
 * **Changed items of a Set.** When a recipe changes objects in a Set without adding or removing items, Mutative emits a `replace` patch under the position of each changed item, while Immer removes the old object and adds the new one. Once the recipe adds or removes items, both carry the changed items by value.
 * **String paths.** With `enablePatches: { pathAsArray: false }`, Mutative emits paths as JSON Pointer strings, as JSON Patch requires, while Immer's paths are always arrays. A string path cannot name a Map key that is not a string, or a symbol key.
+* **Map entries keyed by objects.** Immer 11.2.26 includes the object key in a nested patch path. Its `applyPatches()` converts the key to a string during replay and throws `path doesn't resolve`. Mutative's `apply()` preserves key identity and replays these patches in both directions.
 * **Applying patches.** `apply()` takes the `enableAutoFreeze`, `strict` and `mark` options, or `mutable: true` to change the state in place and return `undefined`.
 * **Alike in both.** `apply()` and `applyPatches()` change a draft in place, copy patch values before applying them, accept `-` as the index that appends to an array, and reject `move`, `copy` and `test` operations and paths through `__proto__` or `constructor`. As they copy patch values, an object that patches add to a Set is a copy, which the inverse patches cannot remove, so an undo after a redo leaves it in the Set in both libraries, and both append the elements that patches add, so such a Set can hold its elements in another order; see [Sets of objects](/docs/advanced-guides/patches#sets-of-objects).
 
-## Immer behaviors that Mutative handles [#immer-behaviors-that-mutative-handles]
+## Regression tests and current differences [#immer-behaviors-that-mutative-handles]
 
-Mutative passes the test suite of Immer, adapted to its API. The [non-support tests](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) pin cases that Immer 11.1.18 gets wrong and Mutative does not, such as a draft that escapes into the next state and Map keys that stay mutable after freezing. The [array methods audit](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) reproduces patch ordering, base mutation and draft finalization failures of Immer's `enableArrayMethods()` plugin, with [reproduction tests](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.test.ts) that include plugin-disabled controls and run the same recipes against Mutative.
+The [compatibility tests](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) record current differences such as patch replay for object-keyed Maps. We also retain tests for resolved issues. For example, Immer 11.2.26 passes the [array regression tests](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) for editing and reinserting removed objects and reordering nested drafts, with its plugin on and off. The [correctness guide](/docs/getting-started/correctness) explains how we compare Mutative with an independent reference and where draft behavior has limits.
 
 ## Mutative vs Immer Performance [#mutative-vs-immer-performance]
 
-With matched settings, both freezing or both not and both generating patches or both not, Mutative was faster than Immer 11.1.18 in 595 of 614 measured cases, 3.6x on geometric mean. With each library's defaults, Mutative without auto-freeze and Immer with it, Mutative was faster in 154 of 157 cases, 6.6x on geometric mean. Immer was faster only with auto-freeze: when updating class instances with many fields, and in two 100-row array updates whose runs overlapped those of Mutative.
+Across all 103 workloads with Immer’s array-method plugin off, the geometric mean of Immer time divided by Mutative time was **3.48x** with each library’s defaults and **2.94x** with matched settings. By default, only Immer auto-freezes and neither generates patches.
 
-With patches on and auto-freeze off, Mutative was faster in 148 of 150 cases and never slower, and faster in every array case: 4.4x Immer and 13x Mutative 1.3.0 on geometric mean. The comparisons run Immer without its `enableArrayMethods()` plugin. In Immer 11.1.18 the plugin returns raw base objects from `shift`, `pop` and `splice`, so editing them changes the previous state, and its patches can fail to replay; the audit above reproduces these failures.
+| Settings                        | Mutative faster | Within 5% | Immer faster | Median ratio |
+| ------------------------------- | --------------: | --------: | -----------: | -----------: |
+| Each library’s defaults         |             131 |        18 |           16 |        1.66x |
+| Matched auto-freeze and patches |             450 |       109 |           89 |        1.35x |
 
-Immer 11.0.0 ported the finalization callbacks of Mutative, which replace a recursive traversal of the draft tree, in [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183). Immer 11.1.18, which these measurements use, includes them.
+The suite yielded 165 comparable cases with the defaults and 648 with matched settings. Each case pairs the same workload and size for both libraries. [Performance](/docs/getting-started/performance) also shows a subset of 83 workloads that omits sorting, recipes using `find` or `findIndex`, and whole-state replacements.
 
-See [Performance](/docs/getting-started/performance) for selected results, and the [performance summary](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) for the complete results, the method, and their limits.
+The [separate plugin benchmark](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) only reads callback arguments. With Immer's optional `enableArrayMethods()` plugin, Immer was faster in 141 of 328 cases. The geometric mean of the Immer/Mutative time ratios was 1.46x. Sorting 100 nested rows with auto-freeze and patches off took 6.43 µs in Immer and 95.0 µs in Mutative.
+
+Immer 11.0.0 ported the finalization callbacks of Mutative, which replace a recursive traversal of the draft tree, in [immerjs/immer#1183](https://github.com/immerjs/immer/pull/1183). Immer 11.2.26, which these measurements use, includes them.
+
+The [full report](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) includes all workloads, slower cases and the commands to reproduce the measurements.
 
 
 # Contributing (/docs/extra-topics/contributing)
 
 Set up the repository, run its checks, and contribute code, benchmarks and docs.
 
-Mutative's goal is efficient immutable updates. The focus is on performance and on APIs that make development easier, and pull requests that help with either are welcome. For a larger change, open an [issue](https://github.com/unadlib/mutative/issues) or a [discussion](https://github.com/unadlib/mutative/discussions) first.
+**Never trade correctness for performance.** Contributions that fix a bug, clarify a behavior or make everyday updates faster are welcome. For a larger change, open an [issue](https://github.com/unadlib/mutative/issues) or a [discussion](https://github.com/unadlib/mutative/discussions) first.
+
+For an optimization, include a regression test that checks the original data, the result and any references that should stay shared. If patches are involved, verify replay in both directions. See [Correctness before timing](https://github.com/unadlib/mutative/blob/main/BUILDING.md#correctness-before-timing) for examples and commands.
 
 ### Development Workflow [#development-workflow]
 
@@ -2266,11 +2344,11 @@ For other questions, start a thread in [GitHub Discussions](https://github.com/u
 
 ### Why does Mutative have such good performance? [#why-does-mutative-have-such-good-performance]
 
-Mutative copies each object at most once per update, however many changes a recipe makes, drafts only the values that a recipe reads, finalizes only the drafts that changed, and moves array elements natively on its copies instead of through the draft's proxy. It also leaves the next state unfrozen by default. See [Performance](/docs/getting-started/performance) for the measurements.
+Mutative creates drafts on demand and reuses a single copy for repeated writes to a draft. Operations such as `shift()` and `reverse()` can move elements directly on a copy of a dense array. These optimizations are on by default. [Correctness](/docs/getting-started/correctness) shows how we check the results. [Performance](/docs/getting-started/performance) compares both default and matched settings.
 
 ### I'm already using Immer, can I migrate smoothly to Mutative? [#im-already-using-immer-can-i-migrate-smoothly-to-mutative]
 
-Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) lists the APIs that replace Immer's and every behavior that differs.
+Most recipes need few changes. Start with the [migration checklist](/docs/advanced-guides/migration#checklist). Compare the [defaults and patch formats](/docs/extra-topics/comparison-with-immer) if your code relies on freezing, undo or redo.
 
 Mutative, like Immer, needs `Proxy`. On Android, React Native supports it since version 0.59 with JavaScriptCore and since version 0.64 with [Hermes](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support).
 
@@ -2280,13 +2358,19 @@ Yes. A [producer](/docs/advanced-guides/currying) with an action argument is a r
 
 ### Which array methods run natively on drafts? [#which-array-methods-run-natively-on-drafts]
 
-`shift`, `unshift`, `splice` and `reverse` move elements directly on the copy of a plain array without holes, including `undefined` elements; `indexOf`, `lastIndexOf` and `includes` search the current array natively; `sort` and `join` run natively on arrays of primitives. Removed elements are returned as drafts, patches replay in both directions, and a call that changes nothing keeps the state. Sparse arrays, array subclasses, an own `constructor` or `Symbol.isConcatSpreadable`, arrays under a custom `mark`, every method with a callback, `at`, `slice`, `fill` and `copyWithin` use the proxy path. An argument that can run user code, such as an object passed as `fromIndex` or as a `splice` index, is converted on the proxy path, so a conversion that changes the array is observed as the native methods observe it. The fast paths are made for data arrays: an accessor property defined on an array index is read as a data value, and the number and order of such getter calls, their re-entrant effects on the draft, and the identity of objects they return are not guaranteed to match element-by-element execution through the proxy. With auto-freeze, Mutative may also read such a getter twice when it copies a frozen, sealed or non-extensible array.
+For a plain array with no holes, `shift`, `unshift`, `splice` and `reverse` can move elements directly on a copy. An explicit `undefined` counts as an element. Removing a draftable object from the base array still returns a draft. [Newly inserted objects and non-draftable values](/docs/getting-started/correctness#which-values-become-drafts) can keep their original references.
 
-Optimized searches give the same results as the proxy path, comparing elements as a read returns them. Drafts, values assigned in the recipe, non-draftable objects and primitives are found. An object of the base state is drafted when it is read, so it is never found, whether or not it was read before, unless the recipe assigned or inserted it and it is not at its original index; use [`original()`](/docs/api-reference/original) to search the base state, for example `original(draft.list).indexOf(item)`. The search never reads a property of the value it is given.
+`indexOf`, `lastIndexOf` and `includes` can search the current array natively. Arrays of primitives also support native `join` and, when dense, `sort` with or without a comparator. Methods such as `find`, `filter` and `map` visit elements through the draft. So do `at`, `slice`, `fill` and `copyWithin`.
+
+Mutative uses the proxy for moves on sparse arrays, for array subclasses, for arrays with an own `constructor` or `Symbol.isConcatSpreadable`, and when a custom `mark` is present. If converting an argument such as `fromIndex` or a `splice` index can run user code, the proxy handles that conversion so the operation observes any changes to the array.
+
+The optimizations target data arrays. A getter on an array index may run a different number of times or in a different order, affecting its side effects and the identity of objects it returns. With auto-freeze, Mutative may read a getter twice when copying a frozen, sealed or non-extensible array.
+
+Optimized searches give the same results as the proxy path, comparing elements as a read returns them. Drafts, values assigned in the recipe, non-draftable objects and primitives are found. A draftable object of the base state is drafted when it is read, so its original reference is never found, whether or not it was read before, unless the recipe assigned or inserted it and it is not at its original index; use [`original()`](/docs/api-reference/original) to search the base state, for example `original(draft.list).indexOf(item)`. The search never reads a property of the value it is given.
 
 In strict mode, outside [`unsafe()`](/docs/api-reference/unsafe), optimized calls on an array that may hold objects take the proxy path unchanged, so reading a non-draftable element fails exactly as it always did; arrays of primitives, recognized with `typeof` alone, keep the native paths. Elements are moved and compared without being inspected, while the proxy path inspects each element it reads. An element that is itself a Proxy may therefore see fewer calls to its internal methods on the native paths, never more and never at other times; a revoked Proxy element that a search passes over, for example, does not throw there.
 
-Draftable base elements removed or moved by these methods are drafted before they are exposed. Methods with callbacks, such as `forEach`, `map`, `filter` and `find`, go through the draft so that their callbacks see every change and can modify elements; use [`current()`](/docs/api-reference/current) for read-only scans of large arrays.
+Callbacks in `forEach`, `map`, `filter` and `find` can edit drafted elements. Use [`current()`](/docs/api-reference/current) for read-only scans of large arrays.
 
 ### Can a recipe change a Map draft while iterating over it? [#can-a-recipe-change-a-map-draft-while-iterating-over-it]
 
@@ -2330,7 +2414,7 @@ These libraries use Mutative for the immutable updates of other tools. Install e
 
 ## React [#react]
 
-* [use-mutative](https://github.com/mutativejs/use-mutative) - A 2-6x faster alternative to useState with spread operation, with `useMutative()` and `useMutativeReducer()`; see [Using Mutative with React](/docs/getting-started/mutative-with-react).
+* [use-mutative](https://github.com/mutativejs/use-mutative) - Update React state with `useMutative()` and `useMutativeReducer()`. See [Using Mutative with React](/docs/getting-started/mutative-with-react).
 * [use-travel](https://github.com/mutativejs/use-travel) - A React hook for state time travel with undo, redo, reset and archive functionalities.
 * [reactant](https://github.com/unadlib/reactant) - A framework for building React applications, with Mutative for immutable updates.
 
@@ -2452,7 +2536,7 @@ binder.get(); // { count: 1, items: ['apple', 'banana'] }
 
 ## Other libraries [#other-libraries]
 
-* [mutative-compat](https://github.com/exuanbo/mutative-compat) - Mutative wrapper with full Immer API compatibility.
+* [mutative-compat](https://github.com/exuanbo/mutative-compat) - An Immer-style API for [migrating to Mutative](/docs/advanced-guides/migration).
 * [mutability](https://github.com/mutativejs/mutability) - A JavaScript library for transactional mutable updates, which changes the state in place and returns patches.
 * [usm](https://github.com/reactant/usm) - A concise and flexible state model for Redux, MobX, Vuex, Pinia and more.
 * [coaction](https://github.com/coactionjs/coaction) - An immutable reactive state runtime for TypeScript.
@@ -2573,7 +2657,7 @@ Mutative is based on `Proxy`. A recipe changes a draft of the state, Mutative re
 
 <img alt="Mutative workflow" src="__img0" />
 
-* The current state is the base state, which never changes.
+* The current state is the base state. Write through a draft to preserve the original data. [Values outside the draft](/docs/getting-started/correctness#where-behavior-differs) need separate care.
 * The draft is where the recipe makes its changes. Mutative creates a draft of each object that the recipe reads, shown with dotted lines, and copies the objects that it changes, shown in red.
 * The next state holds the copies of the changed objects and shares all the others with the base state.
 
@@ -2638,6 +2722,109 @@ With the `enablePatches` option, `create()` also returns patches, which describe
 A state can mix data that should be drafted with data that should not, such as class instances, caches or values from other libraries. The `mark` option decides, value by value, whether Mutative drafts a value, leaves it mutable, or copies it with a function of your own, without marking the objects themselves. See [Marking data structure](/docs/advanced-guides/mark).
 
 
+# Correctness (/docs/getting-started/correctness)
+
+Check that an update preserves the original state, shares unchanged objects, and replays in both directions.
+
+**Correctness first. Fast by default.** An optimization should preserve the documented behavior of a draft. You can check that behavior with the same assertions you use for a hand-written reducer.
+
+## Move an item, then edit it [#move-an-item-then-edit-it]
+
+Take the first task off a queue, mark it done, and move it to the end. The important detail is what `shift()` returns. If it handed you the original object, marking it done would also change the previous state.
+
+```ts
+import { apply, create, isDraft } from 'mutative';
+
+const base = [
+  { id: 'A', done: false },
+  { id: 'B', done: false },
+];
+
+const [next, patches, inverse] = create(
+  base,
+  (draft) => {
+    const task = draft.shift()!;
+    expect(isDraft(task)).toBe(true);
+    task.done = true;
+    draft.push(task);
+  },
+  { enablePatches: true }
+);
+
+expect(base[0].done).toBe(false);
+expect(next).toEqual([
+  { id: 'B', done: false },
+  { id: 'A', done: true },
+]);
+expect(next[0]).toBe(base[1]);
+expect(next[1]).not.toBe(base[0]);
+expect(apply(base, patches)).toEqual(next);
+expect(apply(next, inverse)).toEqual(base);
+```
+
+Here `toBe` checks object identity. Task B moved without changing, so it keeps its reference. Task A changed, so the result contains a copy. The replay checks use `toEqual` because undo restores the data and can create new references.
+
+By default, `create(base, recipe)` returns just the next state. Enable [patches](/docs/advanced-guides/patches) to get the three values shown here. [Auto-freeze](/docs/advanced-guides/auto-freeze) is a separate, optional way to catch later writes to the result.
+
+## Which values become drafts? [#which-values-become-drafts]
+
+With the default settings, removing a plain object from the original array gives you a draft. A date keeps its identity and a number stays a number. An object you insert during the recipe also keeps its original reference, so editing it would change the external object.
+
+```ts
+import { create, isDraft } from 'mutative';
+
+const date = new Date(0);
+const external = { id: 'B' };
+const base = [{ id: 'A' }, date, 7];
+
+create(base, (draft) => {
+  expect(isDraft(draft.shift())).toBe(true);
+  expect(draft.shift()).toBe(date);
+  expect(draft.shift()).toBe(7);
+
+  draft.push(external);
+  expect(draft.shift()).toBe(external);
+});
+```
+
+For an object that comes from outside the state, make the changes before inserting it or insert your own copy. See [Drafts](/docs/getting-started/concepts#drafts).
+
+## How we check optimizations [#how-we-check-optimizations]
+
+Mutative moves elements directly on a copy of a dense, plain array. It uses the proxy for operations such as `find()` with a callback, where your code may read or change a draft. Both paths run without installing a plugin.
+
+The [array sequence tests](https://github.com/unadlib/mutative/blob/main/test/array-methods-sequences.test.ts) start with three items and try all **4,913 sequences** of three operations drawn from [17 operations](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods-cases.ts), including repeats. For each sequence the tests run ordinary JavaScript on an independent copy to get the expected data.
+
+* Run the same sequence with native optimizations and with the proxy path, starting with frozen and unfrozen inputs, with auto-freeze on and off.
+* Check the original state and compare the result with the reference, both with and without patch generation.
+* Apply the forward patches to the original and the inverse patches to the result.
+
+This covers the specified operations and starting data. [Additional tests](https://github.com/unadlib/mutative/blob/main/test/array-methods-parity.test.ts) compare return values and errors. The [benchmark suite](/docs/getting-started/performance#benchmark-suite) checks results against hand-written reducers before timing them.
+
+## Regression cases [#regression-cases]
+
+A bug report can become a test for both libraries. For example, the [array regression suite](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) covers editing removed items and reordering arrays that contain nested drafts. Immer 11.2.26 passes these cases with its array-method plugin both on and off. We keep the tests to catch regressions. See [Comparison with Immer](/docs/extra-topics/comparison-with-immer) for differences that still matter when migrating.
+
+## Where behavior differs [#where-behavior-differs]
+
+* **Values outside the draft.** Newly assigned objects and values such as dates can still be shared with your code. Replace them or use a [mark](/docs/advanced-guides/mark) for supported classes. [Strict mode](/docs/advanced-guides/strict-mode) helps catch reads of non-draftable objects.
+* **Shared references.** Two paths to the same object get independent drafts. [Assign the updated reference explicitly](/docs/extra-topics/shared-references) if both paths must follow the change.
+* **Arrays and Maps.** Indexed getters on arrays can run a different number of times on the [optimized path](/docs/extra-topics/faq#which-array-methods-run-natively-on-drafts). A [Map iteration](/docs/extra-topics/faq#can-a-recipe-change-a-map-draft-while-iterating-over-it) that starts on the base Map can still visit a deleted key and skip a newly added one.
+* **Sets of objects.** Replaying an addition can create a new object that an inverse removal cannot match by identity. See [Sets of objects](/docs/advanced-guides/patches#sets-of-objects) before designing undo and redo.
+
+## Run the checks [#run-the-checks]
+
+From a checkout of [the repository](https://github.com/unadlib/mutative), run the array checks and the examples in the documentation.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test test/array-methods-sequences.test.ts test/array-methods-parity.test.ts
+pnpm test test/immer-array-methods.test.ts test/immer-non-support.test.ts test/docs.test.ts
+```
+
+To check the data produced by the performance workloads without measuring speed, run `pnpm benchmark:immer:check`.
+
+
 # Getting Started (/docs/getting-started)
 
 5 minutes to learn the most important Mutative concepts.
@@ -2646,6 +2833,7 @@ A state can mix data that should be drafted with data that should not, such as c
 - [Usages](/docs/getting-started/usages)
 - [Concepts](/docs/getting-started/concepts)
 - [Using Mutative with React](/docs/getting-started/mutative-with-react)
+- [Correctness](/docs/getting-started/correctness)
 - [Performance](/docs/getting-started/performance)
 
 
@@ -2673,7 +2861,7 @@ yarn add mutative
 bun add mutative
 ```
 
-Mutative has no dependencies. A production bundle of `create` alone is about 8.3 kB after Brotli compression, and one of `create`, `apply`, `current` and `original` about 8.9 kB, including patches, `Map` and `Set` support and native array methods, which need no plugins.
+Mutative has no dependencies. After Brotli compression, a production browser bundle built with esbuild is about 8.8 kB for `create` alone and 9.8 kB for `create`, `apply`, `current` and `original` together. Both bundles include patches, `Map` and `Set` support and native array methods without plugins.
 
 ```ts
 import { create } from 'mutative';
@@ -2929,91 +3117,112 @@ State libraries such as Zustand, Jotai and XState have Mutative integrations as 
 
 # Performance (/docs/getting-started/performance)
 
-Benchmark results against Immer and hand-written reducers across 97 workloads, and how to run the benchmarks.
+Compare all 103 workloads or a subset of 83, inspect individual timings, and reproduce the measurements.
 
-Mutative is about 3.6x faster than Immer with matched settings and 6.6x faster with each library's defaults, across 97 benchmarked workloads. A hand-written reducer that copies only what it changes is faster still in most of them.
+Across all 103 workloads, the geometric mean of Immer 11.2.26 time divided by Mutative 2.1.0 time was **3.48x** with each library’s defaults and **2.94x** with matched settings. The median ratios were 1.66x and 1.35x. Large array moves account for some of the biggest differences.
 
 ## Benchmark suite [#benchmark-suite]
 
-The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) times 101 workloads: Immer's own performance tests, array methods, sparse arrays, reads, Map and Set values, object records, class instances, a deep path, patch application, returned values, and searches. Its last full run measured 97 of them, and a focused run the two that return fresh data; the two sparse-array workloads came later. It compares Mutative with Immer 11.1.18 and with reducers written by hand, after checking every result against those reducers. The [performance summary](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) has the complete results, the method, and their limits.
+The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) checks every timed case against a hand-written reducer before timing it. For updates with patches, it also checks forward and inverse replay. See [Correctness](/docs/getting-started/correctness) for an example you can run.
+
+A case combines a workload, input size and settings. Only cases with comparable results count. For example, the [two sparse array scenarios](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#scope-and-method) have no Immer comparison with auto-freeze or patch generation on.
 
 ## Mutative vs Immer [#mutative-vs-immer]
 
-> Mutative passed all of Immer's test cases.
-
-With matched settings, both freezing or both not and both generating patches or both not, Mutative was faster than Immer in 595 of 614 measured cases, 3.6x on geometric mean. With each library's defaults, Mutative without auto-freeze and Immer with it, Mutative was faster in 154 of 157 cases, 6.6x on geometric mean. The other 3 return a state that Immer froze earlier: Immer skips frozen values when it searches a returned state for drafts, while Mutative, which does not freeze by default, searches it unless the recipe wraps it in [`rawReturn()`](/docs/api-reference/rawreturn#performance-compared-with-immer), which took 0.26 µs.
+We measured production builds of Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) and Immer 11.2.26 with `enableArrayMethods()` off. By default, only Immer auto-freezes and both libraries leave patches off. Matched cases use the same auto-freeze and patch settings. Freeze-on runs use pre-frozen inputs and prepared payloads.
 
 <PerformanceOverview />
 
-Times are microseconds per update, medians of three runs on an Apple M1 Max with Node.js 24.16.0, each library in a process of its own; lower is better. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze; the second Immer column shows Immer's default.
+Across all workloads, Mutative was faster in 131 of 165 default cases, within 5% in 18 and slower in 16. With matched settings, Mutative was faster in 450 of 648 cases, within 5% in 109 and slower in 89.
 
-| Workload                            |   Rows | Mutative |  Immer | Immer, auto-freeze | Hand-written |
-| ----------------------------------- | -----: | -------: | -----: | -----------------: | -----------: |
-| Update one field of a small object  |      — |     0.51 |   0.69 |               0.95 |         0.02 |
-| Update an array item found by ID    |    100 |     1.12 |   1.82 |               25.0 |         0.38 |
-| 200 RTK Query-style updates         |      — |    1,001 |  1,133 |              4,795 |          352 |
-| Read every row by index             | 10,000 |    4,756 |  9,584 |              9,687 |         57.7 |
-| Remove the first row                | 10,000 |     7.04 |  7,408 |              8,137 |         1.40 |
-| Update every row                    | 10,000 |    6,462 | 12,570 |             15,607 |          211 |
-| Update one of 10,000 records        | 10,000 |    1,200 |  2,094 |              3,131 |        2,088 |
-| Insert into a 1,000-property object |      — |     50.3 |    149 |                229 |          126 |
-| Update a Map value                  | 10,000 |      518 |    526 |                733 |          519 |
-| Add a number to a Set               | 10,000 |     29.5 |    904 |                975 |         61.2 |
-| Update a class instance             | 10,000 |     2.92 |   3.44 |                668 |         1.42 |
-| Update a value ten levels deep      |      — |     3.50 |   4.41 |               7.84 |         0.76 |
-| Apply patches to 10% of rows        | 10,000 |      734 |  1,166 |              2,095 |            — |
-| Search `current()` after `shift()`  | 10,000 |      257 | 11,255 |             11,846 |         64.8 |
-| Return draft.filter()               | 10,000 |    2,658 |  4,251 |              4,736 |         77.7 |
-| Return a new state                  | 10,000 |    2,604 |  5,718 |               0.79 |         0.02 |
-| Return it with rawReturn()          | 10,000 |     0.26 |  5,703 |               0.79 |         0.02 |
+The [83 selected workloads](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads) omit sorting, recipes using `find` or `findIndex`, and whole-state replacements. For this subset the geometric mean ratios were **4.78x** with defaults and **3.3x** with matched settings. The [full results](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results) include the omitted cases.
 
-Each library ran each workload in a process of its own. With all of them in one process every library ran slower, and not by the same amount: Mutative took 1.1 times as long on geometric mean, Immer 1.2 times, and the hand-written reducers 1.7 times. The search removes the first row with `shift()`, then finds the last row in a snapshot of the array and updates it. Immer has no `rawReturn()` and returns the same plain value in the last two rows; with auto-freeze, Mutative skips a returned state that is already frozen, as Immer does, taking 0.53 µs. Immer was faster in 6 of the 614 matched cases, all with auto-freeze: four updates of class instances with 100 to 10,000 fields, and two array updates at 100 rows whose runs overlapped those of Mutative.
+### Where Immer was faster [#where-immer-was-faster]
+
+Across 44 matched read cases, 27 were within 5% and Immer was faster in 17. At 10,000 rows, Immer returned a pre-frozen replacement in 0.35 µs under its defaults. Mutative searched an unfrozen replacement for drafts in 1.55 ms. For values known to contain no drafts, [`rawReturn()`](/docs/api-reference/rawreturn#performance-compared-with-immer) skipped that search and took 0.19 µs.
+
+### Individual workloads [#individual-workloads]
+
+Times below are microseconds per workload, using the median of three independent-process runs on an Apple M1 Max with Node.js 24.16.0. Patches are off. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze. The second Immer column uses its default auto-freeze.
+
+| Workload                            |   Rows | Mutative | Immer | Immer, auto-freeze | Hand-written |
+| ----------------------------------- | -----: | -------: | ----: | -----------------: | -----------: |
+| Update one field of a small object  |      — |     0.47 |  0.56 |               0.82 |         0.02 |
+| 200 RTK Query-style updates         |      — |      997 | 1,045 |              1,274 |          362 |
+| Read every row by index             | 10,000 |    4,940 | 5,055 |              5,166 |         50.4 |
+| Remove the first row                | 10,000 |     7.33 | 6,629 |              6,886 |         1.47 |
+| Update every row                    | 10,000 |    6,767 | 7,939 |             10,995 |          207 |
+| Update one of 10,000 records        | 10,000 |    1,191 | 2,182 |              2,314 |        2,178 |
+| Insert into a 1,000-property object |      — |     52.0 |   156 |                160 |          131 |
+| Update a Map value                  | 10,000 |      542 |   542 |                548 |          540 |
+| Add a number to a Set               | 10,000 |     35.5 |   928 |                993 |         68.2 |
+| Update a class instance             | 10,000 |     3.02 |  2.87 |               3.42 |         1.50 |
+| Update a value ten levels deep      |      — |     2.65 |  4.00 |               5.35 |         0.76 |
+| Apply patches to 10% of rows        | 10,000 |      757 |   991 |              1,249 |            — |
+| Assign a prepared array             | 10,000 |     0.31 |  0.35 |               0.55 |         0.02 |
+| Build and assign a fresh array      | 10,000 |      220 |   219 |              2,278 |          189 |
+| Return `draft.filter()`             | 10,000 |    2,898 | 2,392 |              2,544 |         79.9 |
 
 ## Large arrays [#large-arrays]
 
-At 1,000 and 10,000 rows the gap grows. Against Immer without its array-method plugin, Mutative was faster in 222 of 232 cases at these sizes, 4.7x on geometric mean, and faster in every case that moves elements:
+Across the selected workloads at 1,000 and 10,000 rows, Mutative was faster in 151 of 200 cases, within 5% in 30 and slower in 19. The geometric mean of Immer time divided by Mutative time was 4.45x.
 
 <ArrayScalingChart />
 
-| Auto-freeze | Patches | All workloads, 1,000 rows | All workloads, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
-| ----------- | ------- | ------------------------: | -------------------------: | ----------------: | -----------------: |
-| off         | off     |                      8.7x |                      10.8x |              209x |               430x |
-| off         | on      |                      4.1x |                       4.5x |              7.1x |               7.3x |
-| on          | off     |                      3.9x |                       4.2x |               32x |                39x |
-| on          | on      |                      2.7x |                       2.8x |              6.6x |               6.8x |
+| Auto-freeze | Patches | Selected, 1,000 rows | Selected, 10,000 rows | Moves, 1,000 rows | Moves, 10,000 rows |
+| ----------- | ------- | -------------------: | --------------------: | ----------------: | -----------------: |
+| off         | off     |                 5.4x |                  6.1x |              173x |               360x |
+| off         | on      |                 3.1x |                  3.0x |             15.7x |              18.9x |
+| on          | off     |                 6.1x |                  6.9x |              232x |               600x |
+| on          | on      |                 3.4x |                  3.1x |             16.8x |              19.7x |
 
-Each value is the geometric mean of Immer's time over Mutative's; moves are `shift`, `unshift`, `splice` insertion, and `reverse`. Mutative moves elements natively on its copy, while Immer moves each one through its draft proxy: removing the first of 10,000 rows took 7.04 µs against 7,408 µs, 1,052x. With patches, both libraries emit one patch per moved index, which bounds the gain to 5-9x. The [performance summary](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) breaks these results down by scenario.
+The table also breaks out `shift`, `unshift`, `splice` insertion, and `reverse`. Mutative moves elements natively on a copy. With the plugin off, Immer moves elements through its draft proxy. Removing the first of 10,000 rows took 7.33 µs in Mutative and 6,629 µs in Immer with freezing and patches off. With auto-freeze on, the same operation took 2.83 µs and 6,886 µs. See the [scenario breakdown](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#large-arrays).
 
 ## With patches [#with-patches]
 
-With patches on and auto-freeze off, Mutative was faster than Immer in 148 of 150 cases and within 5% in the other 2, 3.3x on geometric mean, and faster than Mutative 1.3.0 in 131 and within 5% in the rest, 4.6x. In every array case measured it was faster than both: 4.4x Immer and 13x Mutative 1.3.0 on geometric mean. Patches cost little when an update changes a few paths: pushing a row and inserting a property at 10,000 rows took 63.2 µs with patches against 63.8 µs without. Moving elements emits one patch per moved index in every library, so removing the first of 10,000 rows produces 10,000 forward and 10,000 inverse patches.
+With patches on and auto-freeze off, Mutative was faster in 100 of 126 cases, within 5% in 16 and slower in 10 across the selected workloads. The geometric mean of the time ratios was 2.72x. Pushing a row and inserting a property at 10,000 rows took 60.7 µs with patches and 61.2 µs without. Removing the first row generates 10,000 forward and 10,000 inverse patches.
 
-Times are microseconds per update with patches on and auto-freeze off:
+Times below are microseconds per workload with patches on and auto-freeze off.
 
 <PatchComparisonChart />
 
 | Workload                           |   Rows | Mutative |  Immer | Mutative 1.3.0 |
 | ---------------------------------- | -----: | -------: | -----: | -------------: |
-| Push a row and insert a property   | 10,000 |     63.2 |    360 |            210 |
-| Update an array item found by ID   |    100 |     1.50 |   3.22 |           3.35 |
-| 200 RTK Query-style updates        |      — |    1,140 |  1,470 |          2,116 |
-| Remove the first row with `splice` |    100 |     11.5 |   83.6 |          2,982 |
-| Insert a row in the middle         |    100 |     8.83 |   48.0 |          1,191 |
-| Sort rows                          |    100 |      105 |    129 |          2,466 |
-| Remove the first row with `shift`  | 10,000 |    1,063 |  8,943 |        265,439 |
-| Reverse the rows                   | 10,000 |    1,071 |  9,424 |        280,542 |
-| Update every row                   | 10,000 |    8,555 | 21,767 |         22,549 |
-| Update one of 10,000 records       | 10,000 |    1,184 |  2,104 |          1,181 |
+| Push a row and insert a property   | 10,000 |     60.7 |    173 |            220 |
+| 200 RTK Query-style updates        |      — |    1,119 |  1,316 |          2,179 |
+| Remove the first row with `splice` |    100 |     4.71 |   68.7 |          3,012 |
+| Insert a row in the middle         |    100 |     4.40 |   35.9 |          1,202 |
+| Remove the first row with `shift`  | 10,000 |      382 |  7,723 |        276,615 |
+| Reverse the rows                   | 10,000 |      387 |  8,460 |        276,376 |
+| Update every row                   | 10,000 |    8,860 | 14,160 |         23,072 |
+| Update one of 10,000 records       | 10,000 |    1,185 |  2,188 |          1,234 |
 
-Immer's optional `enableArrayMethods()` plugin also runs array methods on the draft's copy, and with patches it comes within 1.13-1.70x of Mutative when moving elements of 1,000 or 10,000 rows. These comparisons leave it off because in Immer 11.1.18 it breaks guarantees that Immer otherwise keeps: `shift`, `pop` and `splice` return raw base objects, so editing a removed object changes the previous state; reordering can expose original objects the same way and leave revoked drafts in the result; and its forward patches can fail to replay. In [the audit](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md), 123 of 4,913 three-step operation sequences break with the plugin and none without it. The [performance summary](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) reports Immer with the plugin separately.
+## Immer's array-method plugin [#immer-array-methods-plugin]
+
+With Immer's optional `enableArrayMethods()` plugin, Immer was faster in 141 of 328 cases. The geometric mean of the Immer/Mutative time ratios was 1.46x. Sorting 100 nested rows with auto-freeze and patches off took 6.43 µs in Immer and 95.0 µs in Mutative.
+
+The plugin passes base elements to optimized predicates and comparators. The [plugin benchmarks](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#immer-with-enablearraymethods) only read callback arguments. Immer 11.2.26 passes the [regression tests](https://github.com/unadlib/mutative/blob/main/test/immer-array-methods.md) for editing removed objects and reordering nested drafts.
 
 ## Mutative vs hand-written reducers [#mutative-vs-hand-written-reducers]
 
-A hand-written reducer that copies only what it changes is faster than any library that drafts state, and it was faster than Mutative in 129 of the suite's 150 cases. Mutative was faster when copying wide objects, such as records with 1,000 keys or class instances with 100 fields, by 1.5-2.8x, when inserting at the front of 10,000 rows: 16 µs instead of 28 µs, and when adding a number to a Set of 1,000 or 10,000 numbers, which it copies faster than `new Set()` does: 30 µs instead of 61 µs at 10,000.
+A hand-written reducer was faster than Mutative in 136 of 160 cases. Copying cost depends on the data structure. Adding a number to a Set of 10,000 entries took 35.5 µs with Mutative and 68.2 µs with the hand-written reducer. For a single field on a small object, the times were 0.47 µs and 0.02 µs.
 
 Spreads also become slow when code copies the same structure again and again. Mutative copies each object at most once per update, however many changes a recipe makes.
 
 See [Performance tips](/docs/advanced-guides/performance-tips) for recipes that avoid needless drafts, searches, copies, freezing and patches.
+
+## Upgrading from 2.0.2 [#upgrading-from-202]
+
+A [separate comparison with Mutative 2.0.2](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#upgrading-from-202) covered 39 workloads at 1,000 rows. It used the fastest of five runs per case for each version. Across 150 cases, 2.1.0 was faster in 90, within 5% in 45, and slower in 15. The median change in elapsed time was a 12.2% decrease. The Brotli-compressed browser bundle for `create()` grew from 8,293 to 8,801 bytes.
+
+With auto-freeze on, the first update to an externally frozen container can take longer because Mutative checks for accessors and inherited elements. Later updates can reuse those checks. In a separate test, each update incremented a field in the last row of a frozen 10,000-row array. Patches were off. Times are microseconds per update.
+
+| Version | First edit | Same input again | Edit previous result |
+| ------- | ---------: | ---------------: | -------------------: |
+| 2.0.2   |     166.89 |           162.05 |               161.58 |
+| 2.1.0   |     451.69 |             6.27 |                 6.09 |
+
+If your app receives a new frozen input for every update, measure the first edit. If it passes each result into the next update, measure that sequence. See the [2.1.0 release notes](/docs/advanced-guides/migration-v2#mutative-210-release-notes) for behavior changes.
 
 ## Run the benchmarks [#run-the-benchmarks]
 
@@ -3022,10 +3231,10 @@ From a clone of the repository:
 ```sh
 pnpm install --frozen-lockfile
 pnpm benchmark:immer:check
-pnpm benchmark:immer
+pnpm benchmark:immer --isolate --patches both
 ```
 
-The [benchmark guide](https://github.com/unadlib/mutative/blob/main/perf-testing/README.md) describes the workloads, options, memory measurements, and CI regression budgets.
+The [benchmark guide](https://github.com/unadlib/mutative/blob/main/perf-testing/README.md) describes the workloads, options, memory measurements, and CI regression budgets. See [Reproduce](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#reproduce) for all sizes, plugin settings and memory runs.
 
 
 # Usages (/docs/getting-started/usages)
@@ -3132,7 +3341,7 @@ expect(state.todos).toEqual([{ text: 'ship', done: false }]);
 expect(state.todos[0]).toBe(baseState.todos[1]);
 ```
 
-`find()`, `filter()` and other methods with callbacks visit the elements through the draft, so each element they visit becomes a draft. For read-only searches of large arrays, search [`current(draft)`](/docs/api-reference/current#searching-a-large-array) instead.
+`find()` and `filter()` visit elements through the draft. The callback sees drafts of plain objects from the base array. See [which values become drafts](/docs/getting-started/correctness#which-values-become-drafts). For read-only searches of large arrays, search [`current(draft)`](/docs/api-reference/current#searching-a-large-array) instead.
 
 ## Maps and Sets [#maps-and-sets]
 
@@ -3210,9 +3419,13 @@ See [Patches](/docs/advanced-guides/patches) for their format and for undo and r
 
 # Introduction (/docs/intro)
 
-Mutative is a JavaScript library for efficient immutable updates. Change a draft with ordinary JavaScript, and get the next immutable state.
+Write immutable updates with ordinary JavaScript. See what changes, what stays shared, and how Mutative checks its optimizations.
 
-**Mutative** is a JavaScript library for efficient immutable updates. A recipe changes a draft of the state with ordinary JavaScript, and Mutative produces the next state, copying only what the recipe changed. It was about 3.6x faster than Immer with matched settings and 6.6x faster with each library's defaults, across [97 benchmarked workloads](/docs/getting-started/performance).
+**Correctness first. Fast by default.**
+
+Mutative is a JavaScript library for immutable updates. Change a draft with everyday operations such as assignment and `push()`. Mutative tracks your edits and produces a new state that shares unchanged objects with the previous one.
+
+Upgrading from 2.0.2? The [2.1.0 release notes](/docs/advanced-guides/migration-v2#mutative-210-release-notes) cover changes to patch paths, recipe returns and array writes.
 
 ## What is Mutative? [#what-is-mutative]
 
@@ -3257,20 +3470,19 @@ The draft is a proxy of the state: Mutative copies an object the first time the 
 
 ## Features and Benefits [#features-and-benefits]
 
-* **Mutation makes immutable updates** - Immutable updates of objects, arrays, Maps and Sets, written as mutations of a draft.
-* **High performance** - About 6.6x faster than Immer with each library's defaults, and faster than hand-written spreads in measured wide-object and large-array insertion workloads.
-* **Optional freezing state** - No freezing of immutable data by default, and [auto-freeze](/docs/advanced-guides/auto-freeze) when you want it.
-* **Support for JSON Patch** - [Patches](/docs/advanced-guides/patches) use the `add`, `remove` and `replace` operations of JSON Patch, and with `pathAsArray: false` and `arrayLengthAssignment: false`, those of objects and arrays are JSON Patch operations.
-* **Custom shallow copy** - [Marks](/docs/advanced-guides/mark) draft class instances and other types of immutable data, with their own shallow copies if needed.
-* **Support mark for immutable and mutable data** - Marks set what is drafted without changing the data or its classes.
-* **Safer mutable data access in strict mode** - [Strict mode](/docs/advanced-guides/strict-mode) makes reads of data that cannot be drafted explicit.
-* **Support for reducer** - [Producers](/docs/advanced-guides/currying) work as reducers for Redux and any other immutable state library, and recipes can be async.
+* Use ordinary JavaScript on drafts of objects, arrays, Maps and Sets. [Check the original state, shared references and patch replay](/docs/getting-started/correctness).
+* Common array operations run natively on a copy without a plugin. See [performance across all 103 workloads](/docs/getting-started/performance).
+* Enable [auto-freeze](/docs/advanced-guides/auto-freeze) to catch later writes to the result.
+* [Patches](/docs/advanced-guides/patches) support the `add`, `remove` and `replace` operations of JSON Patch. Set `pathAsArray: false` and `arrayLengthAssignment: false` for JSON Patch format on objects and arrays.
+* Use [marks](/docs/advanced-guides/mark) to choose which values to draft or supply a custom shallow copy for instances without changing their classes.
+* [Strict mode](/docs/advanced-guides/strict-mode) makes reads of non-draftable objects explicit.
+* Use [producers](/docs/advanced-guides/currying) as reducers in Redux and other state libraries. Recipes can also be async.
 
 ## Motivation [#motivation]
 
-Immer made it easy to write immutable updates as mutations of a draft. Mutative keeps that model and focuses on performance: it copies each object at most once per update, drafts objects only when a recipe reads them, finalizes only the drafts that changed, and runs array methods that move elements natively on its copies. Immer freezes the next state by default, which costs time on every update; Mutative freezes it only when asked to.
+**Never trade correctness for performance.** An optimized operation should preserve the documented behavior of the draft. For example, Mutative can move items directly on a copy of a dense array, but when `draft.shift()` removes a plain object from the base state, it still returns a draft. Editing it leaves the original object untouched. The [correctness guide](/docs/getting-started/correctness) shows how to verify that behavior and where drafts differ from ordinary objects.
 
-Mutative also takes its options per call instead of from global configuration, drafts class instances through marks instead of changing their classes, supports async recipes and Map and Set subclasses, and handles [edge cases](https://github.com/unadlib/mutative/blob/main/test/immer-non-support.test.ts) that Immer gets wrong. [Comparison with Immer](/docs/extra-topics/comparison-with-immer) lists the differences.
+Mutative creates drafts on demand and reuses a draft's copy for subsequent writes. Across [all 103 benchmark workloads](/docs/getting-started/performance), the geometric mean of Immer 11.2.26 time divided by Mutative 2.1.0 time was **3.48x** with each library’s defaults and **2.94x** with matched settings. Only Immer auto-freezes by default. Check the [differences from Immer](/docs/extra-topics/comparison-with-immer) when migrating.
 
 ## Next steps [#next-steps]
 
@@ -3285,6 +3497,14 @@ Mutative also takes its options per call instead of from global configuration, d
 
   <Card title="Concepts" href="/docs/getting-started/concepts">
     Drafts, structural sharing, patches and marks.
+  </Card>
+
+  <Card title="Correctness" href="/docs/getting-started/correctness">
+    Verify a queue update and replay it in both directions.
+  </Card>
+
+  <Card title="Performance" href="/docs/getting-started/performance">
+    Compare default and matched settings, including slower cases.
   </Card>
 
   <Card title="Migration from Immer" href="/docs/advanced-guides/migration">
