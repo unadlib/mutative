@@ -3914,6 +3914,21 @@ test('base check mark function - Multiple mark config', () => {
   });
 });
 
+test('a marked dictionary has no inherited fields before or after a write', () => {
+  const base: Record<string, number> = Object.create(null);
+  const next = create(
+    base,
+    (draft) => {
+      draft.count = (draft.count ?? 0) + 1;
+      expect(draft.toString).toBeUndefined();
+    },
+    { mark: markSimpleObject }
+  );
+  expect(next.count).toBe(1);
+  expect(Object.getPrototypeOf(next)).toBeNull();
+  expect(base.count).toBeUndefined();
+});
+
 test(`'markSimpleObject' add null check`, () => {
   const obj = {};
   const state = create(null as any, () => rawReturn(obj), {
