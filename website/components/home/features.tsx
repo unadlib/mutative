@@ -11,7 +11,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { allSpeedups, benchmarkRun, speedups } from '@/lib/benchmarks';
+import { allSpeedups, benchmarkRun } from '@/lib/benchmarks';
 import Link from 'next/link';
 import { SectionHeading } from './section-heading';
 
@@ -32,7 +32,7 @@ const features: {
   {
     icon: Zap,
     title: 'High performance',
-    description: `With default settings, Mutative ${benchmarkRun.mutative} was ${speedups.defaults.factor}x as fast as Immer ${benchmarkRun.immer} across ${benchmarkRun.selectedWorkloads} selected workloads and ${allSpeedups.defaults.factor}x across all ${benchmarkRun.workloads} (geometric means).`,
+    description: `Across all ${benchmarkRun.workloads} workloads, Mutative ${benchmarkRun.mutative} was ${allSpeedups.defaults.factor}× as fast as Immer ${benchmarkRun.immer} with each library’s defaults (geometric mean).`,
     href: '/docs/getting-started/performance',
   },
   {
@@ -105,7 +105,7 @@ export function Features({ locale = 'en' }: { locale?: Locale }) {
               <h3 className="mt-5 font-semibold">{t(title)}</h3>
               <p className="mt-2 text-sm text-fd-muted-foreground">
                 {locale === 'zh' && title === 'High performance'
-                  ? `各自使用默认配置时，Mutative ${benchmarkRun.mutative} 的速度在 ${benchmarkRun.selectedWorkloads} 项选定工作负载中为 Immer ${benchmarkRun.immer} 的 ${speedups.defaults.factor} 倍，在全部 ${benchmarkRun.workloads} 项中为 ${allSpeedups.defaults.factor} 倍（几何平均值）。`
+                  ? `在全部 ${benchmarkRun.workloads} 项工作负载中，各自使用默认配置时，Mutative ${benchmarkRun.mutative} 的速度为 Immer ${benchmarkRun.immer} 的 ${allSpeedups.defaults.factor} 倍（几何平均值）。`
                   : t(description)}
               </p>
             </Link>

@@ -1,6 +1,6 @@
 import { Provider } from '@/components/provider';
 import { createMetadata, metadataBase } from '@/lib/metadata';
-import { benchmarkRun, speedups } from '@/lib/benchmarks';
+import { allSpeedups, benchmarkRun } from '@/lib/benchmarks';
 import '../../global.css';
 
 export const metadata = {
@@ -12,7 +12,7 @@ export const metadata = {
         default: 'Mutative - 高效的 JavaScript 不可变更新库',
         template: '%s | Mutative',
       },
-      description: `高效的 JavaScript 不可变更新。在 ${benchmarkRun.selectedWorkloads} 项选定工作负载中，Mutative ${benchmarkRun.mutative} 的速度在相同配置下为 Immer ${benchmarkRun.immer} 的 ${speedups.matched.factor} 倍，在各自默认配置下为 ${speedups.defaults.factor} 倍（几何平均值）。`,
+      description: `JavaScript 不可变更新。全部 ${benchmarkRun.workloads} 项工作负载中，按 Immer ${benchmarkRun.immer} 与 Mutative ${benchmarkRun.mutative} 的耗时比计算，各自默认配置下的几何平均值为 ${allSpeedups.defaults.factor} 倍，相同配置下为 ${allSpeedups.matched.factor} 倍。`,
     },
     'zh'
   ),

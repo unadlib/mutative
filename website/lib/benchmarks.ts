@@ -20,7 +20,7 @@ export const benchmarkComparison = `Mutative ${benchmarkRun.mutative} vs Immer $
  * Geometric means, medians, and outcome counts for the selected workloads of
  * the performance summary.
  */
-export const speedups = {
+export const selectedSpeedups = {
   /** Both libraries freezing or not, and both generating patches or not. */
   matched: {
     factor: 3.3,

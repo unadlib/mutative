@@ -180,7 +180,7 @@ describe('website/lib/benchmarks.ts', () => {
   const summary = read('perf-testing/reports/SUMMARY.md');
 
   test('holds the run and the speedups of the performance summary', async () => {
-    const { allSpeedups, benchmarkRun, speedups } =
+    const { allSpeedups, benchmarkRun, selectedSpeedups } =
       await import('../website/lib/benchmarks');
     const manifest = JSON.parse(read('package.json'));
     expect(benchmarkRun.immer).toBe(manifest.devDependencies.immer);
@@ -199,8 +199,8 @@ describe('website/lib/benchmarks.ts', () => {
     const results = section(summary, '## Selected workloads');
     const all = `All ${benchmarkRun.workloads} workloads`;
     for (const [settings, speedup] of [
-      ['Matched, all modes', speedups.matched],
-      ["Each library's defaults", speedups.defaults],
+      ['Matched, all modes', selectedSpeedups.matched],
+      ["Each library's defaults", selectedSpeedups.defaults],
       [`${all}, matched, all modes`, allSpeedups.matched],
       [`${all}, each library's defaults`, allSpeedups.defaults],
     ] as const) {
@@ -234,10 +234,13 @@ describe('website/lib/benchmarks.ts', () => {
   });
 
   test('leads with the full suite and keeps the subset in the detailed results', async () => {
-    const { allSpeedups, benchmarkRun, speedups } =
+    const { allSpeedups, benchmarkRun, selectedSpeedups } =
       await import('../website/lib/benchmarks');
     const full = [allSpeedups.defaults.factor, allSpeedups.matched.factor];
-    const selected = [speedups.defaults.factor, speedups.matched.factor];
+    const selected = [
+      selectedSpeedups.defaults.factor,
+      selectedSpeedups.matched.factor,
+    ];
     for (const suffix of ['.mdx', '.zh.mdx']) {
       for (const page of [
         'intro',

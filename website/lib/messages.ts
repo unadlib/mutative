@@ -49,16 +49,14 @@ const zh: Record<string, string> = {
     '每次更新耗时（微秒），越短越好',
   Workload: '工作负载',
   'Faster than Immer': '相对于 Immer 的性能倍数',
-  'Faster than Immer with matched settings':
-    '相同配置下相对于 Immer 的性能倍数',
-  "Faster than Immer with each library's defaults":
-    '各自默认配置下相对于 Immer 的性能倍数',
-  'Selected benchmark workloads': '选定的基准工作负载',
+  'Workloads in the full suite': '全部基准工作负载',
   'Every result checked against hand-written reducers':
     '每项结果均与手写 reducer 核对',
-  'Faster than Immer, by design': '设计使然，快于 Immer',
-  'Mutative copies each object at most once per update and moves array elements natively on its copy, instead of through a draft proxy.':
-    '每次更新最多复制每个对象一次，并在副本上原生移动数组元素，无需逐个经过草稿代理。',
+  'Performance out of the box': '开箱即用的性能',
+  'Mutative optimizes common array operations automatically. The ratios below are geometric means of Immer time divided by Mutative time across the full suite.':
+    'Mutative 自动优化常见数组操作。下方倍数为全部工作负载中 Immer 耗时与 Mutative 耗时之比的几何平均值。',
+  'Cases within 5% count as ties. Explore the timings, slower cases and test settings.':
+    '耗时差距在 5% 以内视为持平。查看各项耗时、较慢的案例和测试配置。',
   'See the benchmarks': '查看基准测试',
   'Ready to try Mutative?': '准备好试试 Mutative 了吗？',
   'Learn the most important Mutative concepts in 5 minutes.':

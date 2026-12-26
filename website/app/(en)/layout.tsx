@@ -1,5 +1,5 @@
 import { Provider } from '@/components/provider';
-import { benchmarkRun, speedups } from '@/lib/benchmarks';
+import { allSpeedups, benchmarkRun } from '@/lib/benchmarks';
 import { createMetadata, metadataBase } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import '../global.css';
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
         'Mutative - A JavaScript library for efficient immutable updates',
       template: '%s | Mutative',
     },
-    description: `Immutable updates in JavaScript. Across ${benchmarkRun.selectedWorkloads} selected workloads, Mutative ${benchmarkRun.mutative} was ${speedups.matched.factor}x as fast as Immer ${benchmarkRun.immer} with matched settings and ${speedups.defaults.factor}x with defaults (geometric means).`,
+    description: `Immutable updates in JavaScript. Across all ${benchmarkRun.workloads} workloads, Mutative ${benchmarkRun.mutative} was ${allSpeedups.defaults.factor}× as fast as Immer ${benchmarkRun.immer} with defaults and ${allSpeedups.matched.factor}× with matched settings (geometric means).`,
   }),
 };
 

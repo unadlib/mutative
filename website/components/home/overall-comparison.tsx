@@ -4,7 +4,6 @@ import {
   allSpeedups,
   benchmarkComparison,
   benchmarkRun,
-  speedups,
 } from '@/lib/benchmarks';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -14,8 +13,8 @@ import { series, type SeriesKey } from './benchmark-series';
 // Mutative's time is the 1x baseline for both comparisons.
 const factors: Record<SeriesKey, number> = {
   mutative: 1,
-  immer: speedups.matched.factor,
-  immerAutoFreeze: speedups.defaults.factor,
+  immer: allSpeedups.matched.factor,
+  immerAutoFreeze: allSpeedups.defaults.factor,
 };
 
 const labels: Record<SeriesKey, string> = {
@@ -44,8 +43,8 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
         <p className="text-sm font-medium">{benchmarkComparison}</p>
         <p className="text-xs text-fd-muted-foreground">
           {locale === 'zh'
-            ? `${benchmarkRun.selectedWorkloads} 项选定工作负载 · 耗时越短越好`
-            : `${benchmarkRun.selectedWorkloads} selected workloads · less time is better`}
+            ? `全部 ${benchmarkRun.workloads} 项工作负载 · 耗时越短越好`
+            : `All ${benchmarkRun.workloads} workloads · less time is better`}
         </p>
       </div>
       <ul className="mt-3">
@@ -80,7 +79,7 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
                       : 'text-fd-muted-foreground'
                   }`}
                 >
-                  {locale === 'zh' ? `${factors[key]} 倍` : `${factors[key]}x`}
+                  {locale === 'zh' ? `${factors[key]} 倍` : `${factors[key]}×`}
                 </span>
               </div>
             </li>
@@ -89,8 +88,8 @@ export function OverallComparison({ locale = 'en' }: { locale?: Locale }) {
       </ul>
       <figcaption className="mt-3 text-xs text-fd-muted-foreground">
         {locale === 'zh'
-          ? `图中倍数为 Immer 与 Mutative 耗时比的几何平均值。Immer 的数组方法插件关闭。默认配置下仅 Immer 自动冻结，双方均关闭补丁。全部 ${benchmarkRun.workloads} 项工作负载中，相同配置和默认配置的耗时比分别为 ${allSpeedups.matched.factor} 倍和 ${allSpeedups.defaults.factor} 倍。`
-          : `Ratios are geometric means of Immer’s time divided by Mutative’s, with Immer’s array-method plugin off. By default, only Immer auto-freezes and neither library generates patches. Across all ${benchmarkRun.workloads} workloads, the ratios are ${allSpeedups.matched.factor}x and ${allSpeedups.defaults.factor}x.`}{' '}
+          ? '图中倍数为 Immer 耗时与 Mutative 耗时之比的几何平均值。默认配置下仅 Immer 自动冻结，双方均关闭补丁。相同配置下两者的冻结和补丁设置一致。Immer 的数组方法插件关闭。'
+          : 'Geometric means of Immer’s time divided by Mutative’s. By default, only Immer auto-freezes and both leave patches off. Matched runs use identical freeze and patch settings. Immer’s array-method plugin is off.'}{' '}
         <Link
           href={localePath('/docs/getting-started/performance', locale)}
           className="inline-flex items-center gap-1 font-medium text-fd-foreground underline decoration-fd-primary underline-offset-4 transition-opacity hover:opacity-80"

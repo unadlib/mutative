@@ -7,7 +7,7 @@ import {
   benchmarkComparison,
   benchmarkRun,
   patchWorkloads,
-  speedups as selectedSpeedups,
+  selectedSpeedups,
 } from '@/lib/benchmarks';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { useId, useState, type ReactNode } from 'react';
