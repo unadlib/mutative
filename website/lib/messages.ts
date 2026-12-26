@@ -105,8 +105,8 @@ const zh: Record<string, string> = {
     '正向补丁重放了更新。即使内容没变，应用补丁时也可能复制对象。',
   'Inverse patches restore the order and values. References can change.':
     '逆向补丁恢复了原有的顺序和内容。对象的引用可能发生变化。',
-  'A 2-6x faster alternative to useState with spread operation.':
-    '速度是使用展开语法的 useState 的 2–6 倍，可用作替代方案。',
+  'Update React state with useMutative() and useMutativeReducer().':
+    '用 useMutative() 和 useMutativeReducer() 更新 React 状态。',
   'A Mutative middleware for Zustand.': 'Zustand 的 Mutative 中间件。',
   'A Mutative extension for Jotai.': 'Jotai 的 Mutative 扩展。',
   'Utilities for using Mutative with XState.':

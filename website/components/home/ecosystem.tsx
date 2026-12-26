@@ -9,7 +9,8 @@ const libraries = [
   {
     name: 'use-mutative',
     tag: 'React',
-    description: 'A 2-6x faster alternative to useState with spread operation.',
+    description:
+      'Update React state with useMutative() and useMutativeReducer().',
     url: 'https://github.com/mutativejs/use-mutative',
   },
   {

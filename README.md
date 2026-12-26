@@ -650,7 +650,7 @@ Mutative's types support TypeScript 5.0 and later; the package checks compile th
 
 ## Integration with React
 
-- [use-mutative](https://github.com/mutativejs/use-mutative) - A 2-6x faster alternative to useState with spread operation
+- [use-mutative](https://github.com/mutativejs/use-mutative) - Update React state with `useMutative()` and `useMutativeReducer()`.
 - [use-travel](https://github.com/mutativejs/use-travel) - A React hook for state time travel with undo, redo, reset and archive functionalities.
 - [zustand-mutative](https://github.com/mutativejs/zustand-mutative) - A Zustand middleware that makes `set()` take a Mutative recipe.
 
