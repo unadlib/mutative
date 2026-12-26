@@ -1,7 +1,9 @@
 import { translator } from '@/lib/messages';
-import { type Locale } from '@/lib/i18n';
+import { localePath, type Locale } from '@/lib/i18n';
 import { highlight } from 'fumadocs-core/highlight';
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { SectionHeading } from './section-heading';
 
 // The example of the introduction in the docs.
@@ -46,11 +48,11 @@ export function CodeComparison({ locale = 'en' }: { locale?: Locale }) {
   return (
     <section className="mx-auto w-full max-w-[1100px] px-4 py-20 md:py-28">
       <SectionHeading
-        eyebrow={t('Simple')}
-        title={t('Immutable updates without the spread')}
+        eyebrow={t('Everyday updates')}
+        title={t('Write natural JavaScript')}
       >
         {t(
-          'Mark the last item of a list as done and add a new one. With spread syntax, you copy each level of the state yourself; with Mutative, you change a draft.'
+          'Mark the third task as done and add a fourth. Both versions keep the first two tasks by reference. With Mutative, you only write the changes.'
         )}
       </SectionHeading>
       <div className="mt-12 grid items-start gap-6 lg:grid-cols-[5fr_6fr]">
@@ -69,6 +71,22 @@ export function CodeComparison({ locale = 'en' }: { locale?: Locale }) {
             <Code code={mutativeCode} title="reducer.ts" />
           </div>
         </div>
+      </div>
+      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium">
+        <Link
+          href={localePath('/docs/getting-started/usages', locale)}
+          className="inline-flex items-center gap-1 underline decoration-fd-primary underline-offset-4 hover:opacity-80"
+        >
+          {t('Update objects, arrays, Maps and Sets')}
+          <ArrowRight className="size-3.5" />
+        </Link>
+        <Link
+          href={localePath('/docs/advanced-guides/currying', locale)}
+          className="inline-flex items-center gap-1 underline decoration-fd-primary underline-offset-4 hover:opacity-80"
+        >
+          {t('Write a reusable reducer')}
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     </section>
   );

@@ -72,10 +72,12 @@ const zh: Record<string, string> = {
     '用 5 分钟了解 Mutative 最重要的概念。',
   'Get Started': '快速入门',
   'Migrate from Immer': '从 Immer 迁移',
-  Simple: '简单',
-  'Immutable updates without the spread': '告别层层展开，轻松更新状态',
-  'Mark the last item of a list as done and add a new one. With spread syntax, you copy each level of the state yourself; with Mutative, you change a draft.':
-    '将列表最后一项标为完成，再添加一项。展开语法需要逐层复制状态；使用 Mutative，只需修改草稿。',
+  'Everyday updates': '日常更新',
+  'Write natural JavaScript': '用熟悉的 JavaScript 写更新',
+  'Mark the third task as done and add a fourth. Both versions keep the first two tasks by reference. With Mutative, you only write the changes.':
+    '将第三个任务标为已完成，再添加第四个任务。两种写法都会复用前两个任务的引用。使用 Mutative，只需写出要修改的部分。',
+  'Update objects, arrays, Maps and Sets': '更新对象、数组、Map 和 Set',
+  'Write a reusable reducer': '编写可复用的 reducer',
   'Spread syntax': '展开语法',
   'With Mutative': '使用 Mutative',
   'Drafts and patches': '草稿与补丁',
