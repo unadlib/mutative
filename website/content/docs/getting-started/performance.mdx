@@ -1,6 +1,6 @@
 ---
 title: Performance
-description: Compare Mutative and Immer across 83 selected benchmark workloads and all 103, and see how to reproduce the benchmarks.
+description: Compare all 103 workloads or a subset of 83, inspect individual timings, and reproduce the measurements.
 ---
 
 import {
@@ -9,21 +9,29 @@ import {
   PerformanceOverview,
 } from '@/components/docs/performance-charts';
 
-On 83 selected workloads, the geometric mean of the Immer/Mutative time ratio was **3.3x** with matched settings and **4.78x** with each library's defaults. Across all 103 workloads, the ratios were 2.94x and 3.48x.
+Across all 103 workloads, the geometric mean of Immer 11.2.26 time divided by Mutative 2.1.0 time was **3.48x** with each library’s defaults and **2.94x** with matched settings. The median ratios were 1.66x and 1.35x. Large array moves account for some of the biggest differences.
 
 ## Benchmark suite
 
-The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) measures 103 workloads and checks every timed case against a hand-written reducer. The [comparison on selected workloads](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads) uses 83 of them. The selection omits sorting, recipes that use `find` or `findIndex`, and whole-state replacements. See the [full results](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results) for those workloads and the separate plugin measurements.
+The [benchmark suite](https://github.com/unadlib/mutative/tree/main/perf-testing) checks every timed case against a hand-written reducer before timing it. For updates with patches, it also checks forward and inverse replay. See [Correctness](/docs/getting-started/correctness) for an example you can run.
+
+A case combines a workload, input size and settings. Only cases with comparable results count. For example, the [two sparse array scenarios](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#scope-and-method) have no Immer comparison with auto-freeze or patch generation on.
 
 ## Mutative vs Immer
 
-The comparison uses production builds of Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) and Immer 11.2.26 with `enableArrayMethods()` off. Freeze-on runs use pre-frozen inputs and prepared payloads. By default, only Immer auto-freezes and neither library generates patches.
-
-With matched settings across all 103 workloads, Mutative was faster in 450 of 648 cases, within 5% in 109 and slower in 89. With each library's defaults, Mutative was slower in 16 of 165 cases. At 10,000 rows, Immer returned a pre-frozen replacement in 0.35 µs under its defaults. Mutative searched an unfrozen replacement for drafts in 1.55 ms. For values known to contain no drafts, [`rawReturn()`](/docs/api-reference/rawreturn#performance-compared-with-immer) skipped that search and took 0.19 µs.
-
-Across the 44 matched read cases, 27 were within 5% and Immer was faster in 17. The largest differences favoring Mutative came from moving elements in large arrays.
+We measured production builds of Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) and Immer 11.2.26 with `enableArrayMethods()` off. By default, only Immer auto-freezes and both libraries leave patches off. Matched cases use the same auto-freeze and patch settings. Freeze-on runs use pre-frozen inputs and prepared payloads.
 
 <PerformanceOverview />
+
+Across all workloads, Mutative was faster in 131 of 165 default cases, within 5% in 18 and slower in 16. With matched settings, Mutative was faster in 450 of 648 cases, within 5% in 109 and slower in 89.
+
+The [83 selected workloads](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#selected-workloads) omit sorting, recipes using `find` or `findIndex`, and whole-state replacements. For this subset the geometric mean ratios were **4.78x** with defaults and **3.3x** with matched settings. The [full results](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#full-benchmark-results) include the omitted cases.
+
+### Where Immer was faster
+
+Across 44 matched read cases, 27 were within 5% and Immer was faster in 17. At 10,000 rows, Immer returned a pre-frozen replacement in 0.35 µs under its defaults. Mutative searched an unfrozen replacement for drafts in 1.55 ms. For values known to contain no drafts, [`rawReturn()`](/docs/api-reference/rawreturn#performance-compared-with-immer) skipped that search and took 0.19 µs.
+
+### Individual workloads
 
 Times below are microseconds per workload, using the median of three independent-process runs on an Apple M1 Max with Node.js 24.16.0. Patches are off. Mutative, the first Immer column, and the hand-written reducers run without auto-freeze. The second Immer column uses its default auto-freeze.
 

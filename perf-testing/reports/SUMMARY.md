@@ -2,7 +2,7 @@
 
 Measurements from 2026-12-25 UTC cover Mutative 2.1.0 at [`b7e0989f`](https://github.com/unadlib/mutative/commit/b7e0989f800a8f51329e53ac97b8c2c0f67986f1) on Node.js 24.16.0. Immer is pinned to 11.2.26 and Mitata to 1.0.34. The main comparison runs all 103 workloads with Immer’s array-method plugin off. The [plugin comparison](#immer-with-enablearraymethods) uses separate processes. See [History](#history) for earlier batches.
 
-Across all 103 workloads, the geometric mean of Immer time divided by Mutative time was **2.94×** with matched settings and **3.48×** with each library’s defaults. The medians were 1.35× and 1.66×. On the [83 selected workloads](#selected-workloads), the geometric means were **3.3×** and **4.78×**, with medians of 1.52× and 1.76×.
+Across all 103 workloads, the geometric mean of Immer time divided by Mutative time was **3.48×** with each library’s defaults and **2.94×** with matched settings. The medians were 1.66× and 1.35×, respectively. On the [83 selected workloads](#selected-workloads), the geometric means were 4.78× with defaults and 3.3× with matched settings, with medians of 1.76× and 1.52×.
 
 ## Scope and method
 

@@ -156,10 +156,14 @@ const zh: Record<string, string> = {
   'Mutative faster': 'Mutative 更快',
   'Within 5%': '差距在 5% 以内',
   'Immer faster': 'Immer 更快',
-  'The overall comparison': '整体性能对比',
-  'Ratios divide Immer time by Mutative time. Each card uses the cases measured for its settings. The middle band covers time differences of up to 5%.':
-    '倍数为 Immer 耗时除以 Mutative 耗时。每张卡片使用对应配置下的测量案例。中间区间表示耗时差距在 5% 以内。',
-  'faster on geometric mean': '几何平均加速比',
+  'Geometric mean of Immer time divided by Mutative time':
+    'Immer 耗时 ÷ Mutative 耗时（几何平均）',
+  'Workloads in this comparison': '对比范围',
+  'All workloads, including sorting, searches and replacements. Only cases with comparable results from both libraries count.':
+    '全部工作负载，含排序、搜索和整体替换状态。仅统计两个库均有可比结果的案例。',
+  'Excludes sorting, recipes using find or findIndex, and whole-state replacements.':
+    '排除排序、使用 find 或 findIndex 的更新函数，以及整体替换状态。',
+  'time ratio': '耗时比',
   'Median case': '案例中位数',
   'cases favor Mutative': '个案例中 Mutative 更快',
   'How the gap changes with array size': '性能差距如何随数组规模变化',

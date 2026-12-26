@@ -2,10 +2,12 @@
 
 import { translator } from '@/lib/messages';
 import {
+  allSpeedups,
   arraySpeedups,
+  benchmarkComparison,
   benchmarkRun,
   patchWorkloads,
-  speedups,
+  speedups as selectedSpeedups,
 } from '@/lib/benchmarks';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { useId, useState, type ReactNode } from 'react';
@@ -91,16 +93,18 @@ function Toggle<T extends string>({
 export function PerformanceOverview() {
   const locale = useI18n().locale === 'zh' ? 'zh' : 'en';
   const t = translator(locale);
+  const [scope, setScope] = useState<'all' | 'selected'>('all');
+  const results = scope === 'all' ? allSpeedups : selectedSpeedups;
   const comparisons = [
-    {
-      label: t('Matched settings'),
-      detail: t('Same auto-freeze and patch settings'),
-      ...speedups.matched,
-    },
     {
       label: t('Each library’s defaults'),
       detail: t('Only Immer auto-freezes. Both leave patches off.'),
-      ...speedups.defaults,
+      ...results.defaults,
+    },
+    {
+      label: t('Matched settings'),
+      detail: t('Same auto-freeze and patch settings'),
+      ...results.matched,
     },
   ];
   const outcomes = [
@@ -119,17 +123,46 @@ export function PerformanceOverview() {
 
   return (
     <ChartFrame
-      title={t('The overall comparison')}
-      description={
-        locale === 'zh'
-          ? `${benchmarkRun.selectedWorkloads} 项选定工作负载`
-          : `${benchmarkRun.selectedWorkloads} selected workloads`
+      title={benchmarkComparison}
+      description={t('Geometric mean of Immer time divided by Mutative time')}
+      controls={
+        <Toggle
+          label={t('Workloads in this comparison')}
+          value={scope}
+          onChange={setScope}
+          options={[
+            {
+              value: 'all',
+              label:
+                locale === 'zh'
+                  ? `全部 ${benchmarkRun.workloads} 项`
+                  : `All ${benchmarkRun.workloads}`,
+            },
+            {
+              value: 'selected',
+              label:
+                locale === 'zh'
+                  ? `选定 ${benchmarkRun.selectedWorkloads} 项`
+                  : `${benchmarkRun.selectedWorkloads} selected`,
+            },
+          ]}
+        />
       }
-      caption={t(
-        'Ratios divide Immer time by Mutative time. Each card uses the cases measured for its settings. The middle band covers time differences of up to 5%.'
-      )}
+      caption={
+        scope === 'all'
+          ? t(
+              'All workloads, including sorting, searches and replacements. Only cases with comparable results from both libraries count.'
+            )
+          : t(
+              'Excludes sorting, recipes using find or findIndex, and whole-state replacements.'
+            )
+      }
     >
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div
+        className="grid gap-6 sm:grid-cols-2"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {comparisons.map((comparison) => (
           <div key={comparison.label}>
             <p className="text-sm font-medium">{comparison.label}</p>
@@ -141,7 +174,7 @@ export function PerformanceOverview() {
                 {factor(comparison.factor)}
               </span>
               <span className="text-xs text-fd-muted-foreground">
-                {t('faster on geometric mean')}
+                {t('time ratio')}
               </span>
             </p>
             <p className="mt-1 text-xs text-fd-muted-foreground">

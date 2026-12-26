@@ -233,6 +233,31 @@ describe('website/lib/benchmarks.ts', () => {
     }
   });
 
+  test('leads with the full suite and keeps the subset in the detailed results', async () => {
+    const { allSpeedups, benchmarkRun, speedups } =
+      await import('../website/lib/benchmarks');
+    const full = [allSpeedups.defaults.factor, allSpeedups.matched.factor];
+    const selected = [speedups.defaults.factor, speedups.matched.factor];
+    for (const suffix of ['.mdx', '.zh.mdx']) {
+      for (const page of [
+        'intro',
+        'extra-topics/comparison-with-immer',
+        'getting-started/performance',
+      ]) {
+        const path = `website/content/docs/${page}${suffix}`;
+        const text = read(path);
+        expect(text, path).toContain(`Mutative ${benchmarkRun.mutative}`);
+        expect(text, path).toContain(`Immer ${benchmarkRun.immer}`);
+        const ratios = [...text.matchAll(/\*\*([\d.]+)(?:x| 倍)\*\*/g)].map(
+          ([, value]) => Number(value)
+        );
+        expect(ratios, path).toEqual(
+          page === 'getting-started/performance' ? [...full, ...selected] : full
+        );
+      }
+    }
+  });
+
   test('charts the selected large-workload speedups', async () => {
     const { arraySpeedups } = await import('../website/lib/benchmarks');
     const results = section(summary, '## Selected workloads');
