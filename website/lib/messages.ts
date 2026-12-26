@@ -140,6 +140,7 @@ const zh: Record<string, string> = {
   Introduction: '简介',
   'Getting Started': '快速入门',
   'API Reference': 'API 参考',
+  Correctness: '正确性',
   Performance: '性能',
   Community: '社区',
   More: '更多',

@@ -11,6 +11,7 @@ const columns = [
       { text: 'Introduction', href: '/docs/intro' },
       { text: 'Getting Started', href: '/docs/getting-started' },
       { text: 'API Reference', href: '/docs/api-reference' },
+      { text: 'Correctness', href: '/docs/getting-started/correctness' },
       { text: 'Performance', href: '/docs/getting-started/performance' },
     ],
   },
