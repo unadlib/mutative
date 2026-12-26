@@ -1042,6 +1042,27 @@ test('production auto-freeze freezes the entries set on a Map that the base stat
   expect(() => (next.map as Map<any, any>).set('b', 1)).toThrow(minified(11));
 });
 
+test('auto-freeze skips a value that a frozen Set subclass declined to add', () => {
+  class ActiveSet extends Set<{ active: boolean }> {
+    add(item: { active: boolean }) {
+      return item.active ? super.add(item) : this;
+    }
+  }
+  const accepted = { active: true };
+  const rejected = { active: false };
+  const next = mutative.create(
+    Object.freeze(new ActiveSet()),
+    (draft) => {
+      draft.add(accepted);
+      draft.add(rejected);
+    },
+    { enableAutoFreeze: true }
+  );
+  expect([...next]).toStrictEqual([accepted]);
+  expect(Object.isFrozen(accepted)).toBe(true);
+  expect(Object.isFrozen(rejected)).toBe(false);
+});
+
 test('production auto-freeze freezes an unchanged unfrozen draft added to a frozen Set', () => {
   const { create } = mutative;
   const frozenSet = create(new Set<any>([1]), () => {}, {
