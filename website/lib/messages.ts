@@ -39,16 +39,16 @@ const zh: Record<string, string> = {
   ' and ': ' 和 ',
   'See who uses Mutative': '查看使用 Mutative 的项目',
   'Time per update, relative to Mutative': '每次更新耗时，相对于 Mutative',
-  'Shorter is better': '越短越好',
+  'Shorter is better. Labels compare times with auto-freeze off.':
+    '耗时越短越好。每项结论比较双方关闭自动冻结时的耗时。',
   View: '视图',
   chart: '图表',
   table: '表格',
-  faster: '相对 Immer 加速',
   'µs per update': 'µs / 次更新',
   'Microseconds per update, shorter is better':
     '每次更新耗时（微秒），越短越好',
   Workload: '工作负载',
-  'Faster than Immer': '相对于 Immer 的性能倍数',
+  'Without auto-freeze': '均关闭自动冻结时',
   'Workloads in the full suite': '全部基准工作负载',
   'Every result checked against hand-written reducers':
     '每项结果均与手写 reducer 核对',
@@ -200,6 +200,10 @@ const zh: Record<string, string> = {
   'A Set of 10,000 numbers': '包含 10,000 个数字的 Set',
   'Remove the first row': '删除第一行',
   'An array of 10,000 rows, with shift()': '使用 shift() 的 10,000 行数组',
+  'Update a Map value': '更新 Map 中的值',
+  'A Map with 10,000 entries': '包含 10,000 个条目的 Map',
+  'Return draft.filter()': '返回 draft.filter()',
+  'Filter an array of 10,000 rows': '筛选包含 10,000 行的数组',
   'Immer, auto-freeze': 'Immer，自动冻结',
 };
 

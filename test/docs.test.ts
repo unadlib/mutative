@@ -289,7 +289,9 @@ describe('website/lib/benchmarks.ts', () => {
         // | Workload | Rows | Mutative | Immer | Immer, auto-freeze | Hand-written |
         const cells = table
           .split('\n')
-          .map((line) => line.split('|').map((cell) => cell.trim()))
+          .map((line) =>
+            line.split('|').map((cell) => cell.trim().replaceAll('`', ''))
+          )
           .find((row) => row[1] === workload.name);
         expect({ name, cells: cells?.slice(1, 6) }).toEqual({
           name,

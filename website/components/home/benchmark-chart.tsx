@@ -12,15 +12,18 @@ import { series, type SeriesKey } from './benchmark-series';
 
 const toNumber = (value: string) => Number(value.replace(/,/g, ''));
 
-// Immer's time over Mutative's, both without auto-freeze.
-function getFactor(workload: ChartWorkload) {
-  return toNumber(workload.immer) / toNumber(workload.mutative);
+// As in the report, compare Mutative's time to Immer's with both unfrozen.
+function outcome(workload: ChartWorkload) {
+  const ratio = toNumber(workload.mutative) / toNumber(workload.immer);
+  if (ratio < 0.95) return 'Mutative faster';
+  if (ratio > 1.05) return 'Immer faster';
+  return 'Within 5%';
 }
 
 function formatFactor(factor: number) {
   return `${factor.toLocaleString('en-US', {
-    maximumFractionDigits: factor < 10 ? 1 : 0,
-  })}x`;
+    maximumFractionDigits: factor < 10 ? 2 : 0,
+  })}×`;
 }
 
 // A bar is a library's time relative to Mutative's in its workload, and each
@@ -70,7 +73,7 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
             {t('Time per update, relative to Mutative')}
           </p>
           <p className="text-sm text-fd-muted-foreground">
-            {t('Shorter is better')}
+            {t('Shorter is better. Labels compare times with auto-freeze off.')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -117,7 +120,7 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
             role="group"
             aria-labelledby={`benchmark-${workloadIndex}`}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
               <div>
                 <h3 id={`benchmark-${workloadIndex}`} className="font-medium">
                   {t(workload.name)}
@@ -126,24 +129,8 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
                   {t(workload.detail)}
                 </p>
               </div>
-              <p className="shrink-0 text-right text-sm">
-                {locale === 'zh' ? (
-                  <span className="text-fd-muted-foreground">
-                    {t('faster')}{' '}
-                    <span className="font-semibold text-fd-foreground">
-                      {formatFactor(getFactor(workload)).replace(/x$/, ' 倍')}
-                    </span>
-                  </span>
-                ) : (
-                  <>
-                    <span className="font-semibold">
-                      {formatFactor(getFactor(workload))}
-                    </span>{' '}
-                    <span className="text-fd-muted-foreground">
-                      {t('faster')}
-                    </span>
-                  </>
-                )}
+              <p className="shrink-0 text-sm font-medium text-fd-muted-foreground">
+                {t(outcome(workload))}
               </p>
             </div>
             <div
@@ -272,7 +259,7 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
                 scope="col"
                 className="whitespace-nowrap py-2 pl-4 text-right font-medium"
               >
-                {t('Faster than Immer')}
+                {t('Without auto-freeze')}
               </th>
             </tr>
           </thead>
@@ -294,7 +281,7 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
                   </td>
                 ))}
                 <td className="whitespace-nowrap py-2 pl-4 text-right tabular-nums">
-                  {formatFactor(getFactor(workload))}
+                  {t(outcome(workload))}
                 </td>
               </tr>
             ))}
@@ -304,7 +291,7 @@ export function BenchmarkChart({ locale = 'en' }: { locale?: Locale }) {
 
       <figcaption className="mt-8 text-sm text-fd-muted-foreground">
         {locale === 'zh'
-          ? `生产构建在 ${benchmarkRun.machine}、Node.js ${benchmarkRun.node} 上独立运行三次，取中位数。双方均关闭补丁，Immer ${benchmarkRun.immer} 关闭数组方法插件。条形显示相对耗时，表格以微秒列出耗时。第二条 Immer 使用默认的自动冻结设置，其余关闭自动冻结。`
+          ? `${benchmarkRun.machine}、Node.js ${benchmarkRun.node}，取三次独立运行的中位数。两者均关闭补丁，Immer ${benchmarkRun.immer} 关闭数组方法插件。仅第二条 Immer 使用默认的自动冻结设置。条形显示相对耗时，表格列出微秒数。`
           : `Medians of three isolated production runs on an ${benchmarkRun.machine} with Node.js ${benchmarkRun.node}. Both libraries leave patches off. Immer ${benchmarkRun.immer} runs with its array-method plugin off. Bars show relative time and the table shows microseconds. Only the second Immer bar uses auto-freeze.`}
       </figcaption>
     </figure>

@@ -119,7 +119,7 @@ export interface ChartWorkload {
 }
 
 /**
- * Four workloads from the README, from small updates to large collections.
+ * Examples from the README include wins, close results and a slower update.
  */
 export const chartWorkloads: ChartWorkload[] = [
   {
@@ -153,5 +153,21 @@ export const chartWorkloads: ChartWorkload[] = [
     mutative: '7.33',
     immer: '6,629',
     immerAutoFreeze: '6,886',
+  },
+  {
+    name: 'Update a Map value',
+    rows: '10,000',
+    detail: 'A Map with 10,000 entries',
+    mutative: '542',
+    immer: '542',
+    immerAutoFreeze: '548',
+  },
+  {
+    name: 'Return draft.filter()',
+    rows: '10,000',
+    detail: 'Filter an array of 10,000 rows',
+    mutative: '2,898',
+    immer: '2,392',
+    immerAutoFreeze: '2,544',
   },
 ];
