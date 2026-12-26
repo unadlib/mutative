@@ -9,7 +9,7 @@ For other questions, start a thread in [GitHub Discussions](https://github.com/u
 
 ### Why does Mutative have such good performance?
 
-Mutative copies each object at most once per update, however many changes a recipe makes, drafts only the values that a recipe reads, finalizes only the drafts that changed, and moves array elements natively on its copies instead of through the draft's proxy. It also leaves the next state unfrozen by default. See [Performance](/docs/getting-started/performance) for the measurements.
+Mutative creates drafts on demand and reuses a single copy for repeated writes to a draft. Operations such as `shift()` and `reverse()` can move elements directly on a copy of a dense array. These optimizations are on by default. [Correctness](/docs/getting-started/correctness) shows how we check the results. [Performance](/docs/getting-started/performance) compares both default and matched settings.
 
 ### I'm already using Immer, can I migrate smoothly to Mutative?
 

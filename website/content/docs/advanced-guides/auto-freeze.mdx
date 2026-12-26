@@ -3,7 +3,7 @@ title: Auto Freeze
 description: Freeze the next state deeply with enableAutoFreeze, so that accidental changes to it fail.
 ---
 
-Mutative leaves the next state unfrozen by default. With the `enableAutoFreeze` option, it freezes the next state deeply with `Object.freeze()`, so that code that changes the state by accident fails instead of changing a state that other code still uses.
+Mutative leaves the next state unfrozen by default. Changes through a draft already use a copy. The optional `enableAutoFreeze` setting uses `Object.freeze()` to guard the result against later writes. This matters because the next state can [share unchanged objects](/docs/getting-started/correctness) with earlier states.
 
 ## Enable auto-freeze
 

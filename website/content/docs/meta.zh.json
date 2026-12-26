@@ -1,6 +1,6 @@
 {
   "title": "Mutative",
-  "description": "高效的 JavaScript 不可变更新库。通过普通 JavaScript 修改草稿，只复制变化的部分，生成下一个状态。",
+  "description": "JavaScript 不可变更新库。正确性优先，默认即高速。用熟悉的 JavaScript 修改草稿，在新旧状态之间复用未修改的数据。",
   "pages": [
     "intro",
     "getting-started",

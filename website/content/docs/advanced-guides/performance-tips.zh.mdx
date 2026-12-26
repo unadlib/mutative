@@ -3,7 +3,7 @@ title: 性能建议
 description: 避免不必要的草稿、搜索、复制、冻结与补丁开销。
 ---
 
-Mutative 每次更新最多复制每个对象一次，且只为更新函数读取的值创建草稿。以下建议适用于大状态和热点路径。数据来自 Node.js 24 下的生产构建，单位为单次工作负载的微秒数。[完整性能报告](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md)包含搜索和整体替换状态的测量。
+先用普通的草稿操作实现更新。Mutative 默认就会优化常见数组操作。定位到性能瓶颈后，在改写更新函数前后都要[核对应用依赖的数据和对象引用](/zh/docs/getting-started/correctness)。以下耗时来自 [Node.js 24 上的生产构建测试](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md)。
 
 ## 在快照中搜索大数组 [#search-large-arrays-in-a-snapshot]
 

@@ -9,7 +9,7 @@ Mutative is based on `Proxy`. A recipe changes a draft of the state, Mutative re
 
 ![Mutative workflow](img/mutative-workflow.png)
 
-- The current state is the base state, which never changes.
+- The current state is the base state. Write through a draft to preserve the original data. [Values outside the draft](/docs/getting-started/correctness#where-behavior-differs) need separate care.
 - The draft is where the recipe makes its changes. Mutative creates a draft of each object that the recipe reads, shown with dotted lines, and copies the objects that it changes, shown in red.
 - The next state holds the copies of the changed objects and shares all the others with the base state.
 

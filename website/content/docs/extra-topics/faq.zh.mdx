@@ -9,7 +9,7 @@ description: 关于 Mutative 性能、从 Immer 迁移、数组、Map 和 Set �
 
 ### Mutative 为什么性能较好？ [#why-does-mutative-have-such-good-performance]
 
-无论更新函数修改多少次，Mutative 每次更新最多复制每个对象一次，只为读取的值创建草稿，只完成已修改草稿的最终处理，并在副本上原生移动数组元素，避免逐元素经过代理。它还默认不冻结下一个状态。测量结果见[性能](/zh/docs/getting-started/performance)。
+Mutative 按需创建草稿，对同一个草稿的多次写入复用一份副本。`shift()`、`reverse()` 等操作可以直接在稠密数组的副本上移动元素。这些优化默认生效。[正确性](/zh/docs/getting-started/correctness)介绍如何验证结果，[性能](/zh/docs/getting-started/performance)对比各自默认配置与相同配置下的测量结果。
 
 ### 已经使用 Immer，可以平滑迁移吗？ [#im-already-using-immer-can-i-migrate-smoothly-to-mutative]
 

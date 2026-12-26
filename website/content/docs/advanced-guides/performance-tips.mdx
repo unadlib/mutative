@@ -3,7 +3,7 @@ title: Performance tips
 description: Write recipes that avoid needless drafts, searches, copies, freezing and patches.
 ---
 
-Mutative copies each object at most once per update and drafts only what a recipe reads. These tips help with large states and hot paths. The timings come from production builds on Node.js 24, in microseconds per workload. The [full performance report](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md) includes the search and whole-state replacement measurements.
+Start with ordinary draft operations. Mutative optimizes common array operations by default. When a profile points to a bottleneck, [check the data and references your application relies on](/docs/getting-started/correctness) before and after changing the recipe. The timings below come from [production builds on Node.js 24](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md).
 
 ## Search large arrays in a snapshot
 

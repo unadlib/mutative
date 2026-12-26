@@ -3,7 +3,7 @@ title: 自动冻结
 description: 使用 enableAutoFreeze 深度冻结下一个状态，阻止意外修改。
 ---
 
-Mutative 默认不冻结下一个状态。开启 `enableAutoFreeze` 后，会通过 `Object.freeze()` 深度冻结状态，意外修改会失败，避免改变其他代码仍在使用的状态。
+Mutative 默认不冻结新状态。通过草稿写入时，修改已经发生在副本上。开启 `enableAutoFreeze` 后，Mutative 还会通过 `Object.freeze()` 防止后续代码意外写入结果。这一点很重要，因为新状态可能和之前的状态[共享未修改的对象](/zh/docs/getting-started/correctness)。
 
 ## 开启自动冻结 [#enable-auto-freeze]
 
