@@ -2466,6 +2466,25 @@ describe('patch values that apply() copies', () => {
   const markKey = (v: unknown) =>
     v instanceof Key || v instanceof Entry ? ('immutable' as const) : undefined;
 
+  test('a removed Set item does not supply Map keys for other patch values', () => {
+    const key = new Key(1);
+    const removed = new Entry(key);
+    const base = { entries: new Set([removed]), selected: null as Key | null };
+    const next = apply(
+      base,
+      [
+        { op: 'replace', path: ['selected'], value: key },
+        { op: 'remove', path: ['entries', 0], value: removed },
+      ],
+      { mark: markKey }
+    );
+    expect(next.entries.size).toBe(0);
+    expect(base.entries.has(removed)).toBe(true);
+    expect(next.selected).toBeInstanceOf(Key);
+    expect(next.selected).toEqual(key);
+    expect(next.selected).not.toBe(key);
+  });
+
   test('looking for marked keys stops at non-draftable patch values', () => {
     const { proxy, revoke } = Proxy.revocable({}, {});
     revoke();
