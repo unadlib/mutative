@@ -170,6 +170,19 @@ for (const route of routes) {
     );
     if (route === '/') {
       const home = html.split('<footer')[0];
+      const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+      const tagline = home
+        .match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
+        .replace(/<br\s*\/?>/g, locale === 'zh' ? '' : ' ')
+        .replace(/<[^>]*>/g, '');
+      assert.ok(tagline, `Missing homepage headline: ${url}`);
+      assert.equal(title, `Mutative - ${tagline}`, `Homepage title: ${url}`);
+      assert.ok(
+        read(`content/docs/intro${locale === 'zh' ? '.zh' : ''}.mdx`).includes(
+          tagline
+        ),
+        `Homepage headline differs from the introduction: ${url}`
+      );
       const paths = tags(home, 'a').map((a) => normalize(a.href));
       for (const guide of ['correctness', 'performance']) {
         assert.ok(

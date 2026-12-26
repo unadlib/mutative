@@ -1,3 +1,4 @@
+import { plainTagline } from '@/lib/messages';
 import { Provider } from '@/components/provider';
 import { allSpeedups, benchmarkRun } from '@/lib/benchmarks';
 import { createMetadata, metadataBase } from '@/lib/metadata';
@@ -9,8 +10,7 @@ export const metadata: Metadata = {
   icons: '/img/favicon.ico',
   ...createMetadata({
     title: {
-      default:
-        'Mutative - A JavaScript library for efficient immutable updates',
+      default: `Mutative - ${plainTagline('en')}`,
       template: '%s | Mutative',
     },
     description: `Immutable updates in JavaScript. Across all ${benchmarkRun.workloads} workloads, Mutative ${benchmarkRun.mutative} was ${allSpeedups.defaults.factor}× as fast as Immer ${benchmarkRun.immer} with defaults and ${allSpeedups.matched.factor}× with matched settings (geometric means).`,

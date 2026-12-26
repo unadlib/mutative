@@ -1,5 +1,14 @@
 import type { Locale } from './i18n';
 
+export const tagline = {
+  en: ['Correctness first.', 'Fast by default.'],
+  zh: ['正确性优先，', '默认即高速。'],
+};
+
+export function plainTagline(locale: Locale): string {
+  return tagline[locale].join(locale === 'zh' ? '' : ' ');
+}
+
 const zh: Record<string, string> = {
   Reducers: 'Reducer 支持',
   'Copyright ©': '版权所有 ©',
@@ -150,12 +159,8 @@ const zh: Record<string, string> = {
   'Everything immutable updates need': '不可变更新所需的功能',
   'Drafts for every data structure, with patches, freezing, marks and strict mode when you need them.':
     '为多种数据结构提供草稿，按需开启补丁、冻结、标记与严格模式。',
-  Better: '更好的',
-  immutability: '不可变性',
-  Faster: '更快的',
-  'immutable updates': '不可变更新',
-  'A JavaScript library for efficient immutable updates. Write plain mutations on a draft, and get the next immutable state.':
-    '高效的 JavaScript 不可变更新库。像修改普通数据一样修改草稿，即可得到下一个不可变状态。',
+  'Write immutable updates with familiar JavaScript. Mutative tracks edits on a draft and reuses unchanged objects. No plugins or configuration required.':
+    '用熟悉的 JavaScript 写不可变更新。Mutative 跟踪草稿上的修改，复用未改动的对象，无需插件或额外配置。',
   Copied: '已复制',
   'Copy the install command': '复制安装命令',
   'Immer (matched)': 'Immer（相同配置）',
@@ -169,8 +174,6 @@ const zh: Record<string, string> = {
   Community: '社区',
   More: '更多',
   Blog: '博客',
-  'A JavaScript library for efficient immutable updates.':
-    '高效的 JavaScript 不可变更新库。',
   'Released under the MIT License.': '基于 MIT 许可证发布。',
   'Matched settings': '相同配置',
   'Same auto-freeze and patch settings': '自动冻结与补丁设置一致',

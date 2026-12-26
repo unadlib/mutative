@@ -1,4 +1,4 @@
-import { translator } from '@/lib/messages';
+import { plainTagline, translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
 import { appName, githubUrl } from '@/lib/shared';
 import Image from 'next/image';
@@ -50,7 +50,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
             {appName}
           </Link>
           <p className="mt-3 max-w-[280px] text-sm text-fd-muted-foreground">
-            {t('A JavaScript library for efficient immutable updates.')}
+            {plainTagline(locale)}
           </p>
         </div>
         {columns.map((column) => (

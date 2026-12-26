@@ -1,4 +1,4 @@
-import { translator } from '@/lib/messages';
+import { tagline, translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
@@ -9,10 +9,11 @@ import { OverallComparison } from './overall-comparison';
 
 // Darker in light mode, so that the words keep a 3:1 contrast.
 const brandText =
-  'bg-linear-to-r from-[#c25e00] to-[#d96f00] bg-clip-text text-transparent dark:from-[#ff8800] dark:to-[#ffb24d]';
+  'bg-linear-to-r from-[#a84a00] to-[#c05a00] bg-clip-text text-transparent dark:from-[#ff8800] dark:to-[#ffb24d] forced-colors:text-[CanvasText]';
 
 export function Hero({ locale = 'en' }: { locale?: Locale }) {
   const t = translator(locale);
+  const [principle, speed] = tagline[locale];
   return (
     <section className="relative overflow-hidden border-b">
       {/* A grid that fades out, under a glow of the primary color. */}
@@ -40,18 +41,14 @@ export function Hero({ locale = 'en' }: { locale?: Locale }) {
           loading="eager"
           className="size-18 drop-shadow-[0_8px_32px_rgba(255,136,0,0.35)] md:size-24"
         />
-        <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-          <span className={brandText}>{t('Better')}</span>
-          {locale === 'en' ? ' ' : null}
-          {t('immutability')}
+        <h1 className="mt-6 text-[clamp(2rem,9vw,3.5rem)] font-bold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
+          <span className={brandText}>{principle}</span>
           <br />
-          <span className={brandText}>{t('Faster')}</span>
-          {locale === 'en' ? ' ' : null}
-          {t('immutable updates')}
+          {speed}
         </h1>
-        <p className="mt-6 max-w-[640px] text-lg text-fd-muted-foreground md:text-xl">
+        <p className="mt-6 max-w-[660px] text-balance text-lg text-[#5d5d5d] dark:text-[#bdbdbd] md:text-xl">
           {t(
-            'A JavaScript library for efficient immutable updates. Write plain mutations on a draft, and get the next immutable state.'
+            'Write immutable updates with familiar JavaScript. Mutative tracks edits on a draft and reuses unchanged objects. No plugins or configuration required.'
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
