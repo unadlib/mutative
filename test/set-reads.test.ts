@@ -105,6 +105,36 @@ test('has() and delete() answer false for a revoked draft, as a native Set does'
   expect([...updated.items]).toEqual([1]);
 });
 
+test('a nested Set never passes a missing item to the subclass delete method', () => {
+  const item = { id: 1 };
+  const deletedIds: number[] = [];
+  class Items extends Set<typeof item> {
+    delete(value: typeof item) {
+      deletedIds.push(value.id);
+      return super.delete(value);
+    }
+  }
+  const base = { items: new Items([item]), item };
+  create(base, (outer) => {
+    // The outer Set can match by original, but its iterator yields its own
+    // draft of the item. Retry with that exact member if the alias misses.
+    const [member] = outer.items;
+    const [next, patches] = create(
+      { items: outer.items },
+      (inner) => {
+        const removed =
+          inner.items.delete(outer.item) || inner.items.delete(member);
+        expect(removed).toBe(true);
+      },
+      { enablePatches: true }
+    );
+    expect(next.items.size).toBe(0);
+    expect(patches).toMatchObject([{ op: 'remove', path: ['items', 0] }]);
+    expect(deletedIds).toEqual([item.id]);
+  });
+  expect(base.items.has(item)).toBe(true);
+});
+
 test('delete() removes the exact member when a Set holds both a draft and its original', () => {
   const originalItem = { id: 1 };
   create({ item: originalItem }, (outer) => {
