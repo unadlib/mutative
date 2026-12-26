@@ -26,6 +26,8 @@ This command exports the static site into the `out` directory. After `next build
 
 The build also checks translation coverage and code examples before compilation, then verifies the exported languages, heading anchors, canonical and alternate links, sitemap, search index, feeds and Markdown endpoints.
 
+During static rendering, the homepage runs the queue example in `components/home/correctness.tsx` against the repository’s `src` directory. It checks the original state, object references, and forward and inverse patch replay. Only the results go to the browser. You can build the site before building or publishing the library.
+
 ### Deployment
 
 ```

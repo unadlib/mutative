@@ -69,6 +69,32 @@ const zh: Record<string, string> = {
     '将列表最后一项标为完成，再添加一项。展开语法需要逐层复制状态；使用 Mutative，只需修改草稿。',
   'Spread syntax': '展开语法',
   'With Mutative': '使用 Mutative',
+  'Drafts and patches': '草稿与补丁',
+  'Correctness you can verify': '可验证的正确性',
+  'Mark task A as done and move it to the back of the queue. Compare the original with the update, then replay or undo it.':
+    '将任务 A 标为已完成，再移到队尾。对比更新前后的状态，看看重放和撤销会得到什么结果。',
+  'Our array tests cover all 4,913 three-step sequences drawn from 17 operations.':
+    '数组测试从 17 种操作中连续选择三次，覆盖全部 4,913 种组合。',
+  'See the code and tests': '查看代码和测试',
+  'Queue operation': '队列操作',
+  Update: '更新',
+  Replay: '重放',
+  Undo: '撤销',
+  'Original state': '原状态',
+  'Next state': '更新后',
+  'Replayed state': '重放后',
+  'Restored state': '撤销后',
+  Task: '任务',
+  Open: '待办',
+  Done: '已完成',
+  'Same reference': '复用原引用',
+  'New reference': '新引用',
+  'A changed, so it gets a new object. B moved and kept its reference.':
+    '任务 A 修改后生成了新对象。任务 B 只移动了位置，仍复用原引用。',
+  'Forward patches reproduce the update. They can copy unchanged objects.':
+    '正向补丁重放了更新。即使内容没变，应用补丁时也可能复制对象。',
+  'Inverse patches restore the order and values. References can change.':
+    '逆向补丁恢复了原有的顺序和内容。对象的引用可能发生变化。',
   'A 2-6x faster alternative to useState with spread operation.':
     '速度是使用展开语法的 useState 的 2–6 倍，可用作替代方案。',
   'A Mutative middleware for Zustand.': 'Zustand 的 Mutative 中间件。',

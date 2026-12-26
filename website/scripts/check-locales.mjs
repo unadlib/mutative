@@ -169,6 +169,22 @@ for (const route of routes) {
         .filter((id) => id && id !== 'toc-title')
     );
     if (route === '/') {
+      const home = html.split('<footer')[0];
+      const paths = tags(home, 'a').map((a) => normalize(a.href));
+      for (const guide of ['correctness', 'performance']) {
+        assert.ok(
+          paths.includes(`${url}docs/getting-started/${guide}`),
+          `Missing homepage link to ${guide}: ${url}`
+        );
+      }
+      const guide = read(
+        `content/docs/getting-started/correctness${locale === 'zh' ? '.zh' : ''}.mdx`
+      );
+      const sequences = guide.match(/\*\*([\d,]+)/)?.[1];
+      assert.ok(
+        sequences && home.includes(sequences),
+        `Missing array sequence count on the homepage: ${url}`
+      );
       // Keep the measured versions above the bars, even without JavaScript.
       const figure =
         html.match(/<figure\b[^>]*>([\s\S]*?)<\/figure>/)?.[1] ?? '';

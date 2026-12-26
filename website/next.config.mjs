@@ -5,6 +5,10 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   output: 'export',
+  // The home page verifies its queue example against this checkout's source.
+  compiler: {
+    defineServer: { __DEV__: process.env.NODE_ENV !== 'production' },
+  },
   // GitHub Pages serves `/docs/intro/` from `docs/intro/index.html`.
   trailingSlash: true,
   reactStrictMode: true,

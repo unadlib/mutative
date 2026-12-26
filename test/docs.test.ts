@@ -3,6 +3,7 @@ import { join, relative, resolve } from 'path';
 import { transformSync } from 'esbuild';
 import * as immer from 'immer';
 import * as mutative from '../src';
+import { arrayMethodOperations } from './immer-array-methods-cases';
 
 // Run the code examples of the README, of the website docs and of the 2.0
 // announcement. An example that imports from `mutative` or `immer`, and from
@@ -165,6 +166,19 @@ describe('website/content/docs/extra-topics/errors.mdx', () => {
       expect((error as Error).message).toBe(message.replace(/^`|`$/g, ''));
     }
   });
+});
+
+test('the documented three-step coverage matches the array tests', () => {
+  const count = arrayMethodOperations.length;
+  for (const file of [
+    'README.md',
+    'website/content/docs/getting-started/correctness.mdx',
+    'website/content/docs/getting-started/correctness.zh.mdx',
+  ]) {
+    const text = readFileSync(join(root, file), 'utf8');
+    expect(text, file).toContain((count ** 3).toLocaleString('en-US'));
+    expect(text, file).toContain(String(count));
+  }
 });
 
 describe('website/lib/benchmarks.ts', () => {
