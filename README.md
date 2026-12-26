@@ -889,7 +889,9 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 
 ## Contributing
 
-Mutative's goal is efficient immutable updates. The focus is on performance and on APIs that make development easier, and pull requests that help with either are welcome. For a larger change, open an [issue](https://github.com/unadlib/mutative/issues) or a [discussion](https://github.com/unadlib/mutative/discussions) first.
+**Never trade correctness for performance.** Contributions that fix a bug, clarify a behavior or make everyday updates faster are welcome. For a larger change, open an [issue](https://github.com/unadlib/mutative/issues) or a [discussion](https://github.com/unadlib/mutative/discussions) first.
+
+For an optimization, include a regression test that checks the original data, the result and any references that should stay shared. If patches are involved, verify replay in both directions. See [Correctness before timing](./BUILDING.md#correctness-before-timing) for examples and commands.
 
 Development workflow:
 

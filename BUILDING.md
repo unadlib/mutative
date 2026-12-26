@@ -15,6 +15,24 @@ pnpm lint
 pnpm format --check
 ```
 
+## Correctness before timing
+
+An optimization should preserve the documented behavior of the draft. Start with a small recipe that would fail if the optimization changed the result. For array operations, compare the optimized method with the proxy path and use ordinary JavaScript on an independent copy to check the final data. If user code can observe a difference, narrow the optimization or keep the proxy path.
+
+- Check the original data, the next state and which references stay shared. Include return values and thrown errors when they are observable.
+- For changes that affect patches, check the result with and without patch generation. Apply forward patches to the original and inverse patches to the next state. Exercise both frozen and unfrozen inputs where relevant.
+- Keep regressions reproducible. When a case comes from another library, include its version and settings. Keep the test when the issue is fixed and update the comparison.
+
+The [array sequence tests](./test/array-methods-sequences.test.ts) and [method comparisons](./test/array-methods-parity.test.ts) show both techniques. The [correctness guide](./website/content/docs/getting-started/correctness.mdx) explains what they cover.
+
+```sh
+pnpm test test/array-methods-sequences.test.ts test/array-methods-parity.test.ts
+pnpm test test/immer-array-methods.test.ts test/immer-non-support.test.ts
+pnpm benchmark:immer:check
+```
+
+The last command checks the benchmark workloads without timing them. Use the [benchmark guide](./perf-testing/README.md) to measure the affected workloads and record any slower cases.
+
 ## Dependency security
 
 The root project and `website/` have separate lockfiles. Run `pnpm audit:dependencies` to audit both, including development dependencies and all advisory severities. The Dependency Security workflow checks frozen installs and audits both graphs on dependency changes and weekly for newly published advisories. The npm release workflow and website deployment command also audit their respective dependencies before publishing. Registry failures fail the check; no advisories are ignored.

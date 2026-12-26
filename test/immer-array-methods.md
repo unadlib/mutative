@@ -7,7 +7,7 @@ The pinned **Immer 11.2.26** passes the array regression suite with `enableArray
 ```sh
 pnpm install --frozen-lockfile
 pnpm test test/immer-array-methods.test.ts test/immer-non-support.test.ts
-pnpm test test/immer-array-methods.test.ts -t 'all 4913'
+pnpm test test/immer-array-methods.test.ts test/array-methods-sequences.test.ts -t 'all 4913'
 ```
 
 ## Coverage
@@ -15,6 +15,8 @@ pnpm test test/immer-array-methods.test.ts -t 'all 4913'
 - Each plugin configuration runs in a freshly loaded Immer module because plugin registration is global. The suite checks root arrays and 23 nested-array recipes. Each nested recipe runs with auto-freeze on and off, starting with both frozen and unfrozen inputs.
 - The tests clone the input before production and run the recipe on an independent copy for the expected result. They verify input preservation, ordinary production, serialization, and forward and inverse replay using both Immer and an independent JSON Patch consumer. Mutative runs the same recipes against the same native reference.
 - A separate test composes 17 operations three times against a three-item array with auto-freeze off. All 4,913 sequences pass for each plugin setting. This covers the specified operations and starting state only.
+
+The [Mutative sequence suite](./array-methods-sequences.test.ts) uses the same 17 operations. It runs each triple on both the native and proxy paths, with auto-freeze on and off, from frozen and unfrozen inputs. It compares the result with and without patch generation against plain JavaScript and checks forward and inverse replay. See the [correctness guide](../website/content/docs/getting-started/correctness.mdx) for a small example and the scope of these checks.
 
 ## Changes since 11.2.14
 
