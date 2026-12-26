@@ -660,7 +660,7 @@ Mutative's types support TypeScript 5.0 and later; the package checks compile th
 
 - I'm already using Immer, can I migrate smoothly to Mutative?
 
-Yes. Unless you have to be compatible with Internet Explorer, Mutative supports almost all of Immer's features, and the [migration guide](https://mutative.js.org/docs/advanced-guides/migration) shows how to replace each API. [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) explains the differences in freezing, draft behavior and patch replay.
+Most recipes need few changes. Start with the [migration checklist](https://mutative.js.org/docs/advanced-guides/migration#checklist). Compare the [defaults and patch formats](https://mutative.js.org/docs/extra-topics/comparison-with-immer) if your code relies on freezing, undo or redo.
 
 > Mutative, like Immer, needs `Proxy`. On Android, React Native supports it since version 0.59 with JavaScriptCore and since version 0.64 with [Hermes](https://reactnative.dev/blog/2021/03/12/version-0.64#hermes-with-proxy-support).
 
@@ -698,7 +698,7 @@ Yes, Mutative supports shared references, but **each path to a shared object get
 
 [Comparison with Immer](https://mutative.js.org/docs/extra-topics/comparison-with-immer) maps the APIs and explains behavioral differences. The [migration guide](https://mutative.js.org/docs/advanced-guides/migration) also covers manual drafts, classes and async recipes. Check [the resulting state, shared references and patch replay](https://mutative.js.org/docs/getting-started/correctness) on representative updates in your application.
 
-> [mutative-compat](https://github.com/exuanbo/mutative-compat) wraps Mutative in Immer's API, for a quick switch before you migrate the calls themselves.
+> [mutative-compat](https://github.com/exuanbo/mutative-compat) provides an Immer-style API over Mutative. You can migrate calls gradually and run the same assertions after each change.
 
 1. `produce()` -> `create()`
 

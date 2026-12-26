@@ -60,7 +60,7 @@ const libraries = [
   {
     name: 'mutative-compat',
     tag: 'Immer API',
-    description: 'A Mutative wrapper with full Immer API compatibility.',
+    description: 'An Immer-style API for migrating to Mutative.',
     url: 'https://github.com/exuanbo/mutative-compat',
   },
   {

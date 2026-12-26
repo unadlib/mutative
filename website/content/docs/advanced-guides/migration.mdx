@@ -6,7 +6,7 @@ description: Replace Immer's APIs with their Mutative counterparts, and check th
 Both libraries let you edit a draft and share unchanged data. Pick a representative update from your application and run it with both libraries. Compare the result, the original data, and the object references your UI relies on. The [API comparison](/docs/extra-topics/comparison-with-immer) explains which behaviors differ.
 
 <Callout type="idea">
-[mutative-compat](https://github.com/exuanbo/mutative-compat) wraps Mutative in Immer's API, for a quick switch before you migrate the calls themselves.
+[mutative-compat](https://github.com/exuanbo/mutative-compat) provides an Immer-style API over Mutative. You can migrate calls gradually and run the same assertions after each change.
 </Callout>
 
 ## Checklist

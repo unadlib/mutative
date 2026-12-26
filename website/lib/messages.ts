@@ -120,8 +120,8 @@ const zh: Record<string, string> = {
     '支持撤销、重做、重置和归档的 React 状态时间旅行 Hook。',
   'An undo and redo middleware for Zustand, built on travels.':
     '基于 travels 的 Zustand 撤销与重做中间件。',
-  'A Mutative wrapper with full Immer API compatibility.':
-    '完全兼容 Immer API 的 Mutative 封装。',
+  'An Immer-style API for migrating to Mutative.':
+    '提供 Immer 风格的 API，方便逐步迁移到 Mutative。',
   Framework: '框架',
   'A framework for building React applications with Mutative.':
     '使用 Mutative 构建 React 应用的框架。',

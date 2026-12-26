@@ -6,7 +6,7 @@ description: 将 Immer API 替换为 Mutative，并检查冻结、补丁、类�
 两个库都允许你修改草稿，并共享未修改的数据。先从应用中选一次有代表性的更新，分别用两个库执行。比较结果、原始数据以及界面依赖的对象引用。[与 Immer 对比](/zh/docs/extra-topics/comparison-with-immer)介绍了具体的行为差异。
 
 <Callout type="idea">
-[mutative-compat](https://github.com/exuanbo/mutative-compat) 使用 Immer API 封装 Mutative，可先快速切换，再逐步迁移具体调用。
+[mutative-compat](https://github.com/exuanbo/mutative-compat) 在 Mutative 之上提供 Immer 风格的 API。你可以逐步迁移调用，并在每次修改后运行同一组断言。
 </Callout>
 
 ## 迁移清单 [#checklist]
