@@ -1,117 +1,88 @@
 import { translator } from '@/lib/messages';
 import { localePath, type Locale } from '@/lib/i18n';
 import {
-  Copy,
+  ArrowRight,
   FileDiff,
-  PencilLine,
   ShieldCheck,
   Snowflake,
   Tags,
-  Workflow,
-  Zap,
-  type LucideIcon,
 } from 'lucide-react';
-import { allSpeedups, benchmarkRun } from '@/lib/benchmarks';
 import Link from 'next/link';
 import { SectionHeading } from './section-heading';
 
-// The features and benefits of the introduction in the docs.
-const features: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  href: string;
-}[] = [
+const options = [
   {
-    icon: PencilLine,
-    title: 'Mutation makes immutable updates',
+    icon: ShieldCheck,
+    title: 'Strict mode',
+    name: 'strict',
     description:
-      'Immutable updates of objects, arrays, Sets and Maps, written as mutations of a draft.',
-    href: '/docs/getting-started/usages',
-  },
-  {
-    icon: Zap,
-    title: 'High performance',
-    description: `Across all ${benchmarkRun.workloads} workloads, Mutative ${benchmarkRun.mutative} was ${allSpeedups.defaults.factor}× as fast as Immer ${benchmarkRun.immer} with each library’s defaults (geometric mean).`,
-    href: '/docs/getting-started/performance',
+      'Catch reads of objects that Mutative cannot draft, such as dates.',
+    href: '/docs/advanced-guides/strict-mode',
   },
   {
     icon: Snowflake,
-    title: 'Optional freezing',
+    title: 'Auto-freeze',
+    name: 'enableAutoFreeze',
     description:
-      'No freezing of immutable data by default, and auto-freeze when you want it.',
+      'Freeze the result to catch accidental writes after an update.',
     href: '/docs/advanced-guides/auto-freeze',
   },
   {
     icon: FileDiff,
-    title: 'JSON Patch',
+    title: 'Patches',
+    name: 'enablePatches',
     description:
-      'Patches and inverse patches of each update, which can be JSON Patch operations.',
+      'Generate forward and inverse patches to replay or undo changes.',
     href: '/docs/advanced-guides/patches',
   },
   {
-    icon: Copy,
-    title: 'Custom shallow copy',
-    description:
-      'Your own shallow copy for more types of immutable data, such as class instances.',
-    href: '/docs/advanced-guides/mark',
-  },
-  {
     icon: Tags,
-    title: 'Non-invasive marking',
-    description:
-      'Mark immutable and mutable data without changing its structure.',
+    title: 'Custom drafts',
+    name: 'mark',
+    description: 'Choose which class instances to draft and how to copy them.',
     href: '/docs/advanced-guides/mark',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Strict mode',
-    description:
-      'Explicit reads of data that is not drafted, which a recipe could otherwise change in place.',
-    href: '/docs/advanced-guides/strict-mode',
-  },
-  {
-    icon: Workflow,
-    title: 'Reducers',
-    description:
-      'Producers that work as reducers, with Redux and any other immutable state library.',
-    href: '/docs/advanced-guides/currying',
   },
 ];
 
 export function Features({ locale = 'en' }: { locale?: Locale }) {
   const t = translator(locale);
   return (
-    <section className="border-y bg-fd-card/50">
-      <div className="mx-auto w-full max-w-[1100px] px-4 py-20 md:py-28">
-        <SectionHeading
-          eyebrow={t('Features')}
-          title={t('Everything immutable updates need')}
-        >
-          {t(
-            'Drafts for every data structure, with patches, freezing, marks and strict mode when you need them.'
-          )}
-        </SectionHeading>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ icon: Icon, title, description, href }) => (
-            <Link
-              key={title}
-              href={localePath(href, locale)}
-              className="group rounded-2xl border bg-fd-background p-6 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40"
-            >
-              <div className="inline-flex size-10 items-center justify-center rounded-xl bg-fd-primary/10 text-fd-primary ring-1 ring-fd-primary/20">
-                <Icon className="size-5" />
-              </div>
-              <h3 className="mt-5 font-semibold">{t(title)}</h3>
-              <p className="mt-2 text-sm text-fd-muted-foreground">
-                {locale === 'zh' && title === 'High performance'
-                  ? `在全部 ${benchmarkRun.workloads} 项工作负载中，各自使用默认配置时，Mutative ${benchmarkRun.mutative} 的速度为 Immer ${benchmarkRun.immer} 的 ${allSpeedups.defaults.factor} 倍（几何平均值）。`
-                  : t(description)}
-              </p>
-            </Link>
-          ))}
-        </div>
+    <section className="mx-auto w-full max-w-[1100px] border-b px-4 py-20 md:py-28">
+      <SectionHeading
+        eyebrow={t('Per-call options')}
+        title={t('Control when you need it')}
+      >
+        {t(
+          'Start with create(base, recipe). All four options are off by default. Enable them for a single update or share settings across your app.'
+        )}
+      </SectionHeading>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {options.map(({ icon: Icon, title, name, description, href }) => (
+          <Link
+            key={name}
+            href={localePath(href, locale)}
+            className="group rounded-2xl border bg-fd-card/50 p-6 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40"
+          >
+            <div className="inline-flex size-10 items-center justify-center rounded-xl bg-fd-primary/10 text-[#a34d00] ring-1 ring-fd-primary/20 dark:text-fd-primary">
+              <Icon className="size-5" />
+            </div>
+            <h3 className="mt-5 font-semibold">{t(title)}</h3>
+            <code className="text-xs text-fd-muted-foreground">{name}</code>
+            <p className="mt-3 text-sm text-fd-muted-foreground">
+              {t(description)}
+            </p>
+          </Link>
+        ))}
       </div>
+      <p className="mt-8 text-center text-sm">
+        <Link
+          href={localePath('/docs/api-reference/makecreator', locale)}
+          className="inline-flex items-center gap-1 font-medium underline decoration-fd-primary underline-offset-4 hover:opacity-80"
+        >
+          {t('Set shared defaults with makeCreator()')}
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </p>
     </section>
   );
 }

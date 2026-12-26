@@ -10,7 +10,6 @@ export function plainTagline(locale: Locale): string {
 }
 
 const zh: Record<string, string> = {
-  Reducers: 'Reducer 支持',
   'Copyright ©': '版权所有 ©',
   'Admin panels, internal tools and dashboards': '管理面板、内部工具与仪表盘',
   'Using mutative instead of immer, this has reduced the main thread scripting by about 1 second.':
@@ -137,30 +136,24 @@ const zh: Record<string, string> = {
   'Libraries built on Mutative for React, Zustand, Jotai, XState, Yjs and more.':
     '基于 Mutative，支持 React、Zustand、Jotai、XState、Yjs 等的生态库。',
   'See the ecosystem': '探索生态系统',
-  'Mutation makes immutable updates': '用可变写法完成不可变更新',
-  'Immutable updates of objects, arrays, Sets and Maps, written as mutations of a draft.':
-    '通过修改草稿，对对象、数组、Set 和 Map 进行不可变更新。',
-  'High performance': '高性能',
-  'Optional freezing': '可选冻结',
-  'No freezing of immutable data by default, and auto-freeze when you want it.':
-    '默认不冻结不可变数据，需要时可开启自动冻结。',
-  'Patches and inverse patches of each update, which can be JSON Patch operations.':
-    '每次更新可生成正向与逆向补丁，并支持 JSON Patch 格式。',
-  'Custom shallow copy': '自定义浅拷贝',
-  'Your own shallow copy for more types of immutable data, such as class instances.':
-    '通过自定义浅拷贝支持类实例等更多不可变数据类型。',
-  'Non-invasive marking': '非侵入式标记',
-  'Mark immutable and mutable data without changing its structure.':
-    '无需改变结构，即可标记不可变与可变数据。',
+  'Per-call options': '按需配置',
+  'Control when you need it': '需要时再开启',
+  'Start with create(base, recipe). All four options are off by default. Enable them for a single update or share settings across your app.':
+    '从 create(base, recipe) 开始。以下四个选项默认均未启用。可以只为一次更新设置，也可以在整个应用中共用。',
   'Strict mode': '严格模式',
-  'Explicit reads of data that is not drafted, which a recipe could otherwise change in place.':
-    '显式读取未创建草稿的数据，避免无意中原地修改。',
-  'Producers that work as reducers, with Redux and any other immutable state library.':
-    'producer 可作为 reducer，配合 Redux 等不可变状态库使用。',
-  Features: '功能',
-  'Everything immutable updates need': '不可变更新所需的功能',
-  'Drafts for every data structure, with patches, freezing, marks and strict mode when you need them.':
-    '为多种数据结构提供草稿，按需开启补丁、冻结、标记与严格模式。',
+  'Catch reads of objects that Mutative cannot draft, such as dates.':
+    '读取 Date 等无法创建草稿的对象时及时报错。',
+  'Auto-freeze': '自动冻结',
+  'Freeze the result to catch accidental writes after an update.':
+    '冻结更新结果，帮助发现更新后的意外修改。',
+  Patches: '补丁',
+  'Generate forward and inverse patches to replay or undo changes.':
+    '生成正向和逆向补丁，用来重放或撤销修改。',
+  'Custom drafts': '自定义草稿',
+  'Choose which class instances to draft and how to copy them.':
+    '选择为哪些类实例创建草稿，并指定如何复制它们。',
+  'Set shared defaults with makeCreator()':
+    '用 makeCreator() 设置共用的默认选项',
   'Write immutable updates with familiar JavaScript. Mutative tracks edits on a draft and reuses unchanged objects. No plugins or configuration required.':
     '用熟悉的 JavaScript 写不可变更新。Mutative 跟踪草稿上的修改，复用未改动的对象，无需插件或额外配置。',
   Copied: '已复制',

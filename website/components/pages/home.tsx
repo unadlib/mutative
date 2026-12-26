@@ -15,8 +15,8 @@ export function HomePage({ locale = 'en' }: { locale?: Locale }) {
       <CodeComparison locale={locale} />
       <Correctness locale={locale} />
       <Benchmarks locale={locale} />
-      <Adopters locale={locale} />
       <Features locale={locale} />
+      <Adopters locale={locale} />
       <Ecosystem locale={locale} />
       <CallToAction locale={locale} />
     </div>
