@@ -1063,6 +1063,26 @@ test('auto-freeze skips a value that a frozen Set subclass declined to add', () 
   expect(Object.isFrozen(rejected)).toBe(false);
 });
 
+test('auto-freeze leaves a read-only child and symbol metadata of a marked record alone', () => {
+  const metadata = Symbol('metadata');
+  const child = { n: 1 };
+  const base = Object.freeze({ child, [metadata]: {}, data: {} });
+  const next = mutative.create(
+    base,
+    (draft) => {
+      draft.data = { n: draft.child.n + 1 };
+      draft[metadata] = { tag: 'new' };
+    },
+    { enableAutoFreeze: true, mark: mutative.markSimpleObject }
+  );
+  expect(next.data).toEqual({ n: 2 });
+  expect(Object.isFrozen(next.data)).toBe(true);
+  expect(next.child).toBe(child);
+  expect(Object.isFrozen(child)).toBe(false);
+  expect(next[metadata]).toEqual({ tag: 'new' });
+  expect(Object.isFrozen(next[metadata])).toBe(false);
+});
+
 test('production auto-freeze freezes an unchanged unfrozen draft added to a frozen Set', () => {
   const { create } = mutative;
   const frozenSet = create(new Set<any>([1]), () => {}, {
