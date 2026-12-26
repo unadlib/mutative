@@ -448,6 +448,26 @@ test.each([0, 6, 7, 200])(
   }
 );
 
+test('a non-extensible array can acquire holes between production updates', () => {
+  const base = Object.preventExtensions([1, 2, 3]);
+  const edit = () =>
+    mutative.create(
+      base,
+      (draft) => {
+        draft[0]++;
+      },
+      { enableAutoFreeze: true }
+    );
+  const first = edit();
+  delete base[1];
+  const next = edit();
+  expect(first).toStrictEqual([2, 2, 3]);
+  expect(1 in next).toBe(false);
+  expect(next[0]).toBe(2);
+  expect(next[2]).toBe(3);
+  expect(Object.isFrozen(next)).toBe(true);
+});
+
 test('auto-freeze handles a fresh value copied from a frozen array index', () => {
   const { create } = mutative;
   const options = { enableAutoFreeze: true };
