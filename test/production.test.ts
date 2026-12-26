@@ -1300,6 +1300,31 @@ test('production only searches assigned data while another draft can be present'
   expect(assign(data).wrapper.nested[0]).toBe(data);
 });
 
+test('independent producers resolve nested drafts even on a non-extensible global', async () => {
+  vi.resetModules();
+  const other = await import('../src');
+  expect(other.create).not.toBe(mutative.create);
+  const [outer, finish] = mutative.create({ count: 0 });
+  const base = { rows: [] as { count: number }[] };
+  let state: typeof base;
+  // Run only the second producer with a locked global. It cannot register
+  // a shared counter, so it must still search the new array for drafts.
+  const scope = globalThis;
+  try {
+    Object.defineProperty(scope, 'globalThis', { value: Object.freeze({}) });
+    state = other.create(base, (draft) => {
+      draft.rows = [outer];
+    });
+  } finally {
+    Object.defineProperty(scope, 'globalThis', { value: scope });
+  }
+  outer.count++;
+  const result = finish();
+  // Compare by identity without inspecting a potentially revoked proxy.
+  expect(Object.is(state.rows[0], result)).toBe(true);
+  expect(state.rows[0].count).toBe(1);
+});
+
 test('independently loaded copies resolve drafts held by the other producer', async () => {
   vi.resetModules();
   const other = await import('../src');
