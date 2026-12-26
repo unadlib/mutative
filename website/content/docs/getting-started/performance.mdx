@@ -101,6 +101,19 @@ Spreads also become slow when code copies the same structure again and again. Mu
 
 See [Performance tips](/docs/advanced-guides/performance-tips) for recipes that avoid needless drafts, searches, copies, freezing and patches.
 
+## Upgrading from 2.0.2 [#upgrading-from-202]
+
+A [separate comparison with Mutative 2.0.2](https://github.com/unadlib/mutative/blob/main/perf-testing/reports/SUMMARY.md#upgrading-from-202) covered 39 workloads at 1,000 rows. It used the fastest of five runs per case for each version. Across 150 cases, 2.1.0 was faster in 90, within 5% in 45, and slower in 15. The median change in elapsed time was a 12.2% decrease. The Brotli-compressed browser bundle for `create()` grew from 8,293 to 8,801 bytes.
+
+With auto-freeze on, the first update to an externally frozen container can take longer because Mutative checks for accessors and inherited elements. Later updates can reuse those checks. In a separate test, each update incremented a field in the last row of a frozen 10,000-row array. Patches were off. Times are microseconds per update.
+
+| Version | First edit | Same input again | Edit previous result |
+| --- | ---: | ---: | ---: |
+| 2.0.2 | 166.89 | 162.05 | 161.58 |
+| 2.1.0 | 451.69 | 6.27 | 6.09 |
+
+If your app receives a new frozen input for every update, measure the first edit. If it passes each result into the next update, measure that sequence. See the [2.1.0 release notes](/docs/advanced-guides/migration-v2#mutative-210-release-notes) for behavior changes.
+
 ## Run the benchmarks
 
 From a clone of the repository:

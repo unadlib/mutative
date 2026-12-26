@@ -7,6 +7,8 @@ description: Write immutable updates with ordinary JavaScript. See what changes,
 
 Mutative is a JavaScript library for immutable updates. Change a draft with everyday operations such as assignment and `push()`. Mutative tracks your edits and produces a new state that shares unchanged objects with the previous one.
 
+Upgrading from 2.0.2? The [2.1.0 release notes](/docs/advanced-guides/migration-v2#mutative-210-release-notes) cover changes to patch paths, recipe returns and array writes.
+
 ## What is Mutative?
 
 State that React, Redux and many other libraries compare by reference must not change in place: each update produces a new state, which copies the objects on the path to every change and shares all the others. Written by hand with spread syntax, such an update grows with the depth of the change, and a missed copy changes the previous state.

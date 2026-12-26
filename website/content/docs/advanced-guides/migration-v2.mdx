@@ -7,10 +7,12 @@ Mutative v2 keeps the v1 API. The changes below, made since v1.3.0, can affect e
 
 ## Mutative 2.1.0 release notes
 
-Upgrading from 2.0.2 keeps the same public API and defaults. Check these behaviors before upgrading.
+Mutative 2.1.0 keeps the public API and defaults of 2.0.2. It rejects ambiguous updates that could silently discard a change. For example, if you edit a draft and then return an unchanged child, the recipe now throws.
+
+When upgrading, [check the original state, object references and patch replay](/docs/getting-started/correctness) for your own recipes. The [2.0.2 comparison](/docs/getting-started/performance#upgrading-from-202) covers faster and slower updates, the first edit of frozen data, and bundle size.
 
 - **Patch paths.** With `pathAsArray: false`, replacing the root now uses `''`. The string `'/'` names a property with an empty key. If TypeScript knows only that `pathAsArray` is a `boolean`, use `Array.isArray(patch.path)` before calling array methods. Applying a child patch after replacing the root with `null` or a primitive throws `CannotApplyPatch` (production error #14).
-- **Recipe returns.** Changing a draft and returning an unchanged child now throws. To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
+- **Recipe returns.** To keep the changes, let the recipe finish without returning a value. To select a child, return it from a recipe that makes no changes.
 - **Array writes.** Use `length` or a canonical array index from `0` through `4294967294`. Keys such as `''`, `'00'` and `'4294967295'` throw. The legacy spellings `'+0'` and `'-0'` remain accepted.
 - **Auto-freeze.** Functions, typed arrays, Node.js Buffers and DataViews stay as they are. Production builds assume unchanged fields of a frozen base are already deeply frozen. If you shallow-freeze the base with `Object.freeze()`, changing one field can leave other nested objects mutable in production even when development freezes them. Use a state produced with `enableAutoFreeze: true` for successive updates.
 - **Collections and marks.** Set drafts use stored member order when generating patches, clearing a Set and freezing its members, even with a custom iterator. Strict reads and `current()` recognize drafts marked by the identity of their original instances. When replaying patches, `apply()` looks for marked Map keys along the patch path and in draftable payloads. Use stable IDs for references across unrelated branches or serialized patches.

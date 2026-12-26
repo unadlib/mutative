@@ -7,6 +7,8 @@ description: 使用普通 JavaScript 完成不可变更新，了解哪些数据�
 
 Mutative 是一个 JavaScript 不可变更新库。你可以直接赋值或调用 `push()` 等方法修改草稿。Mutative 记录这些修改，生成新状态，并复用未修改对象的引用。
 
+从 2.0.2 升级时，请查看 [2.1.0 发布说明](/zh/docs/advanced-guides/migration-v2#mutative-210-release-notes)，了解补丁路径、更新函数返回值和数组写入的变化。
+
 ## 什么是 Mutative？ [#what-is-mutative]
 
 React、Redux 等库通过引用比较状态，因此不能原地修改状态：每次更新都要生成新状态，复制通向每个变化位置的路径上的对象，并共享其余对象。手写展开语法时，更新代码会随嵌套深度增长；漏掉一次复制就会修改之前的状态。

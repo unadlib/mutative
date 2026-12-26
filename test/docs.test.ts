@@ -292,6 +292,20 @@ describe('website/lib/benchmarks.ts', () => {
     }
   });
 
+  test('reports first and repeated edits of frozen arrays separately', () => {
+    const upgrade = section(summary, '### Upgrading from 2.0.2');
+    const prefix = '| 10,000-row array ';
+    const rows = upgrade
+      .split('\n')
+      .filter((line) => line.startsWith(prefix))
+      .map((line) => line.slice(prefix.length));
+    expect(rows).toHaveLength(2);
+    for (const suffix of ['.mdx', '.zh.mdx']) {
+      const path = `website/content/docs/getting-started/performance${suffix}`;
+      expect(read(path), path).toContain(rows.join('\n'));
+    }
+  });
+
   test('charts the selected large-workload speedups', async () => {
     const { arraySpeedups } = await import('../website/lib/benchmarks');
     const results = section(summary, '## Selected workloads');
